@@ -3,10 +3,11 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 UPSTREAM = "https://github.com/duxlabs-dev/dux-shell.git"
 RELEASES = "https://api.github.com/repos/duxlabs-dev/dux-shell/releases"
@@ -39,11 +40,22 @@ def select_release(releases):
     return max(stable)[1]
 
 
+def fetch_json(url):
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "justin-stable-sync",
+    }
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    with urlopen(Request(url, headers=headers), timeout=60) as response:
+        return json.load(response)
+
+
 def latest_stable():
     releases = []
     for page in range(1, 101):
-        with urlopen(f"{RELEASES}?per_page=100&page={page}", timeout=60) as response:
-            batch = json.load(response)
+        batch = fetch_json(f"{RELEASES}?per_page=100&page={page}")
         releases.extend(batch)
         if len(batch) < 100:
             return select_release(releases)
@@ -72,7 +84,9 @@ def integrate(record, tag, commit):
         conflicts = git("diff", "--name-only", "--diff-filter=U").splitlines()
         if not conflicts or any(not path.startswith(".github/") for path in conflicts):
             raise
-    git("restore", "--source=HEAD", "--staged", "--worktree", "--", ".github")
+    # Remove any upstream .github additions/conflicts, then restore the fork's exact .github tree.
+    git("rm", "-rf", "--ignore-unmatch", "--", ".github")
+    git("checkout", "HEAD", "--", ".github")
     RECORD.write_text(json.dumps({"tag": tag, "commit": commit}, indent=2) + "\n")
     git("add", str(RECORD))
     git("commit", "-m", f"upstream: merge stable release {tag}")

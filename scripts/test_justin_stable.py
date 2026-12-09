@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -9,6 +10,16 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location("stable", Path(__file__).with_name("justin-stable.py"))
 stable = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stable)
+
+
+def init_test_repo(directory):
+    def run(*args):
+        return subprocess.check_output(["git", *args], cwd=directory, text=True).strip()
+
+    run("init", "-b", "upstream")
+    run("config", "user.name", "Test")
+    run("config", "user.email", "test@example.com")
+    return run
 
 
 class StableTests(unittest.TestCase):
@@ -60,18 +71,53 @@ class StableTests(unittest.TestCase):
                     stable.integrate(record, "v2.0.0", "b" * 40)
             self.assertEqual(path.read_text(), original)
 
-    def test_workflow_only_conflicts_keep_fork_ci_and_update_stable_record(self):
-        record = {"tag": "v1.0.0", "commit": "a" * 40}
+    def test_workflow_only_conflicts_keep_fork_ci_and_discard_upstream_github_files(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "stable.json"
-            path.write_text(json.dumps(record))
-            with patch.object(stable, "RECORD", path), patch.object(stable, "git", side_effect=[
-                "", subprocess.CalledProcessError(1, ["git", "merge"]),
-                ".github/workflows/release.yml", "", "", "",
-            ]) as git:
-                stable.integrate(record, "v2.0.0", "b" * 40)
-                git.assert_any_call("restore", "--source=HEAD", "--staged", "--worktree", "--", ".github")
-            self.assertEqual(json.loads(path.read_text()), {"tag": "v2.0.0", "commit": "b" * 40})
+            root = Path(directory)
+            run = init_test_repo(root)
+
+            (root / ".github" / "workflows").mkdir(parents=True)
+            (root / ".github" / "workflows" / "release.yml").write_text("name: upstream v1\n")
+            (root / "app.txt").write_text("v1\n")
+            run("add", ".")
+            run("commit", "-m", "upstream v1.0.0")
+            v1 = run("rev-parse", "HEAD")
+
+            # Fork removes upstream workflows and adds its own workflow + record.
+            run("checkout", "-b", "justin-stable")
+            run("rm", ".github/workflows/release.yml")
+            (root / ".github" / "justin").mkdir(parents=True, exist_ok=True)
+            (root / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
+            record_path = Path(".github/justin/upstream-stable.json")
+            record = {"tag": "v1.0.0", "commit": v1}
+            (root / record_path).write_text(json.dumps(record, indent=2) + "\n")
+            (root / ".github" / "workflows" / "justin-bundle.yml").write_text("name: fork\n")
+            run("add", ".")
+            run("commit", "-m", "fork setup")
+
+            # Upstream v2.0.0 modifies the deleted workflow (modify/delete conflict) and adds a new one.
+            run("checkout", "upstream")
+            (root / ".github" / "workflows" / "release.yml").write_text("name: upstream v2\n")
+            (root / ".github" / "workflows" / "new-upstream.yml").write_text("name: new\n")
+            (root / "app.txt").write_text("v2\n")
+            run("add", ".")
+            run("commit", "-m", "upstream v2.0.0")
+            v2 = run("rev-parse", "HEAD")
+
+            run("checkout", "justin-stable")
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(root)
+                stable.integrate(record, "v2.0.0", v2)
+            finally:
+                os.chdir(old_cwd)
+
+            self.assertEqual((root / "app.txt").read_text(), "v2\n")
+            self.assertTrue((root / ".github" / "workflows" / "justin-bundle.yml").exists())
+            self.assertFalse((root / ".github" / "workflows" / "release.yml").exists())
+            self.assertFalse((root / ".github" / "workflows" / "new-upstream.yml").exists())
+            self.assertEqual(json.loads((root / record_path).read_text()), {"tag": "v2.0.0", "commit": v2})
+            self.assertEqual(run("status", "--porcelain"), "")
 
 
 if __name__ == "__main__":

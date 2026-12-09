@@ -24,10 +24,10 @@ Item {
     readonly property int frameInsetPaddingDisplay: Math.round(SettingsData.frameBarContentGap)
     readonly property var frameBar: SettingsData.frameBarConfig
     readonly property bool frameBarOverridden: frameBar?.followInterfaceStyle === false
-    readonly property real selectedBarThickness: bar.selectedBarFrameStyled ? SettingsData.frameBarSize : Theme.barThickness(bar.selectedBarConfig?.innerPadding ?? 2, 1)
+    readonly property real selectedBarThickness: bar.selectedBarFrameStyled ? SettingsData.frameBarSize : Theme.barThickness(bar.selectedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, 1)
     readonly property int widgetInsetDisplay: {
         const inset = bar.selectedBarConfig?.widgetInset ?? -1;
-        const widgetThickness = Theme.barWidgetThickness(bar.selectedBarConfig?.innerPadding ?? 2, 1, inset, selectedBarThickness);
+        const widgetThickness = Theme.barWidgetThickness(bar.selectedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, 1, inset, selectedBarThickness);
         return Math.max(0, Math.round((selectedBarThickness - widgetThickness) / 2));
     }
 
@@ -396,7 +396,7 @@ Item {
                 resetKeys: ["widgetInset"]
                 value: root.widgetInsetDisplay
                 minimum: 0
-                maximum: Math.max(0, Math.round((root.selectedBarThickness - Theme.barWidgetThickness(bar.selectedBarConfig?.innerPadding ?? 2, 1)) / 2))
+                maximum: Math.max(0, Math.round((root.selectedBarThickness - Theme.barWidgetThickness(bar.selectedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, 1)) / 2))
                 unit: "px"
                 onSliderDragFinished: finalValue => SettingsData.updateBarConfig(bar.selectedBarId, {
                         widgetInset: finalValue

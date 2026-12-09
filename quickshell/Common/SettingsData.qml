@@ -24,7 +24,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 43
+    readonly property int settingsConfigVersion: 42
 
     enum Position {
         Top,
@@ -1992,6 +1992,7 @@ Singleton {
             obj.clockFormat = obj.use24HourClock ? "24h" : "12h";
             delete obj.use24HourClock;
         }
+        Store.migrateLegacyBarInsets(obj);
 
         const prevFrameEnabled = frameEnabled;
         const prevFrameMode = frameMode;

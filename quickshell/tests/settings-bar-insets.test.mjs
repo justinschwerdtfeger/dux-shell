@@ -6,22 +6,30 @@ import { loadScript } from "./qml-script.mjs";
 
 const store = loadScript(new URL("../Common/settings/SettingsStore.js", import.meta.url));
 
-test("legacy insets migrate to independent sides that can reset without changing the other end", () => {
-    const migrated = store.migrateToVersion({
+test("legacy insets migrate independently of configVersion and stay idempotent", () => {
+    const settings = {
         configVersion: 42,
         barInsetPaddingShared: 20,
-        barConfigs: [{ id: "legacy", barInsetPadding: 20 }, { id: "zero", barInsetPadding: 0 },
-            { id: "separate", barInsetPadding: 16, barInsetPaddingStart: 0, barInsetPaddingEnd: 48 }]
-    }, 43);
-    const plain = JSON.parse(JSON.stringify(migrated));
+        barConfigs: [
+            { id: "legacy", barInsetPadding: 20 },
+            { id: "zero", barInsetPadding: 0 },
+            { id: "separate", barInsetPadding: 16, barInsetPaddingStart: 0, barInsetPaddingEnd: 48 },
+            { id: "clean", barInsetPaddingStart: 4, barInsetPaddingEnd: 12 }
+        ]
+    };
+    assert.equal(store.migrateLegacyBarInsets(settings), true);
+    const plain = JSON.parse(JSON.stringify(settings));
+    assert.equal(plain.configVersion, 42);
     assert.deepEqual(plain.barConfigs, [
         { id: "legacy", barInsetPaddingStart: 20, barInsetPaddingEnd: 20 },
         { id: "zero", barInsetPaddingStart: 0, barInsetPaddingEnd: 0 },
-        { id: "separate", barInsetPaddingStart: 0, barInsetPaddingEnd: 48 }
+        { id: "separate", barInsetPaddingStart: 0, barInsetPaddingEnd: 48 },
+        { id: "clean", barInsetPaddingStart: 4, barInsetPaddingEnd: 12 }
     ]);
     assert.equal(plain.barInsetPaddingStartShared, 20);
     assert.equal(plain.barInsetPaddingEndShared, 20);
     assert.equal("barInsetPaddingShared" in plain, false);
+    assert.equal(store.migrateLegacyBarInsets(settings), false);
 });
 
 test("bar ends resolve independently and resetting a side preserves the other in local and synced modes", () => {

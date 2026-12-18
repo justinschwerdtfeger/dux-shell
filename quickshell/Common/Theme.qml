@@ -8,6 +8,8 @@ import "../DCommon/Common/Surface.js" as Surface
 import "../DCommon/Common/Contrast.js" as Contrast
 import "../DCommon/Common/Accents.js" as Accents
 import "../DCommon/Common/Tonal.js" as Tonal
+import "../DCommon/Common/Hct.js" as Hct
+import "CornerClearance.js" as CornerClearance
 import Quickshell
 import Quickshell.Io
 import qs.Common
@@ -65,6 +67,8 @@ Singleton {
     property bool matugenAvailable: false
     property var workerRunning: false
     property var pendingThemeRequest: null
+    property bool _colorsReloading: false
+    readonly property bool generatingTheme: _themeGenerateDebounce.running || workerRunning || pendingThemeRequest !== null || _themeAwaitsFrame || _colorsReloading
 
     signal matugenCompleted(string mode, string result)
     property var matugenColors: ({})
@@ -371,20 +375,50 @@ Singleton {
     property color surfaceContainerHighest: currentThemeData.surfaceContainerHighest || surfaceContainerHigh
     property color surfaceBright: currentThemeData.surfaceBright || (isLightMode ? surface : surfaceContainerHighest)
     property color surfaceDim: currentThemeData.surfaceDim || (isLightMode ? surfaceContainer : background)
-    readonly property color hostSurface: typeof SettingsData === "undefined" ? surface : surfaceRoleColor(SettingsData.hostSurfaceColor, SettingsData.hostSurfaceCustomColor, surface)
-    readonly property color cardSurface: typeof SettingsData === "undefined" ? surfaceContainer : surfaceRoleColor(SettingsData.cardSurfaceColor, SettingsData.cardSurfaceCustomColor, surfaceContainer)
-    readonly property color chipSurface: typeof SettingsData === "undefined" ? surfaceContainerHigh : surfaceRoleColor(SettingsData.chipSurfaceColor, SettingsData.chipSurfaceCustomColor, surfaceContainerHigh)
-    readonly property color chipSurfaceNested: typeof SettingsData === "undefined" ? surfaceContainerHighest : surfaceRoleColor(SettingsData.chipSurfaceNestedColor, SettingsData.chipSurfaceNestedCustomColor, surfaceContainerHighest)
+    // Keyed on the surface tone, not isLightMode: a dark-only theme keeps its dark ladder in light mode
+    readonly property bool lightSurfaces: Tonal.isLight(surface)
+    readonly property bool pureBlackSurfaces: !isLightMode && !lightSurfaces && typeof SettingsData !== "undefined" && SettingsData.darkSurfaceStyle === "black"
+    readonly property var themeSurfaceLadder: Tonal.surfaceLadder(surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh, surfaceContainerHighest)
+    readonly property var surfaceLadder: pureBlackSurfaces ? blackSurfaceLadder(themeSurfaceLadder) : themeSurfaceLadder
+
+    // Every tier drops by the host's tone, so the host lands on true black and the steps between tiers survive
+    function blackSurfaceLadder(ladder) {
+        const drop = Hct.toHct(ladder.host).tone;
+        return {
+            "host": Tonal.dropTone(ladder.host, drop),
+            "card": Tonal.dropTone(ladder.card, drop),
+            "chip": Tonal.dropTone(ladder.chip, drop),
+            "nested": Tonal.dropTone(ladder.nested, drop)
+        };
+    }
+    readonly property color highContrastSurface: lightSurfaces ? surfaceLadder.card : surfaceContainerHighest
+    readonly property color hostSurface: typeof SettingsData === "undefined" ? surfaceLadder.host : surfaceRoleColor(SettingsData.hostSurfaceColor, SettingsData.hostSurfaceCustomColor, surfaceLadder.host)
+    readonly property color cardSurface: typeof SettingsData === "undefined" ? surfaceLadder.card : surfaceRoleColor(SettingsData.cardSurfaceColor, SettingsData.cardSurfaceCustomColor, surfaceLadder.card)
+    readonly property color chipSurface: typeof SettingsData === "undefined" ? surfaceLadder.chip : surfaceRoleColor(SettingsData.chipSurfaceColor, SettingsData.chipSurfaceCustomColor, surfaceLadder.chip)
+    readonly property color chipSurfaceNested: typeof SettingsData === "undefined" ? surfaceLadder.nested : surfaceRoleColor(SettingsData.chipSurfaceNestedColor, SettingsData.chipSurfaceNestedCustomColor, surfaceLadder.nested)
+    // A hovered light chip lands on the dim host tone, so a chip straight on the host takes the card tone there
+    readonly property color hostChipSurface: lightSurfaces ? cardSurface : chipSurface
+    // A floating surface with no cards inside is the card itself on light surfaces
+    readonly property color standaloneSurface: lightSurfaces ? cardSurface : hostSurface
+    // A region of the host set back from the rest, like a sidebar. Dark lifts the neighboring pane instead; a light pane cannot rise under white cards.
+    readonly property color hostRecessSurface: lightSurfaces ? Tonal.dropTone(hostSurface, Tonal.LIGHT_RECESS_DROP) : hostSurface
     readonly property color tooltipSurface: typeof SettingsData === "undefined" ? inverseSurface : surfaceRoleColor(SettingsData.tooltipSurfaceColor, SettingsData.tooltipSurfaceCustomColor, inverseSurface)
     readonly property color tooltipText: Contrast.readableOn(tooltipSurface, [inverseOnSurface, surfaceText, (isLightColor(tooltipSurface) ? contrastDark : contrastLight)])
     readonly property real containerSaturation: typeof SettingsData === "undefined" ? 1 : SettingsData.containerSaturation / 100
     readonly property real containerTint: (currentThemeData.containerTint ?? Tonal.defaultTint(surfaceContainer)) * containerSaturation
-    property color primaryContainer: currentThemeData.softPrimaryContainer || Tonal.softContainer(primary, surfaceContainer, containerTint)
-    property color secondaryContainer: currentThemeData.secondaryContainer || blend(surfaceContainerHigh, secondary, 0.35)
-    property color tertiaryContainer: currentThemeData.tertiaryContainer || blend(surfaceContainerHigh, tertiary, 0.35)
+    // softContainer steps below its base on light surfaces, and the dim host is the lowest role there
+    readonly property color softContainerBase: lightSurfaces ? surfaceLadder.host : surfaceContainer
+    property color primaryContainer: currentThemeData.softPrimaryContainer || Tonal.softContainer(primary, softContainerBase, containerTint)
+    readonly property color themeSecondaryContainer: currentThemeData.secondaryContainer || blend(surfaceContainerHigh, secondary, 0.35)
+    readonly property color themeTertiaryContainer: currentThemeData.tertiaryContainer || blend(surfaceContainerHigh, tertiary, 0.35)
+    property color secondaryContainer: Tonal.standApart(themeSecondaryContainer, selectionNeighbors, selectedContainerDistinction)
+    property color tertiaryContainer: Tonal.standApart(themeTertiaryContainer, selectionNeighbors, selectedContainerDistinction)
     readonly property real selectedContainerTint: currentThemeData.selectedContainerTint ?? 0.2
-    readonly property bool themedSelectedContainer: !!currentThemeData.secondaryContainer && Contrast.isTonal(secondaryContainer, onSecondaryContainer) && Contrast.isTonal(secondaryContainer, surfaceText)
-    readonly property color selectedContainer: currentThemeData.selectedContainer || (themedSelectedContainer ? secondaryContainer : Contrast.subtleTint(surfaceContainerHigh, primary, surfaceText, selectedContainerTint))
+    // A selected row has to read against the rows beside it and the surface behind them
+    readonly property var selectionNeighbors: [hostSurface, cardSurface, chipSurface, hostRecessSurface]
+    readonly property real selectedContainerDistinction: 1.15
+    readonly property bool themedSelectedContainer: !!currentThemeData.secondaryContainer && Contrast.isTonal(secondaryContainer, onSecondaryContainer) && Contrast.isTonal(secondaryContainer, surfaceText) && Contrast.worstRatio(secondaryContainer, selectionNeighbors) >= selectedContainerDistinction
+    readonly property color selectedContainer: currentThemeData.selectedContainer || (themedSelectedContainer ? secondaryContainer : Contrast.distinctTint(chipSurface, primary, surfaceText, selectedContainerTint, selectionNeighbors, selectedContainerDistinction))
     readonly property color accentOnSelectedContainer: currentThemeData.accentOnSelectedContainer || (Contrast.ratio(primary, selectedContainer) >= 3 ? primary : onSelectedContainer)
     readonly property color accentOnPrimaryContainer: currentThemeData.accentOnPrimaryContainer || (Contrast.ratio(primary, primaryContainer) >= 3 ? primary : onPrimaryContainer)
     readonly property var accents: Accents.derive(primary, isLightMode, currentThemeData.accents ?? null)
@@ -453,12 +487,12 @@ Singleton {
         Binding {
             target: root
             property: "onSecondaryContainer"
-            value: root.currentThemeData.onSecondaryContainer || Contrast.readableOn(root.secondaryContainer, root.onContainerCandidates)
+            value: root.readableOnContainer(root.secondaryContainer, root.currentThemeData.onSecondaryContainer)
         },
         Binding {
             target: root
             property: "onTertiaryContainer"
-            value: root.currentThemeData.onTertiaryContainer || Contrast.readableOn(root.tertiaryContainer, root.onContainerCandidates)
+            value: root.readableOnContainer(root.tertiaryContainer, root.currentThemeData.onTertiaryContainer)
         },
         Binding {
             target: root
@@ -467,6 +501,13 @@ Singleton {
         }
     ]
     readonly property var onContainerCandidates: [surfaceText, surface, contrastLight, contrastDark]
+
+    // The theme's own on-color wins while it still reads on the container
+    function readableOnContainer(container, explicit) {
+        if (!explicit)
+            return Contrast.readableOn(container, onContainerCandidates);
+        return Contrast.readableOn(container, [Qt.color(explicit)].concat(onContainerCandidates));
+    }
     readonly property real tonalTintAlpha: 0.16
 
     property color error: currentThemeData.error || "#F2B8B5"
@@ -485,11 +526,12 @@ Singleton {
 
     property color secondaryHover: withAlpha(secondary, 0.08)
 
-    property color surfaceHover: withAlpha(surfaceVariant, 0.08)
-    property color surfacePressed: withAlpha(surfaceVariant, 0.12)
-    property color surfaceSelected: withAlpha(surfaceVariant, 0.15)
-    property color surfaceLight: withAlpha(surfaceVariant, transparentBlurLayers ? 0.3 : 0.1)
-    property color surfaceVariantAlpha: withAlpha(surfaceVariant, 0.2)
+    // Alpha of the text color reads on every role in both modes; alpha of a surface tone vanishes on light surfaces
+    property color surfaceHover: withAlpha(surfaceText, stateLayerHover)
+    property color surfacePressed: withAlpha(surfaceText, stateLayerPressed)
+    property color surfaceSelected: withAlpha(surfaceText, 0.12)
+    property color surfaceLight: withAlpha(surfaceText, transparentBlurLayers ? 0.1 : 0.03)
+    property color surfaceVariantAlpha: withAlpha(surfaceText, 0.06)
 
     readonly property bool foregroundLayers: typeof SettingsData === "undefined" || (SettingsData.blurForegroundLayers ?? true)
     readonly property bool blurForegroundLayers: blurLayersActive && foregroundLayers
@@ -498,6 +540,7 @@ Singleton {
     readonly property bool notificationForegroundLayers: typeof SettingsData === "undefined" || (SettingsData.notificationForegroundLayers ?? true)
     readonly property color readableSurface: withAlpha(hostSurface, popupTransparency)
     readonly property color readableSurfaceHigh: withAlpha(cardSurface, popupTransparency)
+    readonly property color readableStandaloneSurface: withAlpha(standaloneSurface, popupTransparency)
     readonly property color floatingSurface: readableSurface
     readonly property color floatingSurfaceHigh: foregroundColor(cardSurface)
     readonly property bool floatingWindowSynced: typeof SettingsData === "undefined" || (SettingsData.floatingWindowSyncGlobal ?? true)
@@ -532,7 +575,8 @@ Singleton {
     readonly property color floatingWindowNestedSurface: floatingWindowSurfaceHigh
     readonly property color notepadWindowSurface: withAlpha(hostSurface, notepadTransparency)
     readonly property color nestedSurface: floatingSurfaceHigh
-    readonly property color notificationFloatingSurface: notificationForegroundLayers ? readableSurface : withAlpha(readableSurface, 0)
+    readonly property color notificationFloatingSurface: notificationForegroundLayers ? readableStandaloneSurface : withAlpha(readableStandaloneSurface, 0)
+    readonly property color notificationConnectedSurface: notificationForegroundLayers ? readableSurface : withAlpha(readableSurface, 0)
     readonly property color notificationFloatingSurfaceHigh: notificationForegroundLayers ? readableSurfaceHigh : withAlpha(readableSurfaceHigh, 0)
     readonly property color notificationNestedSurface: notificationFloatingSurfaceHigh
     readonly property color notificationChipSurface: notificationForegroundLayers ? chipSurface : withAlpha(onSurface, stateLayerFocus)
@@ -971,25 +1015,32 @@ Singleton {
         };
     }
 
-    readonly property int currentAnimationBaseDuration: typeof SettingsData !== "undefined" ? SettingsData.animationDuration : 250
-    readonly property int currentAnimationSpeed: currentAnimationBaseDuration > 0 ? SettingsData.AnimationSpeed.Custom : SettingsData.AnimationSpeed.None
+    readonly property var motionDurationScales: [0.5, 0.75, 1, 1.5, 2]
+    readonly property bool motionOff: typeof SettingsData !== "undefined" && SettingsData.motionDuration < 0
+    readonly property bool reduceMotion: motionOff || (typeof SettingsData !== "undefined" && SettingsData.reduceMotion)
+    readonly property real motionScale: {
+        if (typeof SettingsData === "undefined")
+            return 1;
+        if (motionOff)
+            return 0;
+        return motionDurationScales[SettingsData.motionDuration] ?? 1;
+    }
+    readonly property real springScale: motionOff ? 1 : motionScale
 
-    readonly property int shorterDuration: Math.round(currentAnimationBaseDuration * 0.2)
-    readonly property int shortDuration: Math.round(currentAnimationBaseDuration * 0.3)
-    readonly property bool snapListModelChanges: shortDuration <= 0
-    readonly property int mediumDuration: Math.round(currentAnimationBaseDuration * 0.6)
-    readonly property int longDuration: currentAnimationBaseDuration
-    readonly property int extraLongDuration: currentAnimationBaseDuration * 2
+    function motionMs(specMs) {
+        return Math.round(specMs * motionScale);
+    }
+
+    readonly property int shorterDuration: motionMs(100)
+    readonly property int shortDuration: motionMs(150)
+    readonly property int mediumDuration: motionMs(300)
+    readonly property int longDuration: motionMs(500)
+    readonly property int extraLongDuration: motionMs(1000)
+    // !TODO: plugin compat, shell motion uses expressiveCurves with expressiveDurations
     readonly property int standardEasing: Easing.OutCubic
     readonly property int emphasizedEasing: Easing.OutQuart
 
     readonly property var expressiveCurves: {
-        "emphasized": [0.05, 0, 2 / 15, 0.06, 1 / 6, 0.4, 5 / 24, 0.82, 0.25, 1, 1, 1],
-        "emphasizedAccel": [0.3, 0, 0.8, 0.15, 1, 1],
-        "emphasizedDecel": [0.05, 0.7, 0.1, 1, 1, 1],
-        "standard": [0.2, 0, 0, 1, 1, 1],
-        "standardAccel": [0.3, 0, 1, 1, 1, 1],
-        "standardDecel": [0, 0, 0, 1, 1, 1],
         "expressiveFastSpatial": [0.42, 1.67, 0.21, 0.9, 1, 1],
         "expressiveDefaultSpatial": [0.38, 1.21, 0.22, 1, 1, 1],
         "expressiveSlowSpatial": [0.39, 1.29, 0.35, 0.98, 1, 1],
@@ -998,20 +1049,6 @@ Singleton {
         "expressiveSlowEffects": [0.34, 0.88, 0.34, 1, 1, 1]
     }
 
-    // Theme is the canonical access point for animation variant state. The
-    // aliases below forward to AnimVariants.qml so consumers don't need two
-    // imports. ~200 call sites read through Theme.variantEnterCurve /
-    // Theme.isConnectedEffect / etc. — do NOT migrate to AnimVariants directly.
-    readonly property list<real> variantEnterCurve: AnimVariants.variantEnterCurve
-    readonly property list<real> variantExitCurve: AnimVariants.variantExitCurve
-    readonly property list<real> variantModalEnterCurve: AnimVariants.variantModalEnterCurve
-    readonly property list<real> variantModalExitCurve: AnimVariants.variantModalExitCurve
-    readonly property list<real> variantPopoutEnterCurve: AnimVariants.variantPopoutEnterCurve
-    readonly property list<real> variantPopoutExitCurve: AnimVariants.variantPopoutExitCurve
-    readonly property list<real> variantPopoutResizeCurve: AnimVariants.variantPopoutResizeCurve
-    readonly property real variantEnterDurationFactor: AnimVariants.variantEnterDurationFactor
-    readonly property real variantExitDurationFactor: AnimVariants.variantExitDurationFactor
-    readonly property real variantOpacityDurationScale: AnimVariants.variantOpacityDurationScale
     readonly property bool isDirectionalEffect: AnimVariants.isDirectionalEffect
     readonly property bool isFluidEffect: AnimVariants.isFluidEffect
     readonly property bool isDepthEffect: AnimVariants.isDepthEffect
@@ -1019,7 +1056,7 @@ Singleton {
     readonly property real connectedCornerRadius: {
         if (typeof SettingsData === "undefined")
             return 12;
-        return FrameTransitionState.effectiveConnectedFrameModeActive ? SettingsData.frameRounding : windowRadius;
+        return FrameTransitionState.effectiveConnectedFrameModeActive ? frameRadius : windowRadius;
     }
     readonly property color connectedSurfaceColor: {
         if (typeof SettingsData === "undefined")
@@ -1031,9 +1068,6 @@ Singleton {
     readonly property bool connectedSurfaceBlurEnabled: (typeof SettingsData === "undefined") ? true : (!isConnectedEffect || SettingsData.frameBlurEnabled)
     readonly property real effectScaleCollapsed: AnimVariants.effectScaleCollapsed
     readonly property real effectAnimOffset: AnimVariants.effectAnimOffset
-    function variantDuration(baseDuration, entering) {
-        return AnimVariants.variantDuration(baseDuration, entering);
-    }
     function variantExitCleanupPadding() {
         return AnimVariants.variantExitCleanupPadding();
     }
@@ -1041,101 +1075,51 @@ Singleton {
         return AnimVariants.variantCloseInterval(baseDuration);
     }
 
-    readonly property var expressiveDurations: {
-        if (typeof SettingsData === "undefined") {
-            return {
-                "fast": 200,
-                "normal": 400,
-                "large": 600,
-                "extraLarge": 1000,
-                "expressiveFastSpatial": 350,
-                "expressiveDefaultSpatial": 500,
-                "expressiveSlowSpatial": 650,
-                "expressiveFastEffects": 150,
-                "expressiveEffects": 200,
-                "expressiveSlowEffects": 300
-            };
-        }
+    readonly property var expressiveDurations: ({
+            "expressiveFastSpatial": motionMs(350),
+            "expressiveDefaultSpatial": motionMs(500),
+            "expressiveSlowSpatial": motionMs(650),
+            "expressiveFastEffects": motionMs(150),
+            "expressiveEffects": motionMs(200),
+            "expressiveSlowEffects": motionMs(300)
+        })
 
-        const baseDuration = currentAnimationBaseDuration;
-        return {
-            "fast": baseDuration * 0.4,
-            "normal": baseDuration * 0.8,
-            "large": baseDuration * 1.2,
-            "extraLarge": baseDuration * 2.0,
-            "expressiveFastSpatial": baseDuration * 0.7,
-            "expressiveDefaultSpatial": baseDuration,
-            "expressiveSlowSpatial": baseDuration * 1.3,
-            "expressiveFastEffects": baseDuration * 0.3,
-            "expressiveEffects": baseDuration * 0.4,
-            "expressiveSlowEffects": baseDuration * 0.6
-        };
-    }
-
-    // Expressive spatial spring presets ([stiffness, damping], unit mass) tuned to a
-    // 500ms reference transition; runtime values scale via springPreset().
-    readonly property real morphSettleEpsilon: 0.02
     readonly property real morphLayerEpsilon: 0.002
 
-    readonly property var springSpecs: {
-        "expressive": [560, 37],
-        "fast": [220, 23],
-        "default": [300, 24],
-        "fastSpatial": [800, 33.9],
-        "defaultSpatial": [380, 31.2],
-        "slowSpatial": [200, 22.6],
-        "fastEffects": [3800, 123.3],
-        "defaultEffects": [1600, 80],
-        "slowEffects": [800, 56.6]
-    }
+    readonly property var springSpecs: ({
+            "fastSpatial": [800, 2 * 0.6 * Math.sqrt(800)],
+            "defaultSpatial": [380, 2 * 0.8 * Math.sqrt(380)],
+            "slowSpatial": [200, 2 * 0.8 * Math.sqrt(200)],
+            "standardDefaultSpatial": [700, 2 * 0.9 * Math.sqrt(700)],
+            "fastEffects": [3800, 2 * Math.sqrt(3800)],
+            "defaultEffects": [1600, 2 * Math.sqrt(1600)],
+            "slowEffects": [800, 2 * Math.sqrt(800)]
+        })
 
-    // Damping multipliers for the user-facing spring bounce setting:
-    // crisp settles without overshoot, playful adds visible bounce.
     readonly property var springDampingScales: [1.22, 1.0, 0.82]
+    readonly property real spatialSpringDampingScale: {
+        if (typeof SettingsData === "undefined")
+            return 1;
+        return springDampingScales[SettingsData.springBounce] ?? 1;
+    }
 
     // Must stay under the 16px shadow motion padding every fluid surface reserves.
     readonly property var fluidOvershootLimits: [0, 4, 10]
     readonly property real fluidOvershootLimit: {
-        if (typeof SettingsData === "undefined" || springMotionDisabled)
+        if (typeof SettingsData === "undefined")
             return 0;
-        return fluidOvershootLimits[Math.round(SettingsData.springBounce)] ?? 4;
+        return fluidOvershootLimits[SettingsData.springBounce] ?? 4;
     }
 
-    function tunedSpring(spec, baseDuration) {
-        const f = Math.max(0.05, baseDuration / 500);
-        const bounce = typeof SettingsData !== "undefined" && SettingsData.springBounce >= 0 && SettingsData.springBounce < springDampingScales.length ? springDampingScales[Math.round(SettingsData.springBounce)] : 1;
+    function springPreset(name) {
+        const spec = springSpecs[name];
+        const dampingScale = name.endsWith("Spatial") ? spatialSpringDampingScale : 1;
         return {
-            "stiffness": spec[0] / (f * f),
-            "damping": spec[1] / f * bounce,
+            "stiffness": spec[0] / (springScale * springScale),
+            "damping": spec[1] / springScale * dampingScale,
             "mass": 1
         };
     }
-
-    function springPreset(name, baseDuration) {
-        return tunedSpring(springSpecs[name] ?? springSpecs["default"], baseDuration);
-    }
-
-    readonly property bool springMotionDisabled: currentAnimationBaseDuration <= 0
-
-    readonly property int notificationAnimationBaseDuration: typeof SettingsData !== "undefined" ? SettingsData.notificationAnimationDuration : 200
-
-    readonly property int notificationEnterDuration: Math.round(notificationAnimationBaseDuration * 0.875)
-    readonly property int notificationExitDuration: Math.round(notificationAnimationBaseDuration * 0.75)
-    readonly property int notificationStackShiftDuration: notificationAnimationBaseDuration
-    readonly property int notificationStackStaggerDuration: Math.round(notificationAnimationBaseDuration * 0.5)
-
-    readonly property int notificationExpandDuration: {
-        const base = notificationAnimationBaseDuration;
-        return base === 0 ? 0 : Math.round(base * 1.0);
-    }
-
-    readonly property int notificationCollapseDuration: {
-        const base = notificationAnimationBaseDuration;
-        return base === 0 ? 0 : Math.round(base * 0.85);
-    }
-
-    readonly property int notificationInlineExpandDuration: Math.round(notificationAnimationBaseDuration * 0.925)
-    readonly property int notificationInlineCollapseDuration: Math.round(notificationAnimationBaseDuration * 0.75)
 
     readonly property real notificationExpandedIconSizeNormal: avatarSize
     readonly property real notificationExpandedIconSizeCompact: avatarSize
@@ -1150,21 +1134,8 @@ Singleton {
     readonly property real stateLayerPressed: 0.1
     readonly property real stateLayerDrag: 0.16
 
-    readonly property int popoutAnimationDuration: {
-        if (typeof SettingsData === "undefined")
-            return 150;
-        if (SettingsData.syncComponentAnimationSpeeds)
-            return Math.min(currentAnimationBaseDuration, 1000);
-        return SettingsData.popoutAnimationDuration;
-    }
-
-    readonly property int modalAnimationDuration: {
-        if (typeof SettingsData === "undefined")
-            return 150;
-        if (SettingsData.syncComponentAnimationSpeeds)
-            return Math.min(currentAnimationBaseDuration, 1000);
-        return SettingsData.modalAnimationDuration;
-    }
+    readonly property int popoutAnimationDuration: expressiveDurations.expressiveEffects
+    readonly property int modalAnimationDuration: expressiveDurations.expressiveFastEffects
 
     readonly property real radiusStrength: typeof SettingsData !== "undefined" ? SettingsData.radiusStrength : 50
     readonly property real fixedRadius: typeof SettingsData !== "undefined" && SettingsData.radiusMode === "fixed" ? SettingsData.fixedRadius : -1
@@ -1191,6 +1162,28 @@ Singleton {
         return override === undefined ? -1 : override;
     }
     readonly property real windowRadius: compositorRadiusOverride >= 0 ? compositorRadiusOverride : cornerRadiusL
+    // Outer gap DMS writes into the compositor layout; -1 when the user manages gaps.
+    readonly property int compositorOuterGap: {
+        if (typeof SettingsData === "undefined" || !CompositorService.supportsLayoutConfig)
+            return -1;
+        const key = CompositorService.configKey;
+        const gaps = SettingsData[key + "LayoutGapsOverride"] ?? -1;
+        if (gaps === -2)
+            return -1;
+        if (gaps < 0)
+            return Math.max(4, SettingsData.getPrimaryBarConfig()?.spacing ?? 4);
+        const outer = SettingsData[key + "LayoutGapsOutOverride"] ?? -1;
+        return outer >= 0 ? outer : gaps;
+    }
+    readonly property int compositorBorderSize: {
+        if (typeof SettingsData === "undefined" || !CompositorService.supportsLayoutConfig)
+            return 0;
+        const size = SettingsData[CompositorService.configKey + "LayoutBorderSize"] ?? -1;
+        return size >= 0 ? size : 2;
+    }
+    // Focus rings draw outside the window, so the border eats into the gap and widens the corner.
+    readonly property real windowCornerLimit: compositorOuterGap < 0 ? Infinity : CornerClearance.limit(compositorOuterGap - compositorBorderSize, windowRadius + compositorBorderSize)
+    readonly property real frameRadius: typeof SettingsData === "undefined" ? 0 : Math.min(SettingsData.frameRounding, windowCornerLimit)
 
     function scaledRadius(radius, limit) {
         return Shape.scaledRadius(radius, limit, shapeScale, fixedRadius);
@@ -1236,6 +1229,7 @@ Singleton {
 
     property string monoFontFamily: typeof SettingsData !== "undefined" ? resolvedMonoFontFamily(SettingsData.monoFontFamily) : DCommon.Fonts.mono
     property string displayFontFamily: typeof SettingsData !== "undefined" ? resolvedDisplayFontFamily(SettingsData.displayFontFamily) : DCommon.Fonts.display
+    readonly property string passwordMaskCharacter: DCommon.Style.passwordMaskCharacter
 
     readonly property var fontChoices: [
         {
@@ -1346,13 +1340,14 @@ Singleton {
         }
     }
     readonly property color lockScreenContentColor: "#ffffff"
-    readonly property real lockScreenScrimAlpha: 0.4
-    readonly property real lockScreenBlur: 0.8
+    readonly property real lockScreenScrimAlpha: SettingsData.lockScreenScrimOpacity / 100
+    readonly property real lockScreenBlur: SettingsData.lockScreenBlurStrength / 100
     readonly property int lockScreenBlurMax: 32
     readonly property color screenOffColor: "#000000"
     readonly property real scrimAlpha: 0.55
     readonly property color scrimColor: currentThemeData.scrim || "#000000"
-    readonly property color backdropColor: surface.hslLightness >= 0.5 ? surfaceDim : scrimColor
+    // A light scrim has to end up below the dim host, so it starts one host step under it
+    readonly property color backdropColor: lightSurfaces ? Tonal.dropTone(surfaceLadder.host, Tonal.LIGHT_HOST_DROP) : scrimColor
     readonly property real buttonHeightXXS: 28
     readonly property real buttonHeightXS: 32
     readonly property real buttonHeightS: 40
@@ -1403,11 +1398,11 @@ Singleton {
     readonly property real scrollbarGap: spacingXS
     readonly property int scrollbarHideDelay: 1200
     readonly property real menuMaxHeight: 400
-    readonly property real clockFaceSize: 250
+    readonly property real clockFaceSize: 256
     readonly property real clockOuterRingRatio: 101 / clockFaceSize
     readonly property real clockInnerRingRatio: 69 / clockFaceSize
     readonly property real clockHandWidth: 2
-    readonly property real clockHandleSize: 40
+    readonly property real clockHandleSize: 48
     readonly property real clockCenterSize: 8
     readonly property int clockSwitchDelay: 100
     readonly property real chipIconSize: 18
@@ -1489,7 +1484,9 @@ Singleton {
     }
 
     function toggleLightMode(savePrefs = true) {
-        setLightMode(!isLightMode, savePrefs, true);
+        // isLightMode only changes when the transition lands, so a toggle during it flips the pending mode.
+        const current = lightModeTransitionTimer.running ? lightModeTransitionTimer.lightMode : isLightMode;
+        setLightMode(!current, savePrefs, true);
     }
 
     function getThemeColors(themeName) {
@@ -1499,11 +1496,40 @@ Singleton {
         return StockThemes.getThemeByName(themeName, isLightMode);
     }
 
+    function setAutoTheme(enabled) {
+        if (!enabled || (currentTheme === dynamic && currentThemeCategory !== "registry"))
+            return;
+        const status = ToastService.wallpaperErrorStatus;
+        if (status === "matugen_missing") {
+            ToastService.showError(I18n.tr("%1 not found", "missing program, %1 is a program name").arg("matugen"), I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen"));
+            return;
+        }
+        if (status === "error") {
+            ToastService.showError(I18n.tr("Wallpaper processing failed - check wallpaper path", "wallpaper error"));
+            return;
+        }
+        switchThemeCategory("dynamic", dynamic);
+    }
+
     function switchThemeCategory(category, defaultTheme) {
         screenTransition();
         themeCategoryTransitionTimer.category = category;
         themeCategoryTransitionTimer.defaultTheme = defaultTheme;
         themeCategoryTransitionTimer.restart();
+    }
+
+    function releaseRegistryTheme(themeId) {
+        if (currentThemeCategory !== "registry" || currentTheme !== custom)
+            return;
+        if (!SettingsData.customThemeFile.endsWith("/" + themeId + "/theme.json"))
+            return;
+        screenTransition();
+        customThemeFileView.path = "";
+        customThemeRawData = null;
+        customThemeData = null;
+        SettingsData.set("customThemeFile", "");
+        currentThemeCategory = "generic";
+        switchTheme(SettingsData.specDefault("currentThemeName"), true, false);
     }
 
     function loadCustomTheme(themeData) {
@@ -1658,18 +1684,26 @@ Singleton {
         return withAlpha(blended, Math.max(0.3, blended.a));
     }
 
-    property color widgetIconColor: {
-        if (typeof SettingsData === "undefined") {
-            return surfaceText;
-        }
-
-        switch (SettingsData.widgetColorMode) {
-        case "colorful":
-            return surfaceText;
-        case "default":
+    function widgetAccentColor(mode, customColor, fallback) {
+        switch (mode) {
+        case "primary":
+            return primary;
+        case "secondary":
+            return secondary;
+        case "tertiary":
+            return tertiary;
+        case "custom":
+            return safeColor(customColor, fallback);
         default:
-            return surfaceText;
+            return fallback;
         }
+    }
+
+    property color widgetIconColor: {
+        if (typeof SettingsData === "undefined")
+            return surfaceText;
+
+        return widgetAccentColor(SettingsData.widgetIconColor, SettingsData.widgetIconCustomColor, surfaceText);
     }
 
     property color widgetInactiveIconColor: withAlpha(widgetIconColor, 0.6)
@@ -1687,6 +1721,16 @@ Singleton {
             return surfaceText;
         }
     }
+
+    function widgetActiveColorOver(neutral) {
+        if (typeof SettingsData === "undefined")
+            return primary;
+
+        return widgetAccentColor(SettingsData.widgetActiveColor, SettingsData.widgetActiveCustomColor, neutral);
+    }
+
+    property color widgetActiveIconColor: widgetActiveColorOver(widgetIconColor)
+    property color widgetActiveTextColor: widgetActiveColorOver(widgetTextColor)
 
     function barIconSize(barThickness, offset, maximizeIcon, iconScale) {
         const defaultOffset = offset !== undefined ? offset : -6;
@@ -1748,14 +1792,19 @@ Singleton {
     function getPowerProfileIcon(profile) {
         switch (profile) {
         case 0:
-            return "battery_saver";
+            return "eco";
         case 1:
-            return "battery_std";
+            return "balance";
         case 2:
-            return "flash_on";
+            return "speed";
         default:
             return "settings";
         }
+    }
+
+    // The eco leaf's vein breaks into dashes when filled at icon size.
+    function powerProfileIconFilled(profile) {
+        return profile !== 0;
     }
 
     function getPowerProfileLabel(profile) {
@@ -1802,7 +1851,9 @@ Singleton {
             "mode": (typeof SettingsData !== "undefined" && SettingsData.matugenSmartMode && kind === "image" && !stockColors) ? "smart" : (isLight ? "light" : "dark"),
             "iconTheme": iconTheme || "System Default",
             "matugenType": matugenType || "scheme-tonal-spot",
-            "runUserTemplates": (typeof SettingsData !== "undefined") ? SettingsData.runUserMatugenTemplates : true
+            "runUserTemplates": (typeof SettingsData !== "undefined") ? SettingsData.runUserMatugenTemplates : true,
+            "iconFolders": typeof SettingsData !== "undefined" && SettingsData.iconThemeGenerated,
+            "iconStyle": (typeof SettingsData !== "undefined" && SettingsData.iconStyleRunArgs) || []
         };
 
         const args = [Proc.dmsBin, "matugen", "queue", "--state-dir", stateDir, "--shell-dir", shellDir, "--config-dir", configDir, "--kind", desired.kind, "--value", desired.value, "--mode", desired.mode, "--icon-theme", desired.iconTheme, "--matugen-type", desired.matugenType,];
@@ -1819,6 +1870,13 @@ Singleton {
         if (typeof SettingsData !== "undefined" && SettingsData.terminalsAlwaysDark) {
             args.push("--terminals-always-dark");
         }
+        // Sent only when on, so a run without them keeps the run key it had before the flags.
+        if (typeof SettingsData !== "undefined" && SettingsData.matugenChromiumPolicy) {
+            args.push("--chromium-policy");
+        }
+        if (typeof SettingsData !== "undefined" && SettingsData.matugenBrowserProfiles) {
+            args.push("--browser-profiles");
+        }
         if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacity < 100) {
             args.push("--terminal-opacity", SettingsData.terminalOpacity.toString());
         }
@@ -1828,10 +1886,7 @@ Singleton {
         if (typeof SettingsData !== "undefined" && SettingsData.matugenContrast !== 0) {
             args.push("--contrast", SettingsData.matugenContrast.toString());
         }
-        // Only sent when it would change something. A shell newer than the dms
-        // binary is a supported setup (DMS_SHELL_DIR / -c), and an older binary
-        // exits with "unknown flag: --source-mode" rather than ignoring it, so
-        // the default must not put the flag on the command line at all.
+        // Only sent when non-default: an older dms binary exits on an unknown --source-mode instead of ignoring it
         const seedColor = (typeof SettingsData !== "undefined" && !stockColors) ? SettingsData.matugenSeedColor : "";
         if (seedColor) {
             args.push("--seed-color", seedColor);
@@ -1840,12 +1895,14 @@ Singleton {
         }
         if (typeof SettingsData !== "undefined" && !stockColors && SettingsData.matugenSpec !== "2021") {
             args.push("--spec", SettingsData.matugenSpec);
+            if (SettingsData.matugenSpec === "dms" && SettingsData.matugenSurfaceTint !== "default")
+                args.push("--surface-tint", SettingsData.matugenSurfaceTint);
         }
 
         if (typeof SettingsData !== "undefined") {
             const skipTemplates = [];
             if (!SettingsData.runDmsMatugenTemplates) {
-                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
+                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equicord", "betterdiscord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
             } else {
                 if (!SettingsData.matugenTemplateGtk)
                     skipTemplates.push("gtk");
@@ -1873,6 +1930,10 @@ Singleton {
                     skipTemplates.push("vesktop");
                 if (!SettingsData.matugenTemplateVencord)
                     skipTemplates.push("vencord");
+                if (!SettingsData.matugenTemplateEquicord)
+                    skipTemplates.push("equicord");
+                if (!SettingsData.matugenTemplateBetterDiscord)
+                    skipTemplates.push("betterdiscord");
                 if (!SettingsData.matugenTemplateEquibop)
                     skipTemplates.push("equibop");
                 if (!SettingsData.matugenTemplateGhostty)
@@ -1901,6 +1962,11 @@ Singleton {
             if (skipTemplates.length > 0) {
                 args.push("--skip-templates", skipTemplates.join(","));
             }
+        }
+        // Sent only when on, so a run without it keeps the run key it had before the flag.
+        if (desired.iconFolders) {
+            args.push("--icon-folders");
+            args.push(...desired.iconStyle);
         }
 
         const runKey = Qt.md5(JSON.stringify(args));
@@ -2154,8 +2220,7 @@ Singleton {
         const theme = isLight ? "adw-gtk3" : "adw-gtk3-dark";
         const schema = "org.gnome.desktop.interface";
         const key = "gtk-theme";
-        // A light or empty intermediate latches portal-less Chromium to light;
-        // HighContrast* latches GTK4 to prefers-contrast until restart.
+        // A light or empty intermediate latches portal-less Chromium to light; HighContrast* latches GTK4 to prefers-contrast
         const reset = GSettings.setCmd(schema, key, isLight ? "Adwaita" : "adw-gtk3");
         const apply = GSettings.setCmd(schema, key, theme);
         const backup = `${configDir}/gtk-3.0/gtk-theme.dms-backup`;
@@ -2260,7 +2325,7 @@ Singleton {
 
     function hoverTint(base) {
         const factor = 1.2;
-        return isLightMode ? Qt.darker(base, factor) : Qt.lighter(base, factor);
+        return lightSurfaces ? Qt.darker(base, factor) : Qt.lighter(base, factor);
     }
 
     function blend(c1, c2, r) {
@@ -2300,7 +2365,7 @@ Singleton {
         }
     }
 
-    // Returns numeric fillMode value for shader use (matches shader calculateUV logic)
+    // Matches the shader's calculateUV fill modes
     function getShaderFillMode(modeName) {
         switch (modeName) {
         case "Stretch":
@@ -2386,6 +2451,8 @@ Singleton {
         }
 
         onExited: exitCode => {
+            if (exitCode === 0)
+                root._colorsReloading = true;
             workerRunning = false;
             const currentMode = (typeof SessionData !== "undefined" && SessionData.isLightMode) ? "light" : "dark";
 
@@ -2407,6 +2474,7 @@ Singleton {
             const appliedKey = (exitCode === 0 || exitCode === 2) ? _matugenRunKey : "";
             if (CacheData.matugenAppliedKey !== appliedKey)
                 CacheData.set("matugenAppliedKey", appliedKey);
+            SettingsData.themeRunFinished(systemThemeGenerator.command.indexOf("--icon-folders") !== -1);
 
             if (!pendingThemeRequest) {
                 if (SettingsData.matugenTemplateGtk)
@@ -2490,6 +2558,7 @@ Singleton {
             if (currentTheme === dynamic)
                 colorsFileLoadFailed = false;
             parseAndLoadColors();
+            root._colorsReloading = false;
         }
 
         onFileChanged: {
@@ -2497,6 +2566,7 @@ Singleton {
         }
 
         onLoadFailed: function (error) {
+            root._colorsReloading = false;
             if (currentTheme !== dynamic)
                 return;
 
@@ -2526,7 +2596,7 @@ Singleton {
 
     Timer {
         id: colorsReloadRetry
-        interval: 150
+        interval: Timing.settle
         repeat: false
         onTriggered: dynamicColorsFileView.reload()
     }
@@ -2552,7 +2622,7 @@ Singleton {
 
     Timer {
         id: typographyPublishDebounce
-        interval: 250
+        interval: Timing.debounceLong
         repeat: false
         onTriggered: {
             if (!root.publishTypography)
@@ -2566,7 +2636,7 @@ Singleton {
 
         function toggle(): string {
             root.toggleLightMode();
-            return root.isLightMode ? "dark" : "light";
+            return lightModeTransitionTimer.lightMode ? "light" : "dark";
         }
 
         function light(): string {
@@ -2586,7 +2656,7 @@ Singleton {
 
     Timer {
         id: _themeGenerateDebounce
-        interval: 100
+        interval: Timing.debounceShort
         repeat: false
         onTriggered: root._executeThemeGeneration()
     }
@@ -2594,7 +2664,7 @@ Singleton {
     // These timers are for screen transitions, since sometimes QML still beats the niri call
     Timer {
         id: themeTransitionTimer
-        interval: 50
+        interval: Timing.settleShort
         repeat: false
         property string themeName: ""
         property bool savePrefs: true
@@ -2603,7 +2673,7 @@ Singleton {
 
     Timer {
         id: lightModeTransitionTimer
-        interval: 100
+        interval: Timing.settleShort
         repeat: false
         property bool lightMode: false
         property bool savePrefs: true
@@ -2612,7 +2682,7 @@ Singleton {
 
     Timer {
         id: themeCategoryTransitionTimer
-        interval: 50
+        interval: Timing.settleShort
         repeat: false
         property string category: ""
         property string defaultTheme: ""

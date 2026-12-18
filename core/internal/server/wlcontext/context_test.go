@@ -1,8 +1,8 @@
 package wlcontext
 
 import (
-	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"golang.org/x/sys/unix"
@@ -20,6 +20,7 @@ func newTestSharedContext(t *testing.T, queueSize int) *SharedContext {
 	})
 	return &SharedContext{
 		cmdQueue: make(chan func(), queueSize),
+		exited:   make(chan struct{}),
 		stopChan: make(chan struct{}),
 		wakeR:    fds[0],
 		wakeW:    fds[1],
@@ -53,22 +54,36 @@ func TestSharedContext_DrainCmdQueue(t *testing.T) {
 	assert.Len(t, sc.cmdQueue, 0)
 }
 
-func TestSharedContext_ConcurrentDrainAndPost(t *testing.T) {
-	sc := newTestSharedContext(t, 256)
+func TestSharedContext_PostAndWaitWaitsForQueueSpace(t *testing.T) {
+	sc := newTestSharedContext(t, 1)
+	sc.Post(func() {})
 
-	var wg sync.WaitGroup
+	ran := false
+	done := make(chan error)
+	go func() {
+		done <- sc.PostAndWait(func() error {
+			ran = true
+			return nil
+		})
+	}()
 
-	wg.Go(func() {
-		for range 100 {
-			sc.Post(func() {})
+	for {
+		select {
+		case err := <-done:
+			assert.NoError(t, err)
+			assert.True(t, ran)
+			return
+		case fn := <-sc.cmdQueue:
+			fn()
+		case <-time.After(5 * time.Second):
+			t.Fatal("PostAndWait did not run fn")
 		}
-	})
+	}
+}
 
-	wg.Go(func() {
-		for range 50 {
-			sc.drainCmdQueue()
-		}
-	})
+func TestSharedContext_PostAndWaitAfterDispatcherExit(t *testing.T) {
+	sc := newTestSharedContext(t, 1)
+	close(sc.exited)
 
-	wg.Wait()
+	assert.ErrorIs(t, sc.PostAndWait(func() error { return nil }), ErrDispatcherStopped)
 }

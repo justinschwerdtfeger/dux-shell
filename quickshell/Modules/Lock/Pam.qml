@@ -319,6 +319,7 @@ Scope {
         property int errorTries: 0
         property double attemptStartedAt: 0
         property bool completedDuringStart: false
+        property bool readerRechecked: false
         readonly property int maxErrorTries: 200
         readonly property int daemonIdleExitMs: 30000
         // sessionTimeoutMs mirrors `timeout=` in assets/pam/fprint; under the
@@ -443,7 +444,13 @@ Scope {
                     startAttempt();
                     return;
                 }
+                const beforeAnyPrompt = attemptStartedAt === 0;
                 scheduleErrorRetry();
+                // Failing before any prompt is what an unplugged reader does, and readiness was probed before it left.
+                if (beforeAnyPrompt && !readerRechecked) {
+                    readerRechecked = true;
+                    SettingsData.refreshAuthAvailability();
+                }
                 return;
             case PamResult.Failed:
             case PamResult.MaxTries:
@@ -598,21 +605,21 @@ Scope {
     Timer {
         id: u2fErrorRetry
 
-        interval: 800
+        interval: Timing.settleSlow
         onTriggered: u2f.start()
     }
 
     Timer {
         id: u2fPendingTimeout
 
-        interval: 30000
+        interval: Timing.timeoutLong
         onTriggered: root.cancelU2fPending()
     }
 
     Timer {
         id: passwdActiveTimeout
 
-        interval: 15000
+        interval: Timing.pamActiveTimeout
         onTriggered: {
             if (passwd.active)
                 root.recoverFromAuthStall("error");
@@ -622,7 +629,7 @@ Scope {
     Timer {
         id: unlockRequestTimeout
 
-        interval: 8000
+        interval: Timing.timeout
         onTriggered: {
             if (root.unlockInProgress)
                 root.recoverFromAuthStall("error");
@@ -632,7 +639,7 @@ Scope {
     Timer {
         id: stateReset
 
-        interval: 4000
+        interval: Timing.holdLong
         onTriggered: {
             if (root.state !== "max")
                 root.state = "";
@@ -642,7 +649,7 @@ Scope {
     Timer {
         id: fprintStateReset
 
-        interval: 4000
+        interval: Timing.holdLong
         onTriggered: {
             if (root.fprintState !== "max")
                 root.fprintState = "";
@@ -666,6 +673,9 @@ Scope {
         root.responseSubmitted = false;
         fprint.tries = 0;
         fprint.errorTries = 0;
+        fprint.readerRechecked = false;
+        if (SettingsData.enableFprint && !SettingsData.lockFingerprintReady)
+            SettingsData.refreshAuthAvailability();
         if (!SettingsData.lockPamExternallyManaged && !dankshellConfigWatcher.loaded && !userPamWatcher.loaded)
             ensureUserPamConfig();
         // FileView cannot watch a path that does not exist yet; re-read so a

@@ -56,7 +56,7 @@ in
       };
     };
 
-    environment.systemPackages = [ cfg.quickshell.package ] ++ common.packages;
+    environment.systemPackages = common.packages;
 
     environment.etc = lib.mapAttrs' (name: value: {
       name = "xdg/quickshell/dms-plugins/${name}";
@@ -79,5 +79,6 @@ in
     services.accounts-daemon.enable = lib.mkDefault true;
     services.geoclue2.enable = lib.mkDefault true;
     security.polkit.enable = lib.mkDefault true;
+    security.polkit.extraConfig = builtins.readFile ../../assets/polkit/dev.duxlabs.shell.rules;
   };
 }

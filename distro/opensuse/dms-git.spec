@@ -16,13 +16,13 @@ Source2:        go%{go_toolchain_version}.linux-arm64.tar.gz
 BuildRequires:  git-core
 BuildRequires:  systemd-rpm-macros
 
-Requires:       (quickshell-git or quickshell)
 Requires:       accountsservice
+Requires:       (libdux-qt-runtime0-git or libdux-qt-runtime0)
+Recommends:     libdux-qt-runtime0-git
 
 Recommends:     cava
 Recommends:     (dux-search or danksearch)
 Recommends:     matugen
-Recommends:     quickshell-git
 Recommends:     NetworkManager
 Recommends:     qt6-multimedia-imports
 Suggests:       cups-pk-helper
@@ -90,16 +90,9 @@ VERSION="%{version}"
 COMMIT=$(echo "%{version}" | grep -oP '(?<=git)[0-9]+\.[a-f0-9]+' | cut -d. -f2 | head -c8 || echo "unknown")
 
 # Build dms-cli from source using vendored dependencies
-# Architecture mapping: RPM x86_64/aarch64 -> Makefile amd64/arm64
 cd core
-%ifarch x86_64
-make GOFLAGS="-mod=vendor" dist ARCH=amd64 VERSION="$VERSION" COMMIT="$COMMIT"
-mv bin/dms-linux-amd64 ../dms
-%endif
-%ifarch aarch64
-make GOFLAGS="-mod=vendor" dist ARCH=arm64 VERSION="$VERSION" COMMIT="$COMMIT"
-mv bin/dms-linux-arm64 ../dms
-%endif
+make GOFLAGS="-mod=vendor" build-distro VERSION="$VERSION" COMMIT="$COMMIT"
+mv bin/dms ../dms
 cd ..
 chmod +x dms
 
@@ -119,14 +112,13 @@ install -Dm644 assets/dms-open.desktop %{buildroot}%{_datadir}/applications/dms-
 install -Dm644 assets/dev.duxlabs.shell.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.desktop
 install -Dm644 assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+install -Dm644 assets/polkit/dev.duxlabs.shell.rules %{buildroot}%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %posttrans
 if [ -d "%{_sysconfdir}/xdg/quickshell/dms" ]; then
     rmdir "%{_sysconfdir}/xdg/quickshell/dms" 2>/dev/null || true
     rmdir "%{_sysconfdir}/xdg/quickshell" 2>/dev/null || true
 fi
-# Signal running DMS instances to reload
-pkill -USR1 -x dms >/dev/null 2>&1 || :
 
 %files
 %license LICENSE
@@ -148,6 +140,9 @@ pkill -USR1 -x dms >/dev/null 2>&1 || :
 %dir %{_datadir}/icons/hicolor/scalable
 %dir %{_datadir}/icons/hicolor/scalable/apps
 %{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+%dir %{_datadir}/polkit-1
+%attr(0555,root,root) %dir %{_datadir}/polkit-1/rules.d
+%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %changelog
 * Sun Dec 14 2025 Avenge Media <AvengeMedia.US@gmail.com> - 1.0.2+git2528.d336866f-1

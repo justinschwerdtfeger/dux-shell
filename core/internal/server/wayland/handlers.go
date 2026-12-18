@@ -177,30 +177,12 @@ func handleSetEnabled(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 		return
 	}
 
-	manager.SetEnabled(enabled)
+	manager.SetEnabled(enabled, params.BoolOpt(req.Params, "fade", true))
 	conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "enabled state set"})
 }
 
 func handleSubscribe(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
-	clientID := fmt.Sprintf("client-%p", conn)
-	stateChan := manager.Subscribe(clientID)
-	defer manager.Unsubscribe(clientID)
-
-	initialState := manager.GetState()
-	if err := conn.WriteResponse(ipc.Response[State]{
-		ID:     req.ID,
-		Result: &initialState,
-	}); err != nil {
-		return
-	}
-
-	for state := range stateChan {
-		if err := conn.WriteResponse(ipc.Response[State]{
-			Result: &state,
-		}); err != nil {
-			return
-		}
-	}
+	models.StreamSubscription(conn, req, manager, fmt.Sprintf("client-%p", conn), false)
 }
 
 func handleICCGetStatus(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {

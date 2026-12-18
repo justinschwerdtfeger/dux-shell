@@ -8,14 +8,22 @@ Item {
     required property string json
     required property var grid
 
-    readonly property var slot: grid.slotLayout.slots[index] ?? null
+    property var retainedSlot: null
+    readonly property var slot: grid.slotLayout.slots[index] ?? retainedSlot
     readonly property bool dragging: grid.draggingSourceIndex === index
     readonly property bool resizing: grid.sizePreview?.index === index
     property var resizeOrigin: null
     property var dragOrigin: null
     property Item passthrough: null
     property int restCursor: Qt.OpenHandCursor
+    property real hoverMargin: 0
+    // Fades the dragged item while it is held outside; hiding it would drop the drag.
+    property bool hideOutside: false
+    readonly property bool hovered: hoverTracker.hovered
+    // The origins lead the grid's interacting, so the grip never hides under its own press.
+    readonly property bool chromeActive: resizeOrigin !== null || dragOrigin !== null || dragging || resizing || activeFocus || (hovered && !grid.interacting)
     property bool raised: dragging || resizing
+    property bool selected: false
     readonly property bool interactionEnabled: resizeOrigin !== null || dragOrigin !== null || !grid.interacting
 
     signal resizeRequested(real requestedWidth, real requestedHeight)
@@ -80,7 +88,17 @@ Item {
     visible: slot !== null
     width: slot ? slot.w : 0
     height: slot ? slot.h : 0
-    z: raised ? 2 : hoverTracker.hovered ? 1 : 0
+    z: dragging || resizing ? 3 : raised ? 2 : hoverTracker.hovered || chromeActive ? 1 : selected ? 0.5 : 0
+    opacity: hideOutside && dragging && grid.heldOutside ? 0 : 1
+
+    Behavior on opacity {
+        enabled: root.hideOutside && !Theme.reduceMotion
+        NumberAnimation {
+            duration: Theme.expressiveDurations.expressiveFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
+        }
+    }
 
     QtObject {
         id: passthroughMask
@@ -112,7 +130,7 @@ Item {
     }
 
     Behavior on width {
-        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animationsEnabled && root.grid.animateLayout && !root.grid.holdLayout
+        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animateLayout && !root.grid.holdLayout
         NumberAnimation {
             duration: Theme.expressiveDurations.expressiveFastSpatial
             easing.type: Easing.BezierSpline
@@ -121,7 +139,7 @@ Item {
     }
 
     Behavior on height {
-        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animationsEnabled && root.grid.animateLayout && !root.grid.holdLayout
+        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animateLayout && !root.grid.holdLayout
         NumberAnimation {
             duration: Theme.expressiveDurations.expressiveFastSpatial
             easing.type: Easing.BezierSpline
@@ -130,7 +148,7 @@ Item {
     }
 
     Behavior on x {
-        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animationsEnabled && root.grid.animateLayout && !root.grid.holdLayout
+        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animateLayout && !root.grid.holdLayout
         NumberAnimation {
             duration: Theme.expressiveDurations.expressiveDefaultSpatial
             easing.type: Easing.BezierSpline
@@ -139,7 +157,7 @@ Item {
     }
 
     Behavior on y {
-        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animationsEnabled && root.grid.animateLayout && !root.grid.holdLayout
+        enabled: !root.dragging && root.resizeOrigin === null && root.grid.animateLayout && !root.grid.holdLayout
         NumberAnimation {
             duration: Theme.expressiveDurations.expressiveDefaultSpatial
             easing.type: Easing.BezierSpline
@@ -151,6 +169,7 @@ Item {
     HoverHandler {
         id: hoverTracker
         enabled: root.grid.editMode
+        margin: root.hoverMargin
     }
 
     MouseArea {
@@ -161,12 +180,17 @@ Item {
         visible: root.grid.editMode
         enabled: visible && (root.dragOrigin !== null || !root.grid.interacting)
         hoverEnabled: enabled
-        acceptedButtons: Qt.LeftButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: root.dragging ? Qt.ClosedHandCursor : root.restCursor
         containmentMask: root.passthrough ? passthroughMask : null
         onPressAndHold: root.pressAndHold()
-        onClicked: root.clicked()
-        onWheel: wheel => wheel.accepted = true
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                root.pressAndHold();
+                return;
+            }
+            root.clicked();
+        }
     }
 
     DragHandler {

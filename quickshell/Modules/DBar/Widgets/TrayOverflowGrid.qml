@@ -54,15 +54,17 @@ Grid {
                 Behavior on x {
                     enabled: root.bar && !root.bar.suppressShiftAnimation && !root.popupUsesVerticalLine
                     NumberAnimation {
-                        duration: Theme.shortDuration
-                        easing.type: Easing.OutCubic
+                        duration: Theme.expressiveDurations.expressiveFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
                     }
                 }
                 Behavior on y {
                     enabled: root.bar && !root.bar.suppressShiftAnimation && root.popupUsesVerticalLine
                     NumberAnimation {
-                        duration: Theme.shortDuration
-                        easing.type: Easing.OutCubic
+                        duration: Theme.expressiveDurations.expressiveFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
                     }
                 }
             }
@@ -72,9 +74,7 @@ Grid {
                 style: root.bar ? BarMetrics.widgetStyle(root.bar.barConfig) : "pills"
                 pressed: itemArea.pressed
                 radiusOverride: root.bar ? -1 : Theme.fullRadius(width, height)
-                color: itemArea.pressed
-                    ? Theme.withAlpha(root.bar ? Theme.onSurface : Theme.surfaceText, Theme.stateLayerPressed)
-                    : (itemArea.containsMouse ? (root.bar ? Theme.withAlpha(Theme.onSurface, Theme.stateLayerHover) : Theme.surfaceTextHover) : "transparent")
+                color: itemArea.pressed ? Theme.withAlpha(root.bar ? Theme.onSurface : Theme.surfaceText, Theme.stateLayerPressed) : (itemArea.containsMouse ? (root.bar ? Theme.withAlpha(Theme.onSurface, Theme.stateLayerHover) : Theme.surfaceTextHover) : "transparent")
                 border.width: popupDragHandler.dragging ? Theme.outlineWidthFocused : 0
                 border.color: Theme.primary
                 opacity: popupDragHandler.dragging ? 0.8 : 1.0
@@ -90,7 +90,7 @@ Grid {
 
                 Timer {
                     id: popupLongPressTimer
-                    interval: 400
+                    interval: Timing.longPress
                     repeat: false
                     onTriggered: popupDragHandler.longPressing = true
                 }
@@ -160,17 +160,17 @@ Grid {
                         root.bar.menuOpen = false;
                         return;
                     }
-                    const localPos = itemArea.mapToGlobal(mouse.x, mouse.y);
-                    const isStandalone = !root.overflowPopout?.useConnectedBackend;
-                    const popX = isStandalone ? (root.overflowPopout?.alignedX || 0) : 0;
-                    const popY = isStandalone ? (root.overflowPopout?.alignedY || 0) : 0;
-                    const gx = localPos.x + popX;
-                    const gy = localPos.y + popY;
+                    const screen = root.bar.parentScreen;
+                    const surface = root.overflowPopout?.contentWindow;
+                    const originX = surface?.bandX ?? 0;
+                    const originY = surface?.bandY ?? 0;
                     if (!overflowItemRoot.trayItem.hasMenu) {
-                        root.bar.callContextMenuFallback(overflowItemRoot.trayItem.id, Math.round(gx), Math.round(gy));
+                        const pos = itemArea.mapToItem(null, mouse.x, mouse.y);
+                        root.bar.callContextMenuFallback(overflowItemRoot.trayItem.id, Math.round(pos.x + originX + (screen?.x ?? 0)), Math.round(pos.y + originY + (screen?.y ?? 0)));
                         return;
                     }
-                    root.bar.showForTrayItemAtGlobalPoint(overflowItemRoot.trayItem, gx, gy, itemArea.width, root.bar.parentScreen, root.bar.isAtBottom, root.bar.isVerticalOrientation, root.bar.axis);
+                    const anchor = itemArea.mapToItem(null, 0, root.bar.isVerticalOrientation ? itemArea.height / 2 : 0);
+                    root.bar.showForTrayItemAtScreenPoint(overflowItemRoot.trayItem, Qt.point(anchor.x + originX, anchor.y + originY), itemArea.width, screen, root.bar.axis);
                 }
             }
         }

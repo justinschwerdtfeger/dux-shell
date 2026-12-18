@@ -31,7 +31,7 @@ function niriState(scenario) {
     const s = fixture("niri")[scenario];
     const toplevels = s.toplevels.map(t => ({ ...t }));
     const window = id => s.windows.find(w => w.id === id);
-    const sorted = s.sortedToplevels.map(st => ({ niriWindowId: st.niriWindowId, niriWorkspaceId: st.niriWorkspaceId, appId: window(st.niriWindowId).app_id, title: window(st.niriWindowId).title, sourceToplevel: st.toplevel === undefined ? undefined : toplevels[st.toplevel] }));
+    const sorted = s.sortedToplevels.map(st => ({ niriWindowId: st.niriWindowId, niriWorkspaceId: st.niriWorkspaceId, appId: window(st.niriWindowId).app_id, title: window(st.niriWindowId).title, maximized: toplevels[st.toplevel]?.maximized, sourceToplevel: st.toplevel === undefined ? undefined : toplevels[st.toplevel] }));
     return { ...s, toplevels, sorted, screens: fixture("niri").screens };
 }
 
@@ -52,7 +52,7 @@ function facade(compositor, globals) {
         filterCurrentDisplay,
         ...globals
     });
-    for (const name of ["_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
+    for (const name of ["_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "_screenActiveWindow", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
         lift(compositorService, name, context);
     return context;
 }
@@ -114,6 +114,16 @@ function mangoMaximized(s, screenName) {
     return facade("mango", { MangoService: { windows: s.windows, outputs: s.outputs } }).maximizedWindowOnScreen(screenName);
 }
 
+function niriMaximized(s, activeWindowId) {
+    const allWorkspaces = s.allWorkspaces.map(ws => ({ ...ws, active_window_id: activeWindowId }));
+    const context = facade("niri", {
+        sortedToplevels: s.sorted,
+        NiriService: { windows: s.windows, allWorkspaces },
+        filterCurrentWorkspace: (list, screenName) => list.filter(t => allWorkspaces.some(ws => ws.id === t.niriWorkspaceId && ws.output === screenName && ws.is_active))
+    });
+    return context.maximizedWindowOnScreen("DP-1");
+}
+
 test("niri active window: focused window on the bar's screen wins, foreign active toplevels keep an alive previous window", () => {
     const s = niriState("twoScreens");
     assert.deepEqual(focusedAppNiri(s, "DP-1", false, null, null), { activeWindow: 0, onActiveWorkspace: true, pid: 100 });
@@ -125,6 +135,7 @@ test("niri active window: focused window on the bar's screen wins, foreign activ
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, s.toplevels[1]), { activeWindow: 1, onActiveWorkspace: true, pid: 102 });
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, { appId: "dead", title: "dead" }), { activeWindow: null, onActiveWorkspace: false, pid: 0 });
     assert.deepEqual(focusedAppNiri(s, "DP-3", false, s.toplevels[3], null), { activeWindow: 3, onActiveWorkspace: true, pid: 0 });
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, s.toplevels[0], s.toplevels[0]), { activeWindow: 1, onActiveWorkspace: true, pid: 102 });
 });
 
 test("niri last-focused fallback applies only while the popout is open, ghosts on empty workspaces are dropped", () => {
@@ -202,4 +213,39 @@ test("mango: pid by window id, overlap and maximized only count visible windows 
     assert.equal(mangoMaximized(m.twoOutputs, "DP-2"), true);
     assert.equal(mangoMaximized(m.maximizedActive, "DP-1"), true);
     assert.deepEqual(positions.map(p => mangoOverlap(m.maximizedActive, "DP-1", p)), [true, true, true, true]);
+});
+
+test("umbriel toplevel pairing matches the focused window's title, not every window of its app", () => {
+    const windows = [
+        { appId: "foot", title: "shell" },
+        { appId: "foot", title: "editor" },
+        { appId: "firefox", title: "docs" }
+    ];
+    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "editor" }, windows), windows[1]);
+    for (const toplevel of windows)
+        assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "editor" }, [toplevel]), toplevel === windows[1] ? toplevel : null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "missing" }, [windows[0]]), null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "" }, windows), null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "firefox", title: "renamed" }, windows), null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "unknown", title: "x" }, windows), null);
+    assert.equal(model.umbrielToplevelFor(null, windows), null);
+});
+
+test("umbriel focused window falls back to the active window when the stored id is stale", () => {
+    const windows = [
+        { id: "one", active: false },
+        { id: "two", active: true }
+    ];
+    assert.equal(model.umbrielFocusedWindow(windows, "one"), windows[0]);
+    assert.equal(model.umbrielFocusedWindow(windows, "gone"), windows[1]);
+    assert.equal(model.umbrielFocusedWindow(windows, ""), windows[1]);
+    assert.equal(model.umbrielFocusedWindow([{ id: "one", active: false }], "gone"), null);
+    assert.equal(model.umbrielFocusedWindow(null, "one"), null);
+});
+
+test("niri maximized: counts while its column is viewed or a floating window is focused over it", () => {
+    const s = niriState("maximized");
+    assert.equal(niriMaximized(s, 10), true);
+    assert.equal(niriMaximized(s, 11), false);
+    assert.equal(niriMaximized(s, 12), true);
 });

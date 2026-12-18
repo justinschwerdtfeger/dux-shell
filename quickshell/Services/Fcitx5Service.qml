@@ -13,25 +13,34 @@ Singleton {
 
     // No D-Bus event to check for IME changes, so use the system tray item to check
     readonly property var fcitxItem: findItem(SystemTray.items.values)
+    readonly property bool capable: DMSService.isConnected && (DMSService.capabilities?.includes("fcitx5") ?? false)
     readonly property bool available: fcitxItem !== null
+    readonly property bool configurable: capable && (DMSService.capabilities?.includes("fcitx5.running") ?? false)
     property string currentIM: ""
     readonly property string currentIMLabel: displayName(fcitxItem ? fcitxItem.tooltipTitle : "", currentIM)
+    readonly property string currentIMShort: shortName(currentIM)
+    readonly property string currentIMIcon: TrayMenuManager.iconSourceFor(fcitxItem)
     readonly property string trayIdentity: trayIdentityOf(fcitxItem)
 
     onTrayIdentityChanged: {
-        if (active && available)
+        if (active && configurable)
+            resolveTimer.restart();
+    }
+
+    onConfigurableChanged: {
+        if (active && configurable)
             resolveTimer.restart();
     }
 
     onActiveChanged: {
-        if (active && available)
+        if (active && configurable)
             resolveTimer.restart();
     }
 
     Timer {
         id: resolveTimer
 
-        interval: 100
+        interval: Timing.debounceShort
         repeat: false
         onTriggered: root.resolve()
     }
@@ -53,15 +62,45 @@ Singleton {
         return separator > 0 ? title.slice(separator + 3) : title;
     }
 
+    // "keyboard-us-intl" -> "us-intl"; non-keyboard IMs keep their name
+    function shortName(rawName) {
+        const name = String(rawName ?? "");
+        return name.startsWith("keyboard-") ? name.slice(9) : name;
+    }
+
+    function request(method, params, callback, quiet) {
+        DMSService.sendRequest("fcitx5." + method, params, response => {
+            const error = response?.error ?? "";
+            if (error && !quiet)
+                ToastService.showError(error);
+            if (callback)
+                callback(response?.result ?? null, error);
+        });
+    }
+
+    function getConfig(uri, callback) {
+        request("getConfig", {
+            "uri": uri
+        }, (result, error) => {
+            if (!error)
+                callback(result);
+        });
+    }
+
+    function setConfig(uri, tree, reload) {
+        request("setConfig", {
+            "uri": uri,
+            "value": tree
+        }, reload);
+    }
+
     function resolve() {
-        if (!active || !available)
+        if (!active || !configurable)
             return;
-        Proc.runCommand("fcitx5-current-im", ["fcitx5-remote", "-n"], (output, exitCode) => {
-            if (exitCode !== 0 || !root.active)
-                return;
-            const name = String(output ?? "").trim();
+        request("currentIM", {}, (result, error) => {
+            const name = String(result?.name ?? "").trim();
             if (name !== "")
                 root.currentIM = name;
-        });
+        }, true);
     }
 }

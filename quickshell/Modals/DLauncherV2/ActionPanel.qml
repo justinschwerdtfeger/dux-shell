@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Services
+import qs.Widgets
 import qs.DCommon.Widgets
 import qs.Modals.DLauncherV2.Components
 
@@ -132,15 +133,14 @@ Rectangle {
     Behavior on height {
         NumberAnimation {
             id: heightAnimation
-            duration: Theme.shortDuration
-            easing.type: Theme.standardEasing
+            duration: Theme.expressiveDurations.expressiveDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
         }
     }
 
-    Rectangle {
+    DDivider {
         anchors.top: parent.top
-        width: parent.width
-        height: Theme.outlineWidth
         color: Theme.outlineMedium
     }
 
@@ -168,7 +168,7 @@ Rectangle {
 
                 Repeater {
                     id: actionRepeater
-                    model: root.actions
+                    model: root.expanded || root.height > 0 ? root.actions : []
 
                     DButton {
                         id: actionButton
@@ -185,9 +185,8 @@ Rectangle {
                                 root.selectedActionIndex = index;
                         }
                         onClicked: {
-                            if (!root.controller || !root.selectedItem)
-                                return;
-                            root.controller.executeAction(root.selectedItem, modelData);
+                            root.selectedActionIndex = index;
+                            root.executeSelectedAction();
                         }
                     }
                 }
@@ -249,7 +248,8 @@ Rectangle {
         if (action.action === "plugin_action" && typeof action.pluginAction === "function") {
             action.pluginAction();
             controller.performSearch();
-            controller.itemExecuted();
+            if (!controller.keepsOpen(selectedItem))
+                controller.itemExecuted();
         } else {
             controller.executeAction(selectedItem, action);
         }

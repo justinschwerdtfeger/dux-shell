@@ -20,30 +20,53 @@ DEditableGrid {
     property string pendingFocusId: ""
     property int pendingFocusReason: Qt.OtherFocusReason
     property Item flashSlot: null
+    property DashEditSession editSession: null
 
     signal cardFocusChanged(string id)
 
     signal cardClicked(string cardId)
-    signal optionsRequested(string cardId)
+    signal optionsRequested(string cardId, string instanceId)
     signal navFocusRequested(bool backwards)
     signal detailRequested(var eventData)
     signal editorRequested(var eventData, var initialDate)
 
     readonly property real columnWidth: (width - DashMetrics.gridGap * (DashMetrics.gridColumns - 1)) / DashMetrics.gridColumns
     readonly property int usedColumns: slotLayout.slots.reduce((used, slot) => slot ? Math.max(used, slot.col + slot.cols) : used, 0)
-    readonly property var addableEntries: DashRegistry.unplaced.map(entry => ({
+    readonly property var addableEntries: DashRegistry.addableCards.map(entry => ({
                 "entry": entry,
-                "size": GridUtils.fitNewCard(sourceItems, DashMetrics.gridColumns, rowBudget, entry.id, DashRegistry.defaultSize(entry.id), DashRegistry.minSize(entry.id), DashRegistry.isCardAvailable)
+                "size": fitFor(entry.id)
             })).filter(candidate => candidate.size !== null)
+    readonly property var categories: DashRegistry.cardCategories
+    readonly property var catalog: DashRegistry.cardEntries.filter(entry => entry.available !== false).map(entry => ({
+                "id": entry.id,
+                "text": entry.card.text,
+                "icon": entry.card.icon,
+                "category": entry.category,
+                "description": entry.description ?? "",
+                "added": entry.card.allowMultiple !== true && DashRegistry.placed.some(card => card.id === entry.id)
+            }))
 
     sourceItems: DashRegistry.placed
     slotLayout: GridUtils.packCards(layoutItems, placementOrder, DashMetrics.gridColumns, width, DashMetrics.gridGap, DashMetrics.gridRowUnit, I18n.isRtl, DashRegistry.isCardAvailable)
     minimumHeight: DashMetrics.tabMinHeight
+    dropHeight: parent?.height ?? 0
     placeholderRadius: DashMetrics.cardRadius
 
     commitHandler: items => {
         commitPanelPreview();
         CardUtils.setLayout(items);
+    }
+    dragsOutside: (index, scenePoint) => editSession?.overDock(scenePoint) ?? false
+    // Deferred: removing now would destroy the card inside its own release handler.
+    dropHandler: (index, scenePoint) => {
+        if (!heldOutside)
+            return false;
+        editSession.cardReturned();
+        Qt.callLater(() => {
+            CardUtils.removeCard(index);
+            cancelInteraction();
+        });
+        return true;
     }
     onSizePreviewChanged: {
         if (!sizePreview)
@@ -83,6 +106,79 @@ DEditableGrid {
         clearPanelPreview();
     }
 
+    function fitFor(id) {
+        if (!DashRegistry.addableCards.some(entry => entry.id === id))
+            return null;
+        return GridUtils.fitNewCard(sourceItems, DashMetrics.gridColumns, rowBudget, id, DashRegistry.defaultSize(id), DashRegistry.minSize(id), DashRegistry.isCardAvailable);
+    }
+
+    function canPlace(id) {
+        return fitFor(id) !== null;
+    }
+
+    function addEntry(id) {
+        const size = fitFor(id);
+        if (!size)
+            return false;
+        CardUtils.addCard(id, size.w, size.h);
+        return true;
+    }
+
+    // A placement may push other cards down, but not past the rows a click-add may use.
+    function externalFits() {
+        const limit = GridUtils.rowLimit(sourceItems, sourceItems.map((card, i) => i), DashMetrics.gridColumns, rowBudget, DashRegistry.isCardAvailable);
+        return externalItem !== null && slotLayout.rows <= limit;
+    }
+
+    function hoverNew(id, scenePoint) {
+        const size = fitFor(id);
+        if (size && hoverExternalAt(Object.assign({
+                "id": id
+            }, size), scenePoint, DashMetrics.contentPadding) && externalFits())
+            return true;
+        clearExternal();
+        return false;
+    }
+
+    function dropNew(id) {
+        if (externalItem?.id !== id || !externalFits()) {
+            clearExternal();
+            return false;
+        }
+        // Deferred: the write destroys the dragged bubble while its drag is still ending.
+        Qt.callLater(() => {
+            const items = takeExternal();
+            if (!items)
+                return;
+            const dropped = items.pop();
+            items.push(Object.assign(CardUtils.newCard(id, dropped.w, dropped.h), {
+                "col": dropped.col,
+                "row": dropped.row
+            }));
+            CardUtils.setLayout(items);
+        });
+        return true;
+    }
+
+    function hasItem(key, instanceId) {
+        return DashRegistry.isCardAvailable(key) && DashRegistry.configIndex(key, instanceId) >= 0;
+    }
+
+    function optionsTarget(key, instanceId) {
+        if (!hasItem(key, instanceId))
+            return null;
+        const card = DashRegistry.entry(key).card;
+        return {
+            "kind": "card",
+            "entryId": key,
+            "key": key,
+            "instanceId": instanceId ?? "",
+            "icon": card.icon,
+            "text": card.text,
+            "remove": () => CardUtils.removeCard(DashRegistry.configIndex(key, instanceId))
+        };
+    }
+
     function fittedSize(index, w, h) {
         const card = sourceItems[index];
         const want = DashRegistry.clampSize(card.id, w, h);
@@ -96,13 +192,20 @@ DEditableGrid {
     function cardItemFor(id) {
         for (let i = 0; i < slotRepeater.count; i++) {
             const slot = slotRepeater.itemAt(i);
-            if (slot && slot.cardId === id)
+            if (slot && slot.focusKey === id)
                 return slot.cardItem;
         }
         return null;
     }
 
     readonly property Item lastFocusTarget: lastFocusEntry
+    readonly property bool loading: {
+        for (let i = 0; i < slotRepeater.count; i++) {
+            if (slotRepeater.itemAt(i)?.loading)
+                return true;
+        }
+        return false;
+    }
     readonly property bool blocksTabNavigation: {
         for (let i = 0; i < slotRepeater.count; i++) {
             const slot = slotRepeater.itemAt(i);
@@ -126,7 +229,7 @@ DEditableGrid {
     function slotFor(id) {
         for (let i = 0; i < slotRepeater.count; i++) {
             const slot = slotRepeater.itemAt(i);
-            if (slot?.cardId === id)
+            if (slot?.focusKey === id)
                 return slot;
         }
         return null;
@@ -157,7 +260,7 @@ DEditableGrid {
     function focusPreferred(reason) {
         const wanted = slotFor(preferredFocusId) ?? slotFor("calendar");
         if (wanted?.loading) {
-            pendingFocusId = wanted.cardId;
+            pendingFocusId = wanted.focusKey;
             pendingFocusReason = reason;
             return true;
         }
@@ -170,7 +273,7 @@ DEditableGrid {
     }
 
     function slotLoaded(slot) {
-        if (slot.cardId !== pendingFocusId)
+        if (slot.focusKey !== pendingFocusId)
             return;
         pendingFocusId = "";
         if (editMode)
@@ -188,7 +291,7 @@ DEditableGrid {
     }
 
     function noteSlotFocus(slot) {
-        cardFocusChanged(slot.cardId);
+        cardFocusChanged(slot.focusKey);
         const changed = flashSlot !== null && flashSlot !== slot;
         const keyboard = _focusReason === Qt.TabFocusReason || _focusReason === Qt.BacktabFocusReason;
         flashSlot = slot;
@@ -197,8 +300,16 @@ DEditableGrid {
     }
 
     function handleKeyEvent(event) {
-        if (editMode)
+        if (editMode) {
+            if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Space)
+                return false;
+            for (let i = 0; i < slotRepeater.count; i++) {
+                const slot = slotRepeater.itemAt(i);
+                if (slot?.keyboardFocused)
+                    return slot.selectOptions();
+            }
             return false;
+        }
         const slots = keyboardSlots();
         const index = slots.findIndex(slot => slot.keyboardFocused);
         if (index < 0)

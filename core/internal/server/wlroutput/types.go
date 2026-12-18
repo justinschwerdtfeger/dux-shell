@@ -6,6 +6,8 @@ import (
 	"github.com/duxlabs-dev/dux-go/syncmap"
 	wlclient "github.com/duxlabs-dev/dux-go/wayland/client"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_output_management"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 )
 
 type OutputMode struct {
@@ -41,11 +43,8 @@ type State struct {
 	Serial  uint32   `json:"serial"`
 }
 
-type cmd struct {
-	fn func()
-}
-
 type Manager struct {
+	wlCtx    wlcontext.WaylandContext
 	display  wlclient.WaylandDisplay
 	ctx      *wlclient.Context
 	registry *wlclient.Registry
@@ -56,15 +55,11 @@ type Manager struct {
 
 	serial uint32
 
-	wlMutex  sync.Mutex
-	cmdq     chan cmd
 	stopChan chan struct{}
-	wg       sync.WaitGroup
 
-	subscribers  syncmap.Map[string, chan State]
-	dirty        chan struct{}
-	notifierWg   sync.WaitGroup
-	lastNotified *State
+	subscribers pubsub.Broker[State]
+	dirty       chan struct{}
+	notifierWg  sync.WaitGroup
 
 	stateMutex sync.RWMutex
 	state      *State
@@ -119,20 +114,11 @@ func (m *Manager) GetState() State {
 }
 
 func (m *Manager) Subscribe(id string) chan State {
-	ch := make(chan State, 64)
-
-	m.subscribers.Store(id, ch)
-
-	return ch
+	return m.subscribers.Subscribe(id)
 }
 
-func (m *Manager) Unsubscribe(id string) {
-
-	if val, ok := m.subscribers.LoadAndDelete(id); ok {
-		close(val)
-
-	}
-
+func (m *Manager) Unsubscribe(id string, ch chan State) {
+	m.subscribers.Unsubscribe(id, ch)
 }
 
 func (m *Manager) notifySubscribers() {

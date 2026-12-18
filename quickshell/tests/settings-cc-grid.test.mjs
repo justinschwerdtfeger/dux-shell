@@ -17,12 +17,6 @@ test("control center width percentages become square grid cells", () => {
     assert.equal(store.migrateToVersion(migrated, 27), null);
 });
 
-test("sparse settings migrate without inventing grid keys", () => {
-    const sparse = store.migrateToVersion({ configVersion: 26 }, 27);
-    assert.equal(sparse.controlCenterColumns, undefined);
-    assert.equal(sparse.controlCenterWidgets, undefined);
-});
-
 test("header entries become a user row and lock, power and settings tiles", () => {
     const released = store.migrateToVersion({ configVersion: 18, controlCenterWidgets: [{ id: "wifi", width: 50 }] }, 35);
     assert.deepEqual(JSON.parse(JSON.stringify(released.controlCenterWidgets.map(w => [w.id, w.w, w.h, !!w.footer]))), [["user", 5, 1, false], ["settings", 1, 1, false], ["lock", 1, 1, false], ["power", 1, 1, false], ["wifi", 4, 1, false], ["runningApps", 4, 1, true]]);
@@ -35,6 +29,16 @@ test("the edit button is added once and keeps a placed one", () => {
     const placed = store.migrateToVersion({ configVersion: 36, controlCenterWidgets: [{ id: "edit", w: 1, h: 1, col: 2, row: 0 }] }, 37);
     assert.deepEqual(JSON.parse(JSON.stringify(placed.controlCenterWidgets)), [{ id: "edit", w: 1, h: 1, col: 2, row: 0 }]);
     assert.equal(store.migrateToVersion({ configVersion: 36 }, 37).controlCenterWidgets, undefined);
+});
+
+test("a saved layout keeps the old 8 column grid", () => {
+    const cases = [
+        [{ controlCenterWidgets: [{ id: "wifi", w: 4, h: 1 }] }, 8],
+        [{ controlCenterWidgets: [{ id: "wifi", w: 4, h: 1 }], controlCenterColumns: 6 }, 6],
+        [{}, undefined]
+    ];
+    for (const [settings, columns] of cases)
+        assert.equal(store.migrateToVersion(Object.assign({ configVersion: 46 }, settings), 47).controlCenterColumns, columns, JSON.stringify(settings));
 });
 
 test("footer entries form a row under the grid in footer order, fills sharing the spare width and end entries right-aligned", () => {

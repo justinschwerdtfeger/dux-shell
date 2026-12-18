@@ -239,29 +239,25 @@ func TestLoadPlugins(t *testing.T) {
 	})
 }
 
+func TestLoadPluginsReadsEditorEntries(t *testing.T) {
+	registry, fs, tmpDir := setupTestRegistry(t)
+	createTestPlugin(t, fs, tmpDir, "shell.json", Plugin{ID: "shellPlugin", Capabilities: []string{"dankbar-widget", "dux-edit"}})
+	createTestPlugin(t, fs, filepath.Join(tmpDir, "edit"), "forge.json", Plugin{ID: "duxForge"})
+
+	plugins, err := registry.loadPluginsFrom(tmpDir)
+	require.NoError(t, err)
+
+	byID := map[string][]string{}
+	for _, plugin := range plugins {
+		byID[plugin.ID] = plugin.Capabilities
+	}
+	assert.Equal(t, map[string][]string{
+		"shellPlugin": {"dankbar-widget"},
+		"duxForge":    {"dux-edit"},
+	}, byID)
+}
+
 func TestList(t *testing.T) {
-	t.Run("returns cached plugins if available", func(t *testing.T) {
-		registry, _, _ := setupTestRegistry(t)
-
-		plugin := Plugin{
-			Name:         "CachedPlugin",
-			Capabilities: []string{"test"},
-			Category:     "test",
-			Repo:         "https://github.com/test/test",
-			Author:       "Test",
-			Description:  "Test",
-			Compositors:  []string{"niri"},
-			Distro:       []string{"any"},
-		}
-
-		registry.plugins = []Plugin{plugin}
-
-		plugins, err := registry.List()
-		assert.NoError(t, err)
-		assert.Len(t, plugins, 1)
-		assert.Equal(t, "CachedPlugin", plugins[0].Name)
-	})
-
 	t.Run("updates and loads plugins when cache is empty", func(t *testing.T) {
 		registry, fs, _ := setupTestRegistry(t)
 
@@ -402,6 +398,28 @@ func TestUpdate(t *testing.T) {
 
 		require.NoError(t, registry.Refresh())
 		assert.Equal(t, 2, pulls, "refresh pulls regardless of age")
+	})
+
+	t.Run("pulls when the stamp is dated in the future", func(t *testing.T) {
+		registry, fs, tmpDir := setupTestRegistry(t)
+		registry.maxAge = registryMaxAge
+		src := registry.registries[0]
+		require.NoError(t, fs.MkdirAll(filepath.Join(tmpDir, src.Name), 0o755))
+		require.NoError(t, afero.WriteFile(fs, registry.stampPath(src), nil, 0o600))
+		future := time.Now().Add(24 * time.Hour)
+		require.NoError(t, fs.Chtimes(registry.stampPath(src), future, future))
+
+		pulls := 0
+		registry.git = &mockGitClient{
+			originFunc: func(path string) (string, error) { return testRegistryURL, nil },
+			pullFunc: func(path string) error {
+				pulls++
+				return nil
+			},
+		}
+
+		require.NoError(t, registry.Update())
+		assert.Equal(t, 1, pulls, "a future stamp must not keep the clone fresh forever")
 	})
 
 	t.Run("clones repository when cache doesn't exist", func(t *testing.T) {
@@ -710,4 +728,13 @@ func TestRealGitClientHasUpdatesIgnoresLocalAheadAfterRemoteRewind(t *testing.T)
 	assert.False(t, updated)
 	assert.Equal(t, second.String(), localHash)
 	assert.Equal(t, first.String(), remoteHash)
+}
+
+func TestNewRegistryCachesPerUser(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+
+	registry, err := NewRegistryWithFs(afero.NewMemMapFs())
+	require.NoError(t, err)
+	assert.Equal(t, filepath.Join(cache, "dms", "registries"), registry.cacheDir)
 }

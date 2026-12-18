@@ -11,6 +11,15 @@ Singleton {
     property string shellVersion: ""
     property string shellCodename: ""
     property string semverVersion: ""
+    readonly property string runtimeLibrary: runtimeValue("LIBRARY")
+    readonly property string runtimeVersion: runtimeValue("VERSION") || Qt.application.version
+    readonly property string runtimeRevision: runtimeValue("REVISION")
+
+    function runtimeValue(field) {
+        if (Quickshell.env("QTRUNTIME_PID") !== String(Quickshell.processId))
+            return "";
+        return Quickshell.env("QTRUNTIME_" + field) || "";
+    }
 
     function getParsedShellVersion() {
         return parseVersion(semverVersion);

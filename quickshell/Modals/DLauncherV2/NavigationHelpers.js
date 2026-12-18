@@ -45,18 +45,21 @@ function getSectionBounds(flatModel, sectionId) {
     };
 }
 
-function getGridColumns(viewMode, gridColumns) {
+function getGridColumns(viewMode, gridColumns, iconColumns) {
     switch (viewMode) {
     case "tile":
         return 3;
     case "grid":
         return gridColumns;
+    case "icons":
+        return iconColumns;
     default:
-        return 1;
+        // A row is one line of any length, so Up/Down always leave it
+        return viewMode === "row" ? 1e9 : 1;
     }
 }
 
-function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn) {
+function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn, iconColumns) {
     if (flatModel.length === 0)
         return selectedFlatIndex;
 
@@ -73,7 +76,7 @@ function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, g
     }
 
     var bounds = getSectionBounds(flatModel, entry.sectionId);
-    var cols = getGridColumns(actualViewMode, gridColumns);
+    var cols = getGridColumns(actualViewMode, gridColumns, iconColumns);
     var posInSection = selectedFlatIndex - bounds.start;
     var newPosInSection = posInSection + cols;
 
@@ -91,7 +94,7 @@ function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, g
     return nextSection !== -1 ? nextSection : selectedFlatIndex;
 }
 
-function calculatePrevIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn) {
+function calculatePrevIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn, iconColumns) {
     if (flatModel.length === 0)
         return selectedFlatIndex;
 
@@ -108,7 +111,7 @@ function calculatePrevIndex(flatModel, selectedFlatIndex, sectionId, viewMode, g
     }
 
     var bounds = getSectionBounds(flatModel, entry.sectionId);
-    var cols = getGridColumns(actualViewMode, gridColumns);
+    var cols = getGridColumns(actualViewMode, gridColumns, iconColumns);
     var posInSection = selectedFlatIndex - bounds.start;
     var newPosInSection = posInSection - cols;
 
@@ -219,7 +222,16 @@ function calculatePrevSectionIndex(flatModel, selectedFlatIndex) {
     return selectedFlatIndex;
 }
 
-function calculatePageDownIndex(flatModel, selectedFlatIndex, visibleItems) {
+// A row section pages as a single row, so a step leaves it from its far end
+function rowEdge(flatModel, index, getSectionViewModeFn, forward) {
+    var sectionId = flatModel[index]?.sectionId;
+    if (!getSectionViewModeFn || getSectionViewModeFn(sectionId) !== "row")
+        return index;
+    var bounds = getSectionBounds(flatModel, sectionId);
+    return forward ? bounds.end : bounds.start;
+}
+
+function calculatePageDownIndex(flatModel, selectedFlatIndex, visibleItems, getSectionViewModeFn) {
     if (flatModel.length === 0)
         return selectedFlatIndex;
 
@@ -227,7 +239,7 @@ function calculatePageDownIndex(flatModel, selectedFlatIndex, visibleItems) {
     var newIndex = selectedFlatIndex;
 
     for (var i = 0; i < itemsToSkip; i++) {
-        var next = findNextNonHeaderIndex(flatModel, newIndex + 1);
+        var next = findNextNonHeaderIndex(flatModel, rowEdge(flatModel, newIndex, getSectionViewModeFn, true) + 1);
         if (next === -1)
             break;
         newIndex = next;
@@ -236,7 +248,7 @@ function calculatePageDownIndex(flatModel, selectedFlatIndex, visibleItems) {
     return newIndex;
 }
 
-function calculatePageUpIndex(flatModel, selectedFlatIndex, visibleItems) {
+function calculatePageUpIndex(flatModel, selectedFlatIndex, visibleItems, getSectionViewModeFn) {
     if (flatModel.length === 0)
         return selectedFlatIndex;
 
@@ -244,7 +256,7 @@ function calculatePageUpIndex(flatModel, selectedFlatIndex, visibleItems) {
     var newIndex = selectedFlatIndex;
 
     for (var i = 0; i < itemsToSkip; i++) {
-        var prev = findPrevNonHeaderIndex(flatModel, newIndex - 1);
+        var prev = findPrevNonHeaderIndex(flatModel, rowEdge(flatModel, newIndex, getSectionViewModeFn, false) - 1);
         if (prev === -1)
             break;
         newIndex = prev;

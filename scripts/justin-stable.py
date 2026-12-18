@@ -69,6 +69,33 @@ def validate_record(record):
     git("merge-base", "--is-ancestor", record["commit"], "HEAD")
 
 
+def merge_tree(base, ours, theirs):
+    proc = subprocess.run(
+        [
+            "git",
+            "merge-tree",
+            "--write-tree",
+            "--name-only",
+            "--no-messages",
+            "-z",
+            f"--merge-base={base}",
+            ours,
+            theirs,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode not in (0, 1):
+        raise subprocess.CalledProcessError(proc.returncode, proc.args, proc.stdout, proc.stderr)
+    parts = proc.stdout.split("\0")
+    tree = parts[0]
+    if proc.returncode == 1:
+        conflicts = [path for path in parts[1:] if path]
+        if not conflicts or any(not path.startswith(".github/") for path in conflicts):
+            raise subprocess.CalledProcessError(proc.returncode, proc.args, "\n".join(conflicts), proc.stderr)
+    return tree
+
+
 def integrate(record, tag, commit):
     if version(tag) < version(record["tag"]):
         raise ValueError("Refusing an upstream release rollback")
@@ -76,14 +103,19 @@ def integrate(record, tag, commit):
         if commit != record["commit"]:
             raise ValueError("Recorded upstream release tag moved; manual review required")
         return
-    git("merge-base", "--is-ancestor", record["commit"], commit)
-    # Keep fork automation out of upstream merges, including workflow-only conflicts.
+    # Patch releases stay linear on stable-X.Y; minor/major releases branch off master and only share an ancestor.
+    if version(tag)[:2] == version(record["tag"])[:2]:
+        git("merge-base", "--is-ancestor", record["commit"], commit)
+    else:
+        git("merge-base", record["commit"], commit)
+    # Anchor the 3-way merge at the prior release commit so stable-X.Y backports don't conflict on X.(Y+1).
+    tree = merge_tree(record["commit"], "HEAD", commit)
+    git("merge", "--no-ff", "--no-commit", "-s", "ours", commit)
     try:
-        git("merge", "--no-ff", "--no-commit", commit)
+        git("read-tree", "-m", "-u", "HEAD", tree)
     except subprocess.CalledProcessError:
-        conflicts = git("diff", "--name-only", "--diff-filter=U").splitlines()
-        if not conflicts or any(not path.startswith(".github/") for path in conflicts):
-            raise
+        git("merge", "--abort")
+        raise
     # Remove any upstream .github additions/conflicts, then restore the fork's exact .github tree.
     git("rm", "-rf", "--ignore-unmatch", "--", ".github")
     git("checkout", "HEAD", "--", ".github")

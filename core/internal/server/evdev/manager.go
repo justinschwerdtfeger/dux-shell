@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/duxlabs-dev/dux-go/syncmap"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/fsnotify/fsnotify"
 	evdev "github.com/holoplot/go-evdev"
 )
@@ -38,7 +38,7 @@ type Manager struct {
 	monitoredPaths map[string]bool
 	state          State
 	stateMutex     sync.RWMutex
-	subscribers    syncmap.Map[string, chan State]
+	subscribers    pubsub.Broker[State]
 	closeChan      chan struct{}
 	closeOnce      sync.Once
 	watcher        *fsnotify.Watcher
@@ -53,15 +53,7 @@ func NewManager() (*Manager, error) {
 	initialCapsLock, _ := capsLockFromDevices(devices)
 	initialNumLock, _ := numLockFromDevices(devices)
 
-	watcher, err := fsnotify.NewWatcher()
-	if err != nil {
-		log.Warnf("Failed to create fsnotify watcher, hotplug detection disabled: %v", err)
-		watcher = nil
-	} else if err := watcher.Add("/dev/input"); err != nil {
-		log.Warnf("Failed to watch /dev/input, hotplug detection disabled: %v", err)
-		watcher.Close()
-		watcher = nil
-	}
+	watcher := watchInputDir()
 
 	monitoredPaths := make(map[string]bool)
 	for _, device := range devices {
@@ -72,6 +64,7 @@ func NewManager() (*Manager, error) {
 		devices:        devices,
 		monitoredPaths: monitoredPaths,
 		state:          State{Available: true, CapsLock: initialCapsLock, NumLock: initialNumLock},
+		subscribers:    pubsub.Broker[State]{BufSize: 16},
 
 		closeChan: make(chan struct{}),
 		watcher:   watcher,
@@ -86,6 +79,20 @@ func NewManager() (*Manager, error) {
 	}
 
 	return m, nil
+}
+
+func watchInputDir() *fsnotify.Watcher {
+	watcher, err := fsnotify.NewWatcher()
+	if err != nil {
+		log.Warnf("Failed to create fsnotify watcher, hotplug detection disabled: %v", err)
+		return nil
+	}
+	if err := watcher.Add("/dev/input"); err != nil {
+		log.Warnf("Failed to watch /dev/input, hotplug detection disabled: %v", err)
+		watcher.Close()
+		return nil
+	}
+	return watcher
 }
 
 func armNonBlocking(device EvdevDevice) {
@@ -389,25 +396,15 @@ func (m *Manager) GetState() State {
 }
 
 func (m *Manager) Subscribe(id string) chan State {
-	ch := make(chan State, 16)
-	m.subscribers.Store(id, ch)
-	return ch
+	return m.subscribers.Subscribe(id)
 }
 
-func (m *Manager) Unsubscribe(id string) {
-	if val, ok := m.subscribers.LoadAndDelete(id); ok {
-		close(val)
-	}
+func (m *Manager) Unsubscribe(id string, ch chan State) {
+	m.subscribers.Unsubscribe(id, ch)
 }
 
 func (m *Manager) notifySubscribers(state State) {
-	m.subscribers.Range(func(key string, ch chan State) bool {
-		select {
-		case ch <- state:
-		default:
-		}
-		return true
-	})
+	m.subscribers.Publish(state)
 }
 
 func (m *Manager) Close() {
@@ -429,20 +426,25 @@ func (m *Manager) Close() {
 		}
 		m.devicesMutex.Unlock()
 
-		m.subscribers.Range(func(key string, ch chan State) bool {
-			close(ch)
-			m.subscribers.Delete(key)
-			return true
-		})
+		m.subscribers.Close()
 	})
 }
 
 func InitializeManager() (*Manager, error) {
-	if os.Getuid() != 0 && !hasInputGroupAccess() {
-		return nil, fmt.Errorf("insufficient permissions to access input devices. Add your user to the 'input' group: `sudo usermod -a -G input $USER` or run `dms setup`")
+	if os.Getuid() == 0 || hasInputGroupAccess() {
+		m, err := NewManager()
+		if err == nil {
+			return m, nil
+		}
+		log.Warnf("Evdev: %v, falling back to sysfs keyboard LEDs", err)
 	}
 
-	return NewManager()
+	m, err := NewLedManager(sysfsLedsDir, watchInputDir)
+	if err != nil {
+		return nil, fmt.Errorf("no readable keyboard input device and %w. Add your user to the 'input' group: `sudo usermod -a -G input $USER` or run `dms setup`", err)
+	}
+	log.Info("Evdev: polling keyboard LEDs in sysfs")
+	return m, nil
 }
 
 func hasInputGroupAccess() bool {

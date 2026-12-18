@@ -12,9 +12,19 @@ DEditableGridSlot {
     readonly property var cardData: JSON.parse(json)
     readonly property string cardId: cardData.id ?? ""
     readonly property var entry: DashRegistry.entry(cardId)
+    readonly property string instanceId: entry?.card?.allowMultiple === true && typeof cardData.instanceId === "string" ? cardData.instanceId : ""
+    readonly property string focusKey: instanceId !== "" ? cardId + ":" + instanceId : cardId
     readonly property var cardItem: cardLoader.item
     readonly property int previewW: resizing ? grid.sizePreview.changes.w : (cardData.w || 1)
     readonly property int previewH: resizing ? grid.sizePreview.changes.h : (cardData.h || 1)
+
+    // Matches the chrome's hitOverflow, so reaching for a button never hides it.
+    hoverMargin: DashMetrics.gridGap / 2
+    hideOutside: true
+    activeFocusOnTab: grid.editMode
+    selected: grid.editSession?.isSelected(cardId, cardId, instanceId) ?? false
+
+    readonly property bool hasOptions: DashRegistry.hasOptions(cardId) || !!entry?.card?.settingsPage
 
     property int resizeStartColumns: 0
     property int resizeStartRows: 0
@@ -28,6 +38,16 @@ DEditableGridSlot {
         resizeStartCellWidth = grid.columnWidth;
         beginResize(px, py);
     }
+
+    function selectOptions() {
+        if (!grid.editSession?.panel || !hasOptions)
+            return false;
+        grid.optionsRequested(cardId, instanceId);
+        return true;
+    }
+
+    onClicked: selectOptions()
+    onPressAndHold: selectOptions()
 
     onResizeRequested: (requestedWidth, requestedHeight) => {
         const w = Math.round((requestedWidth + DashMetrics.gridGap) / (resizeStartCellWidth + DashMetrics.gridGap));
@@ -53,6 +73,8 @@ DEditableGridSlot {
             return;
         if ("entryId" in item)
             item.entryId = root.cardId;
+        if ("instanceId" in item)
+            item.instanceId = root.instanceId;
         if ("transientSurfaceTracker" in item)
             item.transientSurfaceTracker = Qt.binding(() => root.grid.transientSurfaceTracker);
         if (!root.entry?.isPlugin)
@@ -85,9 +107,10 @@ DEditableGridSlot {
             id: cardLoader
             anchors.fill: parent
             focus: true
-            asynchronous: root.entry?.card?.async === true
-            sourceComponent: root.slot ? DashRegistry.cardComponentFor(root.cardId) : null
+            asynchronous: root.entry?.card?.async === true && !DashRegistry.builtSources[source]
+            source: root.slot ? DashRegistry.cardSourceFor(root.cardId) : ""
             onLoaded: {
+                DashRegistry.markBuilt(source.toString());
                 root.inject(item);
                 root.grid.slotLoaded(root);
             }
@@ -144,13 +167,18 @@ DEditableGridSlot {
         active: root.grid.editMode || root.resizing
 
         sourceComponent: DashEditChrome {
-            visible: root.grid.editMode
+            id: chrome
+            // With the edit panel a click on the card opens its options.
+            optionsButtonAllowed: !root.grid.editSession?.panel
+            visible: root.grid.editMode && (root.selected || root.keyboardFocused || root.chromeActive || chrome.keyboardFocused)
             enabled: root.interactionEnabled
             sizeText: root.previewW + "×" + root.previewH
             dragging: root.dragging
             resizing: root.resizing
-            hasOptions: DashRegistry.hasOptions(root.cardId)
-            onOptionsRequested: root.grid.optionsRequested(root.cardId)
+            selected: root.selected
+            buttonsShown: root.chromeActive || root.keyboardFocused || chrome.buttonFocused
+            hasOptions: root.hasOptions
+            onOptionsRequested: root.grid.optionsRequested(root.cardId, root.instanceId)
             onRemoveRequested: CardUtils.removeCard(root.index)
             onResizeStarted: (px, py) => root.startResize(px, py)
             onResizeCanceled: root.cancelResize()

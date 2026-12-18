@@ -19,7 +19,9 @@ DContextMenu {
         if (!screenName)
             return;
         if (openState) {
-            TrayMenuManager.registerMenu(screenName, { close: () => root.hide() });
+            TrayMenuManager.registerMenu(screenName, {
+                close: () => root.hide()
+            });
             customContentItem?.clearState?.();
         } else {
             TrayMenuManager.unregisterMenu(screenName);
@@ -33,6 +35,14 @@ DContextMenu {
     }
 
     onBackdropRightClicked: root.hide()
+
+    function toggleFor(item, targetX, targetY, screen, edgeOrBottom) {
+        if (openState && trayItem === item) {
+            root.hide();
+            return;
+        }
+        openFor(item, targetX, targetY, screen, edgeOrBottom);
+    }
 
     function openFor(item, targetX, targetY, screen, edgeOrBottom) {
         let edge = "top";
@@ -77,7 +87,7 @@ DContextMenu {
 
     Timer {
         id: pendingActionCloseTimer
-        interval: 80
+        interval: Timing.settleShort
         repeat: false
         onTriggered: root.hide()
     }

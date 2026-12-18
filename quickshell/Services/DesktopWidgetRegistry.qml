@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import "../Common/settings/SettingsSpec.js" as Spec
+import "SysmonCatalog.js" as SysmonCatalog
 
 Singleton {
     id: root
@@ -12,15 +13,27 @@ Singleton {
     property var registeredWidgets: ({})
     property var registeredWidgetsList: []
     property bool editing: false
+    property bool restoring: false
+    property int pendingRestores: 0
+    property var readyEditorScreens: ({})
     property string libraryScreen: ""
     property string optionsScreen: ""
     property string optionsInstanceId: ""
 
     signal registryChanged
 
+    function finishEditing() {
+        restoring = true;
+        editing = false;
+        Qt.callLater(() => {
+            restoring = false;
+        });
+    }
+
     onEditingChanged: {
         if (editing)
             return;
+        readyEditorScreens = ({});
         libraryScreen = "";
         optionsScreen = "";
         optionsInstanceId = "";
@@ -141,28 +154,12 @@ Singleton {
     }
 
     function getDefaultSystemMonitorConfig() {
-        return {
-            showHeader: true,
+        return Object.assign(SysmonCatalog.defaultDesktopConfig(), {
             transparency: 0.8,
             colorMode: "primary",
             customColor: "#ffffff",
-            showCpu: true,
-            showCpuGraph: true,
-            showCpuTemp: true,
-            showGpuTemp: false,
-            gpuPciId: "",
-            showMemory: true,
-            showMemoryGraph: true,
-            showNetwork: true,
-            showNetworkGraph: true,
-            showDisk: true,
-            showTopProcesses: false,
-            topProcessCount: 3,
-            topProcessSortBy: "cpu",
-            layoutMode: "auto",
-            graphInterval: 60,
             displayPreferences: ["all"]
-        };
+        });
     }
 
     function registerWidget(widgetDef) {

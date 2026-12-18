@@ -6,6 +6,7 @@ import qs.Common
 import qs.Services
 import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
+import qs.Widgets
 import qs.DCommon.Widgets
 
 Item {
@@ -61,7 +62,7 @@ Item {
                         readonly property string appId: modelData?.appId ?? ""
                         readonly property string appName: {
                             root._desktopEntriesRevision;
-                            return Paths.getAppName(appId, DesktopEntries.heuristicLookup(appId));
+                            return Paths.getAppName(appId, appId ? DesktopEntries.heuristicLookup(appId) : null);
                         }
                         readonly property var placement: CompositorService.toplevelPlacement(modelData)
                         readonly property string workspaceLabel: placement.workspace ? I18n.tr("Workspace %1", "control center running app row, %1 is a workspace number or name").arg(placement.workspace) : ""
@@ -75,8 +76,9 @@ Item {
                             root.closeRequested();
                         }
 
-                        leading: CcAppIcon {
+                        leading: AppIcon {
                             appId: row.appId
+                            window: row.modelData
                             iconSize: Theme.iconSizeLarge
                         }
 

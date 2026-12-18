@@ -6,8 +6,8 @@
 const PROGRAM_ICONS = [
     {
         programs: ["dms", "dsearch"],
-        passesIcon: true,
-        logo: "danklogo.svg"
+        icons: ["dev.duxlabs.shell"],
+        logo: "duxlogo.svg"
     },
     {
         programs: ["hyprland", "start-hyprland"],
@@ -44,6 +44,10 @@ const PROGRAM_ICONS = [
     {
         programs: ["node", "npm", "npx"],
         icons: ["nodejs"]
+    },
+    {
+        programs: ["vivaldi-bin"],
+        icons: ["vivaldi"]
     },
     {
         programs: ["jetbrainsd"],

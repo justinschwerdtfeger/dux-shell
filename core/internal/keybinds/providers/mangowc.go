@@ -5,12 +5,12 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
@@ -457,8 +457,15 @@ func (m *MangoWCProvider) generatePreservedBindsContent(existingContent string, 
 	}
 
 	var lines []string
+	afterNamedScratchpad := false
 	for line := range strings.SplitSeq(source, "\n") {
+		// The bind writes its rule again, or drops it with the bind.
+		if afterNamedScratchpad && strings.HasPrefix(strings.TrimSpace(line), mangowcNamedScratchpadRulePrefix) {
+			afterNamedScratchpad = false
+			continue
+		}
 		templateBind, ok := m.parseOverrideBindLine(line, m.previousComment(lines))
+		afterNamedScratchpad = ok && templateBind != nil && strings.HasPrefix(templateBind.Action, "toggle_named_scratchpad")
 		if !ok || templateBind == nil {
 			lines = append(lines, line)
 			continue
@@ -504,7 +511,7 @@ func (m *MangoWCProvider) shouldUseStockScaffold(content string) bool {
 	if strings.TrimSpace(content) == "" {
 		return true
 	}
-	if mangoconf.HasUserBindsHeader(content) || mangoUserBindLine.MatchString(content) {
+	if mangoconf.HasUserBindsHeader(content) || mangoUserBindLine().MatchString(content) {
 		return false
 	}
 	if strings.Contains(content, "gesturebind=") && strings.Contains(content, "# ===") {
@@ -513,7 +520,7 @@ func (m *MangoWCProvider) shouldUseStockScaffold(content string) bool {
 	return !strings.Contains(content, "gesturebind=") && (strings.Count(content, "\nbind=")+strings.Count(content, "\nbindl=")+strings.Count(content, "\nbinds=")+strings.Count(content, "\nbindr=")+strings.Count(content, "\nbindp=") >= 10 || strings.Contains(content, "dms ipc call"))
 }
 
-var mangoUserBindLine = regexp.MustCompile(`(?m)^\s*(keymode|key_mode|mousebind|mouse_bind|axisbind|axis_bind|switchbind|switch_bind)\s*=`)
+var mangoUserBindLine = lazyregexp.New(`(?m)^\s*(keymode|key_mode|mousebind|mouse_bind|axisbind|axis_bind|switchbind|switch_bind)\s*=`)
 
 func (m *MangoWCProvider) stockBindsScaffold(binds map[string]*mangowcOverrideBind) string {
 	terminalCommand := "ghostty"
@@ -637,7 +644,35 @@ func (m *MangoWCProvider) writeBindLine(sb *strings.Builder, bind *mangowcOverri
 	}
 
 	sb.WriteString("\n")
+	if command == "toggle_named_scratchpad" {
+		if rule := mangowcNamedScratchpadRule(params); rule != "" {
+			sb.WriteString(rule)
+			sb.WriteString("\n")
+		}
+	}
 }
+
+// Without the rule Mango maps the window the bind spawns as a plain tiled window.
+func mangowcNamedScratchpadRule(params string) string {
+	fields := strings.SplitN(params, ",", 3)
+	match := ""
+	for i, key := range []string{"app_id", "title"} {
+		if i >= len(fields) {
+			break
+		}
+		value := strings.TrimSpace(fields[i])
+		if value == "" || strings.HasPrefix(value, "none") {
+			continue
+		}
+		match += "," + key + ":" + value
+	}
+	if match == "" {
+		return ""
+	}
+	return mangowcNamedScratchpadRulePrefix + match[1:]
+}
+
+const mangowcNamedScratchpadRulePrefix = "window_rule=is_named_scratchpad:1,"
 
 func (m *MangoWCProvider) bindPrefixFromOptions(options map[string]any) string {
 	if options == nil {

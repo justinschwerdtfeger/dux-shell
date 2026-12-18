@@ -22,7 +22,18 @@ Singleton {
     }
     property bool settingsPortalAvailable: false
     property int systemColorScheme: 0
+    property string systemIconTheme: ""
+    property int iconThemeRevision: -1
     property bool colorSchemeInitialized: false
+    property bool reducedMotionPushInFlight: false
+    property bool reducedMotionPushQueued: false
+    // core revision as of our last push, -1 until a push has landed on this connection
+    property int reducedMotionRevision: -1
+    readonly property bool shellReducedMotion: SettingsData.reduceMotion
+    readonly property bool reducedMotionSyncReady: freedeskAvailable && SettingsData._hasLoaded
+
+    onShellReducedMotionChanged: pushReducedMotion()
+    onReducedMotionSyncReadyChanged: pushReducedMotion()
 
     property bool freedeskAvailable: false
     property string pendingProfileImage: ""
@@ -123,7 +134,7 @@ Singleton {
 
     Timer {
         id: colorSchemeSettleTimer
-        interval: 750
+        interval: Timing.portalColorSchemeSettleDelay
         onTriggered: {
             if (!root.canSyncColorScheme())
                 return;
@@ -145,9 +156,58 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", GSettings.setCmd("org.gnome.desktop.interface", "color-scheme", targetScheme)]);
     }
 
-    function setSystemIconTheme(themeName) {
-        if (!settingsPortalAvailable || !freedeskAvailable)
+    // Requests dispatch concurrently in the core, so only one push is in flight at a time.
+    function pushReducedMotion() {
+        if (!reducedMotionSyncReady)
             return;
+        if (reducedMotionPushInFlight) {
+            reducedMotionPushQueued = true;
+            return;
+        }
+        reducedMotionPushInFlight = true;
+        DMSService.sendRequest("freedesktop.settings.setReducedMotion", {
+            "reduce": shellReducedMotion
+        }, response => {
+            const queued = reducedMotionPushQueued;
+            reducedMotionPushInFlight = false;
+            reducedMotionPushQueued = false;
+            if (response.error) {
+                log.warn("Failed to set reduced motion:", response.error);
+                return;
+            }
+            reducedMotionRevision = Math.max(reducedMotionRevision, response.result.revision);
+            if (queued)
+                pushReducedMotion();
+        });
+    }
+
+    function followSystemReducedMotion(settings) {
+        if (!reducedMotionSyncReady || reducedMotionRevision < 0)
+            return;
+        if (!(settings.reducedMotionRevision > reducedMotionRevision))
+            return;
+        reducedMotionRevision = settings.reducedMotionRevision;
+        const reduce = settings.reducedMotion === true;
+        if (reduce === shellReducedMotion)
+            return;
+        if (!SettingsData.set("reduceMotion", reduce))
+            pushReducedMotion();
+    }
+
+    // Pushes and getState replies can arrive in any order; the core bumps the revision only for outside changes.
+    function applyIconTheme(settings) {
+        if (!(settings.iconThemeRevision > iconThemeRevision))
+            return;
+        iconThemeRevision = settings.iconThemeRevision;
+        systemIconTheme = settings.iconTheme || "";
+    }
+
+    // False when the core cannot write it. The core drops this write's echoes, so the value is taken here.
+    function setSystemIconTheme(themeName) {
+        if (!freedeskAvailable)
+            return false;
+        if (systemIconTheme)
+            systemIconTheme = themeName;
         DMSService.sendRequest("freedesktop.settings.setIconTheme", {
             "iconTheme": themeName
         }, response => {
@@ -155,6 +215,7 @@ Singleton {
                 log.warn("Failed to set icon theme:", response.error);
             }
         });
+        return true;
     }
 
     function setSystemProfileImage(imagePath) {
@@ -176,7 +237,7 @@ Singleton {
                 } else if (errorMsg.includes("not found") || errorMsg.includes("does not exist")) {
                     userMessage = I18n.tr("Selected image file not found.");
                 } else {
-                    userMessage = I18n.tr("Failed to set profile image: %1", "error message, %1 is the error detail").arg(errorMsg.split(":").pop().trim());
+                    userMessage += ": " + errorMsg.split(":").pop().trim();
                 }
 
                 Quickshell.execDetached(["notify-send", "-u", "normal", "-a", "DMS", "-i", "error", I18n.tr("Profile Image Error"), userMessage]);
@@ -236,6 +297,8 @@ Singleton {
                 return;
             root.settingsPortalAvailable = data.settings.available === true;
             root.handlePortalColorScheme(data.settings.colorScheme || 0);
+            root.applyIconTheme(data.settings);
+            root.followSystemReducedMotion(data.settings);
         }
     }
 
@@ -244,6 +307,8 @@ Singleton {
 
         function onConnectionStateChanged() {
             if (DMSService.isConnected) {
+                root.reducedMotionRevision = -1;
+                root.iconThemeRevision = -1;
                 checkDMSCapabilities();
             }
         }
@@ -271,6 +336,7 @@ Singleton {
         if (freedeskAvailable) {
             checkAccountsService();
             checkSettingsPortal();
+            pushReducedMotion();
         } else {
             log.info("freedesktop capability not available in DMS");
         }
@@ -296,6 +362,7 @@ Singleton {
             if (response.result && response.result.settings) {
                 settingsPortalAvailable = response.result.settings.available || false;
                 handlePortalColorScheme(response.result.settings.colorScheme || 0);
+                applyIconTheme(response.result.settings);
             }
         });
     }

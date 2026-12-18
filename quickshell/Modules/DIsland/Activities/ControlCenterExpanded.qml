@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Modules.ControlCenter
 import qs.Services
@@ -18,6 +19,17 @@ FocusScope {
     readonly property real inset: CcMetrics.islandInset
     property bool _heightReportPending: false
     signal windowRequested(string windowName)
+    signal screenshotRequested(string mode)
+
+    property string _editLayout: ""
+    readonly property real dockReserve: root.controller.dockReserveFor("controlcenter")
+    readonly property real bodyOffset: hostContract.dockSide === "left" ? dockReserve : 0
+    readonly property bool panelResizing: content.panelResizing
+    onPanelResizingChanged: root.controller.panelResizing = panelResizing
+
+    function pickEditLayout() {
+        return root.controller.pickDockSide(root.controller.controlCenterSheetWidth + root.inset * 2, root.alignedX, root.effectiveScreen?.width ?? 0, hostContract.availableHeight);
+    }
 
     clip: true
 
@@ -52,19 +64,32 @@ FocusScope {
 
         property bool editMode: false
         property string expandedSection: ""
+        property int currentPage: root.controller.controlCenterPage
 
-        onEditModeChanged: root.controller.setEditing("controlcenter", editMode, CcMetrics.islandEditRoom)
+        onCurrentPageChanged: root.controller.controlCenterPage = currentPage
+        onEditModeChanged: {
+            root._editLayout = editMode ? root.pickEditLayout() : "";
+            root.controller.editDockSide = dockSide;
+            root.controller.setEditing("controlcenter", editMode, CcMetrics.islandEditRoom);
+        }
+
+        readonly property bool editLayoutDecided: root._editLayout !== ""
+        readonly property string dockSide: (root._editLayout === "left" || root._editLayout === "right") && root.controller.dockRoomFits(CcMetrics.sheetWidthFor(CcMetrics.minimumColumns) + root.inset * 2, availableHeight) ? root._editLayout : ""
+        readonly property bool dockFits: editMode && dockSide !== ""
+        readonly property bool editPopover: editMode && !dockFits && SettingsData.controlCenterEditLayout === "docked"
+        readonly property real panelChromeInset: CcMetrics.islandChromeInset
+        onDockSideChanged: root.controller.editDockSide = dockSide
 
         readonly property int gridColumnCap: root.controller.controlCenterColumnCap
         readonly property int gridColumns: root.controller.controlCenterColumns
         readonly property real availableHeight: root.controller.controlCenterMaxHeight - root.inset * 2
         readonly property real sheetContentWidth: root.controller.controlCenterSheetWidth
-        readonly property real renderedAlignedX: (root.resizeGeometry?.renderedX ?? 0) + root.inset
+        readonly property real renderedAlignedX: (root.resizeGeometry?.renderedX ?? 0) + root.bodyOffset + root.inset
         readonly property real renderedAlignedY: root.resizeGeometry?.renderedY ?? 0
         readonly property bool shouldBeVisible: root.controller.activeActivity === "controlcenter" && root.controller.expanded
         readonly property bool headerTogglesClose: true
         readonly property real editRoom: CcMetrics.islandEditRoom
-        readonly property bool editRoomShown: root.controller.editRoomGranted && root.controller.editingActivity === "controlcenter"
+        readonly property bool editRoomShown: !dockFits && root.controller.editRoomGranted && root.controller.editingActivity === "controlcenter"
         readonly property bool growsFromTop: root.controller.edge === "top"
         readonly property bool powerMenuOpen: PopoutService.powerMenuModalLoader?.item?.shouldBeVisible ?? false
         readonly property var screen: root.effectiveScreen
@@ -72,11 +97,11 @@ FocusScope {
         readonly property var colorPickerModal: PopoutService.colorPickerModal
         readonly property var powerMenuModalLoader: PopoutService.powerMenuModalLoader
         readonly property var transientSurfaceTracker: root.controller.transientSurfaces
-        readonly property real alignedX: root.alignedX
+        readonly property real alignedX: root.alignedX + root.bodyOffset
         readonly property real alignedY: root.alignedY
-        readonly property real alignedWidth: root.alignedWidth
+        readonly property real alignedWidth: sheetContentWidth
         readonly property real alignedHeight: root.alignedHeight
-        readonly property real popupWidth: root.alignedWidth
+        readonly property real popupWidth: sheetContentWidth
         readonly property real popupHeight: root.alignedHeight
 
         signal lockRequested
@@ -99,12 +124,25 @@ FocusScope {
             root.windowRequested("colorPicker");
         }
 
+        function openScreenshot(mode, keepOpen = false) {
+            const targetMode = mode || "region";
+            if (keepOpen) {
+                Quickshell.execDetached([Proc.dmsBin, "screenshot", targetMode]);
+                return;
+            }
+            root.screenshotRequested(targetMode);
+        }
+
         function collapseAll() {
             hostContract.expandedSection = "";
         }
 
         function alignedXFor(width) {
-            return (root.resizeGeometry?.screenXFor(width + root.inset * 2) ?? 0) + root.inset;
+            return (root.resizeGeometry?.controlCenterXFor(width + root.inset * 2) ?? 0) + root.bodyOffset + root.inset;
+        }
+
+        function resizeYFor(height) {
+            return (root.resizeGeometry?.controlCenterYFor(height + root.inset * 2) ?? 0) + root.inset;
         }
     }
 
@@ -125,6 +163,9 @@ FocusScope {
     }
 
     Component.onDestruction: {
+        root.controller.panelResizing = false;
+        if (root.controller.editingActivity === "controlcenter")
+            root.controller.editDockSide = "";
         root.controller.setEditing("controlcenter", false);
         if (hostContract.shouldBeVisible)
             root.releaseScanState();
@@ -134,7 +175,7 @@ FocusScope {
         target: hostContract
 
         function onLockRequested() {
-            IdleService.lockRequested();
+            IdleService.interactiveLockRequested();
         }
 
         function onShouldBeVisibleChanged() {
@@ -154,8 +195,10 @@ FocusScope {
     ControlCenterContent {
         id: content
 
-        anchors.fill: parent
-        anchors.margins: root.inset
+        x: root.inset + root.bodyOffset
+        y: root.inset
+        width: hostContract.sheetContentWidth
+        height: parent.height - root.inset * 2
         host: hostContract
 
         onTargetImplicitHeightChanged: root.queueHeightReport()
@@ -179,6 +222,4 @@ FocusScope {
                 root.resetState();
         }
     }
-
-    Component.onCompleted: root.controller.markVisualsReady("controlcenter")
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
@@ -8,33 +9,73 @@ DPopout {
     id: root
 
     layerNamespace: "dms:control-center"
-    fullHeightSurface: true
-    resizeCurve: Theme.expressiveCurves.standard
-    resizeDuration: CcMetrics.transitionDuration
     resizeMotion: true
     resizing: contentLoader.item?.panelResizing ?? false
-    surfacePadding: CcMetrics.editOverflow
     // Hangs above wherever a strip below would push the panel off its resting spot (bottom bar, low side-bar trigger).
     readonly property bool stripAbove: alignedYFor(0, CcMetrics.editActionsHeight) !== alignedYFor(0, 0)
     readonly property bool growsFromTop: effectiveBarPosition === SettingsData.Position.Top
-    bottomOverflow: editMode && !stripAbove ? CcMetrics.editActionsHeight : 0
-    topOverflow: editMode && stripAbove ? CcMetrics.editActionsHeight : 0
+    bottomOverflow: _stripEdit && !stripAbove ? CcMetrics.editActionsHeight : 0
+    topOverflow: _stripEdit && stripAbove ? CcMetrics.editActionsHeight : 0
+    leftOverflow: dock.leftOverflow
+    rightOverflow: dock.rightOverflow
+    readonly property real dockPanelMinHeight: CcMetrics.dockedPanelMinHeight
+    readonly property real dockOverhang: dock.overhang
+    readonly property bool dockAbove: dock.dockAbove
+    sideTopOverflow: dock.sideTopOverflow
+    sideBottomOverflow: dock.sideBottomOverflow
+    sideBlurItem: contentLoader.item?.dockedBlurItem ?? null
+    sideBlurRadius: contentLoader.item?.surfaceRadius ?? 0
     inputMargin: editMode ? CcMetrics.editOverflow : 0
     minimumSurfaceWidth: editMode ? CcMetrics.sheetWidthFor(gridColumnCap) : 0
 
     property string expandedSection: ""
     property string pendingSection: ""
+    // Outlives the content, which unloads a while after closing.
+    property int currentPage: 0
     property var triggerScreen: null
     property bool editMode: false
-    readonly property int gridColumnCap: CcMetrics.columnCapFor(maxBodyWidth > 0 ? maxBodyWidth - PopoutMetrics.editOverflow * 2 : CcMetrics.sheetWidthDefault)
+    readonly property string dockSide: dock.side
+    readonly property bool _stripEdit: dock.stripEdit
+    readonly property real dockGap: dock.gap
+    readonly property real dockInset: dock.inset
+    readonly property bool editPopover: dock.popover
+    readonly property bool dockFits: dock.fits
+    readonly property bool editLayoutDecided: dock.decided
+    readonly property int _baseColumnCap: CcMetrics.columnCapFor(maxBodyWidth > 0 ? maxBodyWidth - PopoutMetrics.editOverflow * 2 : CcMetrics.sheetWidthDefault)
+
+    DockedEditLayout {
+        id: dock
+        popout: root
+        editMode: root.editMode
+        wanted: SettingsData.controlCenterEditLayout === "docked"
+        panelWidth: CcMetrics.dockedPanelWidth
+        panelGap: CcMetrics.dockedPanelGap
+        connectedPanelGap: CcMetrics.dockedPanelConnectedGap
+        minHeight: CcMetrics.dockedPanelMinHeight
+        minBodyHeight: CcMetrics.minHeight
+        availableHeight: root.availableHeight
+        baseCap: root._baseColumnCap
+        pickColumns: Math.max(root.gridColumns, CcMetrics.minimumColumns)
+        keepColumns: CcMetrics.minimumColumns
+        widthFor: columns => CcMetrics.sheetWidthFor(columns)
+    }
+
+    readonly property int gridColumnCap: dock.cap
     readonly property int gridColumns: Math.min(CcMetrics.gridColumns, gridColumnCap)
     readonly property real sheetContentWidth: CcMetrics.sheetWidthFor(gridColumns)
     readonly property real availableHeight: _maxPopupHeight(0)
+    readonly property real maxPopupHeight: _maxPopupHeight(_stripEdit ? CcMetrics.editOverflow : 0)
+
+    function resizeYFor(height) {
+        const overhang = dock.overhangFor(height);
+        return alignedYFor(topOverflow + (dockAbove ? overhang : 0), bottomOverflow + (dockAbove ? 0 : overhang), height);
+    }
     property bool powerMenuOpen: powerMenuModalLoader?.item?.shouldBeVisible ?? false
     property var colorPickerModal: null
     property var powerMenuModalLoader: null
 
     property string requestedWindow: ""
+    property string requestedScreenshotMode: ""
 
     function openSettings() {
         requestedWindow = "settings";
@@ -51,6 +92,17 @@ DPopout {
             return;
         requestedWindow = "colorPicker";
         close();
+    }
+
+    function openScreenshot(mode, keepOpen = false) {
+        const targetMode = mode || "region";
+        if (keepOpen) {
+            Quickshell.execDetached([Proc.dmsBin, "screenshot", targetMode]);
+            return;
+        }
+        requestedScreenshotMode = targetMode;
+        requestedWindow = "screenshot";
+        instantClose();
     }
 
     function completeWindowClose() {
@@ -81,6 +133,13 @@ DPopout {
             case "colorPicker":
                 root.colorPickerModal?.show();
                 break;
+            case "screenshot":
+                if (root.requestedScreenshotMode) {
+                    const mode = root.requestedScreenshotMode;
+                    root.requestedScreenshotMode = "";
+                    Quickshell.execDetached([Proc.dmsBin, "screenshot", mode]);
+                }
+                break;
             }
         }
     }
@@ -105,7 +164,9 @@ DPopout {
     }
 
     popupWidth: sheetContentWidth
-    popupHeight: Math.min(_maxPopupHeight(editMode ? CcMetrics.editOverflow : 0), Math.max(CcMetrics.minHeight, contentLoader.item?.targetImplicitHeight ?? CcMetrics.minHeight))
+    // With the popover up, removing tiles stops shrinking the body at its minimum.
+    readonly property real _editFloor: !dockFits && (contentLoader.item?.widgetPopoverOpen ?? false) ? CcMetrics.widgetPopoverMinHeight + CcMetrics.sheetPadding * 2 : CcMetrics.minHeight
+    popupHeight: Math.min(maxPopupHeight, Math.max(_editFloor, contentLoader.item?.targetImplicitHeight ?? CcMetrics.minHeight))
     triggerWidth: CcMetrics.triggerWidth
     positioning: ""
     screen: triggerScreen
@@ -132,6 +193,10 @@ DPopout {
 
     customKeyboardFocus: anyModalOpen ? WlrKeyboardFocus.None : null
 
+    function focusInitial() {
+        contentLoader.item?.forceActiveFocus();
+    }
+
     onBackgroundClicked: close()
 
     onShouldBeVisibleChanged: {
@@ -139,9 +204,9 @@ DPopout {
             finishClose.cancel();
             openWindow.cancel();
             requestedWindow = "";
+            requestedScreenshotMode = "";
             expandedSection = pendingSection;
             pendingSection = "";
-            Qt.callLater(() => contentLoader.item?.forceActiveFocus());
             return;
         }
         Qt.callLater(() => {

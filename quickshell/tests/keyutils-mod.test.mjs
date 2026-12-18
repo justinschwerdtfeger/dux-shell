@@ -5,8 +5,10 @@ import { loadScript } from "./qml-script.mjs";
 const keys = loadScript(new URL("../Common/KeyUtils.js", import.meta.url));
 const norm = key => keys.normalizeKeyCombo(key, "Super", "Mod");
 
-test("symbolic Mod renders with the resolved modifier's glyph", () => {
-    assert.deepEqual([...keys.formatKeyTokens("Mod+T", "Alt", "Mod")], ["⌥", "T"]);
+test("symbolic Mod uses Super labels by default and supports Mac glyphs", () => {
+    assert.deepEqual([...keys.formatKeyTokens("Mod+T", "Alt", "Mod")], ["Alt", "T"]);
+    assert.deepEqual([...keys.formatKeyTokens("Mod+T", "Alt", "Mod", "mac")], ["⌥", "T"]);
+    assert.deepEqual([...keys.formatKeyTokens("Mod+T", "Super", "Mod")], ["Super", "T"]);
 });
 
 test("conflict normalization treats sway Mod4 as Super", () => {
@@ -52,11 +54,6 @@ test("a bare modifier conflicts with its sided keysyms like niri's conflicts_wit
     const binds = [{ action: "spawn user", keys: [{ key: "Alt_L" }, { key: "Alt_R" }] }, { action: "spawn other", keys: [{ key: "Alt_R" }] }];
     assert.equal(keys.getConflictingBinds("Alt", "spawn dms", binds, "Super", "Mod").length, 2);
     assert.equal(keys.getConflictingBinds("Alt_L", "spawn dms", binds, "Super", "Mod").length, 1);
-});
-
-test("bare modifier keysyms render as glyphs", () => {
-    assert.deepEqual([...keys.formatKeyTokens("Super_L", "Super", "Mod")], ["⌘ L"]);
-    assert.deepEqual([...keys.formatKeyTokens("Mod+Control_R", "Super", "Mod")], ["⌘", "⌃ R"]);
 });
 
 test("a lone modifier capture becomes a bare-modifier trigger", () => {

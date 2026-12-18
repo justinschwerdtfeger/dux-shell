@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest discover -s scripts -p 'test_justin_*.py'
-          (cd core && go test -race -timeout 120s ./...)
+          (cd core && TMPDIR=/tmp go test -race -timeout 120s ./...)
           nix develop --accept-flake-config --no-write-lock-file --command bash -euo pipefail -c \
             'make test-qml QMLTESTRUNNER="$(command -v qmltestrunner)"'
 

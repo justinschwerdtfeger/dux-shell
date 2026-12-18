@@ -47,7 +47,7 @@ FocusScope {
             content.rememberFocus();
             // Focus that falls back to a container when its control is destroyed must not scroll the page
             if (keyboardDriven() || focusedItem.cursorPosition !== undefined)
-                content._reveal(focusedItem);
+                content.reveal(focusedItem);
         }
     }
 
@@ -115,11 +115,18 @@ FocusScope {
         }
     }
 
-    TapHandler {
-        acceptedButtons: Qt.BackButton
-        onTapped: {
-            if (!transientOwnsFocus())
-                root.content.goBack(false);
+    // Overlay so child Controls (SettingsRow, StyledButton, etc.) cannot swallow Qt.BackButton presses first
+    Item {
+        anchors.fill: parent
+        z: 1000
+
+        TapHandler {
+            acceptedButtons: Qt.BackButton | Qt.ForwardButton
+            // Touch has no buttons, so without this the overlay grabs every tap and rows never see the release
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            gesturePolicy: TapHandler.WithinBounds
+            enabled: !root.transientOwnsFocus()
+            onTapped: (eventPoint, button) => button === Qt.ForwardButton ? root.parentModal.goForward(false) : root.content.goBack(false)
         }
     }
 
@@ -147,6 +154,10 @@ FocusScope {
             event.accepted = true;
         } else if (event.key === Qt.Key_F && mods === Qt.ControlModifier) {
             focusSearch();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Escape && mods === Qt.NoModifier && parentModal.closesOnEscape) {
+            // Reached only when the page, the sidebar and any dialog or menu let Escape through
+            parentModal.hide();
             event.accepted = true;
         }
     }

@@ -10,15 +10,19 @@ import qs.Services
 import "settings/SessionSpec.js" as Spec
 import "../DCommon/Common/MaterialWallpaper.js" as MaterialWallpaper
 import "settings/SessionStore.js" as Store
+import "WallpaperTransitions.js" as Transitions
+import "settings/AppFolders.js" as AppFolders
+import "settings/DockPins.js" as DockPins
 import "../DCommon/Common/settings/SpecUtil.js" as SpecUtil
 
 Singleton {
     id: root
     readonly property var log: Log.scoped("SessionData")
 
-    readonly property int sessionConfigVersion: 7
+    readonly property int sessionConfigVersion: 8
 
     signal loaded
+    signal saved
     signal brightnessDisplayHintChanged(string deviceName)
     signal loadErrorOccurred(string file, string message)
 
@@ -38,6 +42,7 @@ Singleton {
     property real doNotDisturbUntil: 0
     property bool doNotDisturbHeldByScreenShare: false
     property bool screenShareDndDismissed: false
+    property bool notificationKeyHintsShown: false
     property var screenShareDismissedIds: []
     property bool idleInhibited: false
     property real idleInhibitedUntil: 0
@@ -89,7 +94,7 @@ Singleton {
 
     Timer {
         id: screenShareReleaseTimer
-        interval: 4000
+        interval: Timing.holdLong
         repeat: false
         running: false
         onTriggered: root._endScreenShareDnd()
@@ -113,7 +118,7 @@ Singleton {
 
     Timer {
         id: osdSuppressTimer
-        interval: 2000
+        interval: Timing.hold
         running: true
         onTriggered: root.suppressOSD = false
     }
@@ -211,7 +216,37 @@ Singleton {
     }
 
     property string wallpaperTransition: "fade"
-    readonly property var availableWallpaperTransitions: ["none", "fade", "wipe", "disc", "stripes", "iris bloom", "pixelate", "portal"]
+    property int wallpaperTransitionDuration: 1000
+    readonly property var availableWallpaperTransitions: Transitions.NAMES
+    function transitionLabel(t) {
+        switch (t) {
+        case "random":
+            return I18n.tr("Random", "wallpaper transition option");
+        case "none":
+            return I18n.tr("None", "wallpaper transition option");
+        case "fade":
+            return I18n.tr("Fade", "wallpaper transition option");
+        case "wipe":
+            return I18n.tr("Wipe", "wallpaper transition option");
+        case "disc":
+            return I18n.tr("Disc", "wallpaper transition option");
+        case "stripes":
+            return I18n.tr("Stripes", "wallpaper transition option");
+        case "iris bloom":
+            return I18n.tr("Iris Bloom", "wallpaper transition option");
+        case "pixelate":
+            return I18n.tr("Pixelate", "wallpaper transition option");
+        case "portal":
+            return I18n.tr("Portal", "wallpaper transition option");
+        case "tiles":
+            return I18n.tr("Tiles", "wallpaper transition option");
+        case "ripple":
+            return I18n.tr("Ripple", "wallpaper transition option");
+        default:
+            return t.charAt(0).toUpperCase() + t.slice(1);
+        }
+    }
+
     property var includedTransitions: availableWallpaperTransitions.filter(t => t !== "none")
 
     property bool wallpaperCyclingEnabled: false
@@ -222,6 +257,9 @@ Singleton {
     property string wallpaperCyclingTime: "06:00"
     property string wallpaperCyclingFolderPath: ""
     property bool wallpaperCyclingVideoEnd: false
+    property var wallpaperFolders: []
+    property var wallpaperFolderSelection: []
+    property bool wallpaperHideMismatched: false
     property var monitorCyclingSettings: ({})
 
     property bool nightModeEnabled: false
@@ -250,11 +288,12 @@ Singleton {
     property bool themeModeShareGammaSettings: true
     property string themeModeNextTransition: ""
 
-    property var dockPins: ({})
+    property var dockPins: SpecUtil.cloneDef(Spec.SPEC.dockPins.def)
     property var barPinnedApps: []
     property var hiddenTrayIds: []
     property var trayItemOrder: []
     property var recentColors: []
+    property var recentWallpapers: []
     property bool showThirdPartyPlugins: false
     property bool pluginBrowserInstalledFirst: false
     property bool pluginBrowserHideInstalled: true
@@ -275,6 +314,8 @@ Singleton {
 
     property var hiddenApps: []
     property var appOverrides: ({})
+    property var launcherFolders: []
+    readonly property bool hasLauncherLayout: launcherFolders.length > 0
     property bool searchAppActions: true
 
     property string vpnLastConnected: ""
@@ -285,6 +326,7 @@ Singleton {
     property string pinnedPlayerIdentity: ""
 
     property var deviceMaxVolumes: ({})
+    property var deviceBalances: ({})
     property var hiddenOutputDeviceNames: []
     property var hiddenInputDeviceNames: []
 
@@ -295,6 +337,8 @@ Singleton {
 
     property var niriOutputSettings: ({})
     property var hyprlandOutputSettings: ({})
+    property string activeConfigProfile: ""
+    property var configProfileOrder: []
     property var activeDisplayProfile: ({})
     property var activeDisplayProfileModes: ({})
     property var desktopWidgetGridSettings: ({})
@@ -307,6 +351,8 @@ Singleton {
     property bool greeterSyncPending: false
     property var greeterSyncBaseline: ({})
     property string lastAppliedIconTheme: ""
+    // Generated folder overlays may be on disk; SettingsData clears them once the feature is off.
+    property bool iconFoldersPresent: false
 
     property string launcherLastMode: "all"
     property string launcherLastFileSearchType: "all"
@@ -314,6 +360,7 @@ Singleton {
     property var launcherQueryHistory: []
     property string appDrawerLastMode: "apps"
     property string niriOverviewLastMode: "apps"
+    property string umbrielOverviewLastMode: "apps"
     property bool showConfigReloadToast: true
 
     Component.onCompleted: {
@@ -485,6 +532,67 @@ Singleton {
         settingsFile.setText(getCurrentSessionJson());
         if (_isReadOnly)
             _checkSessionWritable();
+        saved();
+    }
+
+    function profileValues(keys) {
+        const out = {};
+        for (const key of keys) {
+            if (key in Spec.SPEC)
+                out[key] = SpecUtil.cloneDef(root[key]);
+        }
+        return out;
+    }
+
+    function applyProfileValues(values) {
+        const themeKeys = ["perModeWallpaper", "perMonitorWallpaper", "monitorWallpapers", "materialWallpapers", "materialWallpaperProfiles"];
+        const modeSlotKeys = ["wallpaperPathLight", "wallpaperPathDark", "monitorWallpapersLight", "monitorWallpapersDark"];
+        let changed = false;
+        let themeChanged = false;
+        let slotChanged = false;
+        for (const key of Object.keys(values)) {
+            if (key === "isLightMode" || key === "wallpaperPath" || !(key in Spec.SPEC))
+                continue;
+            const coerce = Spec.SPEC[key].coerce;
+            const value = SpecUtil.cloneDef(values[key]);
+            const coerced = coerce ? coerce(value) : value;
+            // An equal object still fires change handlers, which would drop a loading wallpaper transition.
+            if (coerced === undefined || SpecUtil.stableStringify(coerced) === SpecUtil.stableStringify(root[key]))
+                continue;
+            root[key] = coerced;
+            changed = true;
+            if (themeKeys.includes(key))
+                themeChanged = true;
+            else if (modeSlotKeys.includes(key))
+                slotChanged = true;
+        }
+        if (slotChanged && perModeWallpaper)
+            themeChanged = true;
+
+        if ("isLightMode" in values && values.isLightMode !== isLightMode) {
+            themeChanged = true;
+            // Theme.setLightMode also turns off matugenSmartMode, which the profile sets itself.
+            setLightMode(values.isLightMode, true);
+            SettingsData.updateCosmicThemeMode(values.isLightMode);
+        }
+
+        // With per-mode wallpapers the stored single path may belong to the other mode; the slots decide.
+        const path = perModeWallpaper ? undefined : values.wallpaperPath;
+        if (path !== undefined && path !== wallpaperPath)
+            themeChanged = true;
+        if (!themeChanged) {
+            if (changed)
+                saveSettings();
+            return;
+        }
+        if (path !== undefined) {
+            setWallpaper(path);
+            return;
+        }
+        syncWallpaperForCurrentMode();
+        saveSettings();
+        if (typeof Theme !== "undefined")
+            Theme.generateSystemThemesFromCurrentTheme();
     }
 
     function set(key, value) {
@@ -920,6 +1028,61 @@ Singleton {
         }
     }
 
+    function applyWallpaperPick(screenName, path) {
+        addRecentWallpaper(path);
+        if (perMonitorWallpaper && screenName) {
+            setMonitorWallpaper(screenName, path);
+            setMonitorCyclingFolderPath(screenName, "");
+        } else {
+            setWallpaper(path);
+            wallpaperCyclingFolderPath = "";
+            saveSettings();
+        }
+        if (perModeWallpaper || themeModeAutoEnabled || typeof WallpaperLibraryService === "undefined")
+            return;
+        const revision = wallpaperRequestRevision(screenName || "");
+        WallpaperLibraryService.folderOf(path, owner => {
+            if (revision !== wallpaperRequestRevision(screenName || ""))
+                return;
+            const folder = (wallpaperFolders ?? []).find(f => f?.path === owner);
+            if (!folder || (folder.appearance !== "light" && folder.appearance !== "dark"))
+                return;
+            const targetLight = folder.appearance === "light";
+            if (typeof SettingsData !== "undefined" && SettingsData.matugenSmartMode && typeof Theme !== "undefined" && Theme.currentTheme === Theme.dynamic)
+                return;
+            if (isLightMode !== targetLight && typeof Theme !== "undefined")
+                Theme.setLightMode(targetLight);
+        });
+    }
+
+    function getMonitorWallpaperForMode(screenName, light) {
+        if (!perModeWallpaper || light === isLightMode)
+            return getMonitorWallpaper(screenName);
+        const slot = light ? wallpaperPathLight : wallpaperPathDark;
+        if (!perMonitorWallpaper)
+            return slot;
+        return _findMonitorValue(light ? monitorWallpapersLight : monitorWallpapersDark, screenName) ?? slot;
+    }
+
+    function applyWallpaperPickForMode(screenName, path, light) {
+        if (!perModeWallpaper || light === isLightMode) {
+            applyWallpaperPick(screenName, path);
+            return;
+        }
+        addRecentWallpaper(path);
+        if (!perMonitorWallpaper || !screenName) {
+            setWallpaperForMode(path, light);
+            return;
+        }
+        if (!_screenByName(screenName))
+            return;
+        if (light)
+            monitorWallpapersLight = writeMonitorWallpaper(monitorWallpapersLight, screenName, path, !path);
+        else
+            monitorWallpapersDark = writeMonitorWallpaper(monitorWallpapersDark, screenName, path, !path);
+        saveSettings();
+    }
+
     function setWallpaperColor(color) {
         wallpaperPath = color;
         if (perModeWallpaper) {
@@ -978,7 +1141,8 @@ Singleton {
 
     function materialWallpaperEntry(target) {
         const slot = target.separate ? (target.light ? "light" : "dark") : "shared";
-        const inherits = !target.perMonitor || _findMonitorValue(monitorWallpapers, target.screen) === undefined;
+        const monitorMap = target.separate ? (target.light ? monitorWallpapersLight : monitorWallpapersDark) : monitorWallpapers;
+        const inherits = !target.perMonitor || _findMonitorValue(monitorMap, target.screen) === undefined;
         const slots = inherits ? materialWallpapers[""] : _findMonitorValue(materialWallpapers, target.screen);
         const key = inherits ? "" : target.key;
         return MaterialWallpaper.entry({
@@ -1104,9 +1268,7 @@ Singleton {
 
     function setPerMonitorWallpaper(enabled) {
         perMonitorWallpaper = enabled;
-        if (enabled && perModeWallpaper) {
-            syncWallpaperForCurrentMode();
-        }
+        syncWallpaperForCurrentMode();
         saveSettings();
 
         if (typeof Theme !== "undefined") {
@@ -1150,18 +1312,15 @@ Singleton {
             }
         }
 
-        perModeWallpaper = enabled;
         if (enabled) {
-            if (perMonitorWallpaper) {
-                monitorWallpapersLight = Object.assign({}, monitorWallpapers);
-                monitorWallpapersDark = Object.assign({}, monitorWallpapers);
-            } else {
-                wallpaperPathLight = wallpaperPath;
-                wallpaperPathDark = wallpaperPath;
-            }
+            wallpaperPathLight = wallpaperPath;
+            wallpaperPathDark = wallpaperPath;
+            monitorWallpapersLight = Object.assign({}, monitorWallpapers);
+            monitorWallpapersDark = Object.assign({}, monitorWallpapers);
         } else {
             syncWallpaperForCurrentMode();
         }
+        perModeWallpaper = enabled;
         saveSettings();
 
         if (typeof Theme !== "undefined") {
@@ -1197,6 +1356,11 @@ Singleton {
 
     function setWallpaperTransition(transition) {
         wallpaperTransition = transition;
+        saveSettings();
+    }
+
+    function setWallpaperTransitionDuration(ms) {
+        wallpaperTransitionDuration = ms;
         saveSettings();
     }
 
@@ -1412,6 +1576,15 @@ Singleton {
         });
         saveSettings();
     }
+    function isDockAppPinned(id, appId) {
+        return DockPins.contains(getDockPins(id), appId);
+    }
+    function setDockAppPinned(id, appId, pinned) {
+        const pins = getDockPins(id);
+        const next = pinned ? DockPins.add(pins, appId) : DockPins.remove(pins, appId);
+        if (next !== pins)
+            setDockPins(id, next);
+    }
     function removeDockPins(id) {
         const next = Object.assign({}, dockPins);
         delete next[id];
@@ -1423,7 +1596,7 @@ Singleton {
             return;
         const next = {};
         for (const id in dockPins)
-            next[id] = dockPins[id].filter(pin => pin !== appId);
+            next[id] = DockPins.remove(dockPins[id], appId);
         dockPins = next;
         saveSettings();
     }
@@ -1485,6 +1658,12 @@ Singleton {
             recent = recent.slice(0, 5);
         recentColors = recent;
         saveSettings();
+    }
+
+    function addRecentWallpaper(path) {
+        if (!path || path.startsWith("#"))
+            return;
+        recentWallpapers = [path].concat(recentWallpapers.filter(p => p !== path)).slice(0, 10);
     }
 
     function removeRecentColor(color) {
@@ -1588,14 +1767,13 @@ Singleton {
     }
 
     function hideApp(appId) {
-        if (!appId)
+        if (!appId || hiddenApps.indexOf(appId) !== -1)
             return;
-        const current = [...hiddenApps];
-        if (current.indexOf(appId) === -1) {
-            current.push(appId);
-            hiddenApps = current;
-            saveSettings();
-        }
+        hiddenApps = [...hiddenApps, appId];
+        const folders = AppFolders.removeApp(launcherFolders, appId);
+        if (folders !== launcherFolders)
+            launcherFolders = folders;
+        saveSettings();
     }
 
     function showApp(appId) {
@@ -1635,6 +1813,57 @@ Singleton {
         delete newOverrides[appId];
         appOverrides = newOverrides;
         saveSettings();
+    }
+
+    function _setLauncherFolders(folders) {
+        if (folders === launcherFolders)
+            return;
+        launcherFolders = folders;
+        saveSettings();
+    }
+
+    function createLauncherFolder(name, appIds, slot = 0) {
+        const result = AppFolders.createFolder(launcherFolders, name, appIds, slot);
+        if (!result.id)
+            return "";
+        _setLauncherFolders(result.folders);
+        return result.id;
+    }
+
+    function setLauncherFolderSlot(id, slot) {
+        _setLauncherFolders(AppFolders.setFolderSlot(launcherFolders, id, slot));
+    }
+
+    function renameLauncherFolder(id, name) {
+        _setLauncherFolders(AppFolders.renameFolder(launcherFolders, id, name));
+    }
+
+    function setLauncherFolderIcon(id, icon) {
+        _setLauncherFolders(AppFolders.setFolderIcon(launcherFolders, id, icon));
+    }
+
+    function addAppToLauncherFolder(folderId, appId) {
+        _setLauncherFolders(AppFolders.addApp(launcherFolders, folderId, appId));
+    }
+
+    function removeAppFromLauncherFolder(appId) {
+        _setLauncherFolders(AppFolders.removeApp(launcherFolders, appId));
+    }
+
+    function moveAppInLauncherFolder(folderId, sourceId, targetId) {
+        _setLauncherFolders(AppFolders.moveAppById(launcherFolders, folderId, sourceId, targetId));
+    }
+
+    function dissolveLauncherFolder(id) {
+        _setLauncherFolders(AppFolders.dissolveFolder(launcherFolders, id));
+    }
+
+    function getLauncherFolder(id) {
+        return AppFolders.folderById(launcherFolders, id);
+    }
+
+    function launcherFolderForApp(appId) {
+        return AppFolders.folderForApp(launcherFolders, appId);
     }
 
     function setSearchAppActions(enabled) {
@@ -1679,6 +1908,26 @@ Singleton {
         if (!nodeName)
             return 100;
         return deviceMaxVolumes[nodeName] ?? 100;
+    }
+
+    function setDeviceBalance(nodeName, balancePercent) {
+        if (!nodeName)
+            return;
+        const updated = Object.assign({}, deviceBalances);
+        const clamped = Math.max(-100, Math.min(100, Math.round(balancePercent)));
+        if (clamped === 0) {
+            delete updated[nodeName];
+        } else {
+            updated[nodeName] = clamped;
+        }
+        deviceBalances = updated;
+        saveSettings();
+    }
+
+    function getDeviceBalance(nodeName) {
+        if (!nodeName)
+            return 0;
+        return deviceBalances[nodeName] ?? 0;
     }
 
     function updateLocale() {
@@ -1762,16 +2011,23 @@ Singleton {
         saveSettings();
     }
 
+    function setUmbrielOverviewLastMode(mode) {
+        umbrielOverviewLastMode = mode;
+        saveSettings();
+    }
+
     function syncWallpaperForCurrentMode(mode) {
         if (!perModeWallpaper)
             return;
-        var light = (mode !== undefined) ? mode : isLightMode;
-        if (perMonitorWallpaper) {
-            monitorWallpapers = light ? Object.assign({}, monitorWallpapersLight) : Object.assign({}, monitorWallpapersDark);
-            return;
+        // Per-mode turned on under per-display never seeded the global slots before 2.2.
+        if (perMonitorWallpaper && wallpaperPath && !wallpaperPathLight && !wallpaperPathDark) {
+            wallpaperPathLight = wallpaperPath;
+            wallpaperPathDark = wallpaperPath;
         }
-
+        const light = mode ?? isLightMode;
         wallpaperPath = light ? wallpaperPathLight : wallpaperPathDark;
+        if (perMonitorWallpaper)
+            monitorWallpapers = Object.assign({}, light ? monitorWallpapersLight : monitorWallpapersDark);
     }
 
     function _screenByName(screenName) {

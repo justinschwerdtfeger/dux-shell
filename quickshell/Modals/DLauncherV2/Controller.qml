@@ -10,9 +10,14 @@ import "Scorer.js" as Scorer
 import "ControllerUtils.js" as Utils
 import "NavigationHelpers.js" as Nav
 import "ItemTransformers.js" as Transform
+import "LiveSections.js" as Live
+import "../../Common/settings/LauncherFolders.js" as FolderModel
+import qs.Modals.DLauncherV2.Components
 
 Item {
     id: root
+
+    readonly property var log: Log.scoped("DLauncherV2Controller")
 
     property string searchQuery: ""
     property string searchMode: "all"
@@ -35,13 +40,66 @@ Item {
     property var sectionViewModes: ({})
     property var pluginViewPreferences: ({})
     property int gridColumns: SettingsData.appLauncherGridColumns
+    property int iconColumns: SettingsData.appLauncherIconColumns
     property int viewModeVersion: 0
     property string viewModeContext: "spotlight"
     property bool forceLinearNavigation: false
     property bool explicitQuerySession: false
+    property string activeFolderId: ""
+    readonly property var activeFolder: activeFolderId ? SessionData.getLauncherFolder(activeFolderId) : null
+    property bool folderRenamePending: false
+    property int folderOriginFlatIndex: -1
+    property int folderSelectedIndex: 0
+    readonly property var folderMembers: {
+        const folder = activeFolder;
+        if (!folder)
+            return [];
+        void (AppSearchService.cacheVersion);
+        const apps = AppSearchService.searchApplications("");
+        const itemsById = {};
+        for (let i = 0; i < apps.length; i++) {
+            const item = getOrTransformApp(apps[i]);
+            itemsById[item.id] = item;
+        }
+        const coreApps = AppSearchService.getCoreApps("");
+        for (let i = 0; i < coreApps.length; i++) {
+            const item = transformCoreApp(coreApps[i]);
+            itemsById[item.id] = item;
+        }
+        const members = FolderModel.folderMembers(folder, itemsById);
+        // Cached members can retain search highlights.
+        _applyHighlights([
+            {
+                items: members
+            }
+        ], "");
+        return members;
+    }
+    readonly property int folderColumns: Math.min(LauncherMetrics.folderMaxColumns, Math.max(1, folderMembers.length))
+    property string expandedItemId: ""
+    property var _rowLastSelected: ({})
+    property var _liveCache: ({})
+    property var _liveQueued: ({})
+    property var _liveWarned: ({})
+    property var _liveAll: ({})
+    // Spotlight without results until something is typed: an empty query shows only the live sections
+    property bool liveOnly: false
+    readonly property bool liveSections: viewModeContext === "spotlight" && searchMode === "all" && !pluginFilter
+    // Bumped when live cards are replaced in place, without a new sections array
+    property int liveRevision: 0
 
-    // dmenu mode items
-    // come from a socket opened by `dms dmenu`, not from AppSearchService
+    onSearchQueryChanged: _liveCache = {}
+    onActivePluginIdChanged: _liveCache = {}
+    onFolderMembersChanged: {
+        if (!activeFolderId)
+            return;
+        if (folderMembers.length === 0) {
+            closeLauncherFolder();
+            return;
+        }
+        folderSelectedIndex = Math.min(folderSelectedIndex, folderMembers.length - 1);
+    }
+
     property string dmenuSocketPath: ""
     property var dmenuItems: []
     property string dmenuPrompt: "dmenu"
@@ -63,7 +121,10 @@ Item {
     property string dmenuSize: ""
     property string dmenuIcon: ""
     property bool dmenuDisableHistory: false
+    property string dmenuFreqKey: ""
+    property int dmenuFreqCap: 0
     property bool _dmenuSelectApplied: false
+    property bool dmenuStreamEnded: false
 
     readonly property var _dmenuKeyNameMap: (function () {
             var m = ({});
@@ -154,6 +215,8 @@ Item {
     signal viewModeChanged(string sectionId, string mode)
     signal searchQueryRequested(string query)
     signal sectionExpanded(string sectionId)
+    signal folderOpened(string folderId)
+    signal folderContextMenuRequested
 
     Ref {
         service: AppSearchService
@@ -189,10 +252,18 @@ Item {
         selectedFlatIndex = -1;
         selectedItem = null;
         keyboardNavigationActive = false;
+        // The scorer is a library singleton; drop prepared names (often piped dmenu input) once the launcher closes.
+        Scorer.clearPreparedNames();
+        expandedItemId = "";
+        _liveCache = {};
+        _liveAll = {};
         if (retainResultsOnClose && searchMode !== "dmenu")
             return;
         sections = [];
         flatModel = [];
+        activeFolderId = "";
+        folderRenamePending = false;
+        folderOriginFlatIndex = -1;
         _clearModeCache();
     }
 
@@ -270,6 +341,12 @@ Item {
         function onRequestLauncherUpdate(pluginId) {
             if (!active || !PluginService.pluginInstances[pluginId])
                 return;
+            if (root.activePluginId !== pluginId && root.viewModeContext === "spotlight" && root.searchMode === "all" && PluginService.availablePlugins[pluginId]?.launcherSection) {
+                root._liveQueued[pluginId] = true;
+                Qt.callLater(root._refreshLive);
+                return;
+            }
+            delete root._liveCache[Live.sectionOf(pluginId)];
             if (activePluginId === pluginId) {
                 if (activePluginCategories.length <= 1)
                     loadPluginCategories(pluginId);
@@ -278,9 +355,15 @@ Item {
             }
             if (!searchQuery)
                 return;
-            if (_refreshPluginResults(pluginId))
+            if (_refreshPluginResults([pluginId]))
                 return;
             performSearch();
+        }
+        function onPluginUnloaded(pluginId) {
+            if (!(Live.sectionOf(pluginId) in root._liveCache))
+                return;
+            delete root._liveCache[Live.sectionOf(pluginId)];
+            root._rebuildLive();
         }
     }
 
@@ -428,6 +511,8 @@ Item {
     function getSectionViewMode(sectionId) {
         if (sectionId === "browse_plugins")
             return "list";
+        if (Live.isLive(sectionId))
+            return "row";
         if (dmenuView && _isDmenuSectionId(sectionId))
             return dmenuView;
         var sectionPref = sectionViewPreference(sectionId);
@@ -479,7 +564,7 @@ Item {
     }
 
     function canChangeSectionViewMode(sectionId) {
-        if (sectionId === "browse_plugins" || _isDmenuSectionId(sectionId))
+        if (sectionId === "browse_plugins" || Live.isLive(sectionId) || _isDmenuSectionId(sectionId))
             return false;
         if (sectionViewPreference(sectionId)?.enforced)
             return false;
@@ -576,7 +661,7 @@ Item {
 
     Timer {
         id: searchDebounce
-        interval: 60
+        interval: Timing.debounceFast
         onTriggered: {
             if (!root._searchPending)
                 return;
@@ -585,9 +670,19 @@ Item {
         }
     }
 
+    // Each search rescans every item received so far, so searching per socket read is quadratic.
+    Timer {
+        id: dmenuStreamSearch
+        interval: Timing.debounceShort
+        onTriggered: {
+            if (root.searchMode === "dmenu")
+                root.performSearch();
+        }
+    }
+
     Timer {
         id: pluginPhaseTimer
-        interval: 16
+        interval: Timing.frame
         onTriggered: {
             if (!root._pluginPhasePending)
                 return;
@@ -601,7 +696,7 @@ Item {
 
     Timer {
         id: fileSearchDebounce
-        interval: 200
+        interval: Timing.debounceLong
         onTriggered: root.performFileSearch()
     }
 
@@ -610,11 +705,17 @@ Item {
     }
 
     function setSearchQuery(query) {
+        if (query && activeFolderId) {
+            activeFolderId = "";
+            folderRenamePending = false;
+            folderOriginFlatIndex = -1;
+        }
         _searchVersion++;
         _queryDrivenSearch = true;
         _pluginPhasePending = false;
         _phase1Items = [];
         searchQuery = query;
+        expandedItemId = "";
         requestSearch();
 
         if (autoSwitchedToFiles && !query.startsWith("/")) {
@@ -659,6 +760,9 @@ Item {
         } else {
             autoSwitchedToFiles = false;
         }
+        activeFolderId = "";
+        folderRenamePending = false;
+        folderOriginFlatIndex = -1;
         searchMode = mode;
         if (mode === "files") {
             DSearchService.recheck();
@@ -696,6 +800,7 @@ Item {
     function reset() {
         _cancelSearch();
         searchQuery = "";
+        expandedItemId = "";
         searchMode = "all";
         previousSearchMode = "all";
         autoSwitchedToFiles = false;
@@ -703,8 +808,11 @@ Item {
         fileSearchExt = "";
         fileSearchFolder = "";
         fileSearchSort = "score";
-        sections = [];
-        flatModel = [];
+        // Live-only Spotlight refills at once, and a strip emptied in between loses its scroll position
+        if (!liveOnly) {
+            sections = [];
+            flatModel = [];
+        }
         selectedFlatIndex = 0;
         selectedItem = null;
         activePluginId = "";
@@ -715,6 +823,9 @@ Item {
         appCategories = [];
         pluginFilter = "";
         collapsedSections = {};
+        activeFolderId = "";
+        folderRenamePending = false;
+        folderOriginFlatIndex = -1;
         _clearModeCache();
         _queryDrivenSearch = false;
     }
@@ -733,6 +844,8 @@ Item {
             _clearModeCache();
         appCategory = "";
         collapsedSections = {};
+        expandedItemId = "";
+        _rowLastSelected = {};
         explicitQuerySession = explicitQuery;
         historyIndex = -1;
         previousSearchMode = "all";
@@ -746,6 +859,9 @@ Item {
         activePluginCategories = [];
         activePluginCategory = "";
         pluginFilter = "";
+        activeFolderId = "";
+        folderRenamePending = false;
+        folderOriginFlatIndex = -1;
         selectedFlatIndex = 0;
         selectedItem = null;
         _queryDrivenSearch = false;
@@ -759,8 +875,13 @@ Item {
             performSearch();
             return;
         }
-        sections = [];
-        flatModel = [];
+        showLiveSections();
+    }
+
+    function showLiveSections() {
+        _setSections([]);
+        selectedFlatIndex = getFirstItemIndex();
+        updateSelectedItem();
     }
 
     function _startDmenuSession(socketPath) {
@@ -790,7 +911,10 @@ Item {
         dmenuSize = "";
         dmenuIcon = "";
         dmenuDisableHistory = false;
+        dmenuFreqKey = "";
+        dmenuFreqCap = 0;
         _dmenuSelectApplied = false;
+        dmenuStreamEnded = false;
         sections = [];
         flatModel = [];
         dmenuSocketPath = socketPath;
@@ -798,6 +922,7 @@ Item {
     }
 
     function _endDmenuSession() {
+        dmenuStreamSearch.stop();
         dmenuSocketLoader.active = false;
         dmenuSocketPath = "";
     }
@@ -839,6 +964,8 @@ Item {
             dmenuSize = msg.size || "";
             dmenuIcon = msg.icon || "";
             dmenuDisableHistory = !!msg.disableHistory;
+            dmenuFreqKey = msg.freqKey || "";
+            dmenuFreqCap = msg.freqCap || 0;
             dmenuView = msg.view || "";
             if (dmenuView)
                 viewModeVersion++;
@@ -848,9 +975,12 @@ Item {
                 markup: dmenuMarkupRows,
                 row: msg.row || null
             }));
-            Qt.callLater(performSearch);
+            if (!dmenuStreamSearch.running)
+                dmenuStreamSearch.start();
             break;
         case "end":
+            dmenuStreamSearch.stop();
+            dmenuStreamEnded = true;
             performSearch();
             _applyDmenuSelect();
             break;
@@ -903,6 +1033,16 @@ Item {
     }
 
     function _writeDmenuSelection(payload) {
+        if (dmenuFreqKey) {
+            if (payload.kind === "row") {
+                DmenuFrequencyData.recordUsage(dmenuFreqKey, payload.text, dmenuFreqCap);
+            } else if (payload.kind === "multi") {
+                DmenuFrequencyData.recordUsageBatch(dmenuFreqKey, payload.items.map(function (it) {
+                    return it.text;
+                }), dmenuFreqCap);
+            }
+        }
+
         var socket = dmenuSocketLoader.item;
         if (socket && socket.connected) {
             socket.write(JSON.stringify(Object.assign({
@@ -950,7 +1090,7 @@ Item {
         else
             newSel.splice(pos, 1);
         dmenuMultiSelected = newSel;
-        performSearch();  // re-render to update the checkbox
+        performSearch();
     }
 
     function toggleDmenuMultiSelectHighlighted() {
@@ -983,13 +1123,12 @@ Item {
                 return;
             }
         }
-        // Nothing checked: fall back to the normal single-accept path.
         if (selectedItem && selectedItem.type === "dmenu" && !selectedItem.data.nonSelectable) {
             _sendDmenuRowSelection(selectedItem);
             itemExecuted();
             return;
         }
-        if (searchQuery && !dmenuOnlyMatch && !dmenuNoCustom) {
+        if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
             _sendDmenuFreeText(searchQuery);
             itemExecuted();
         }
@@ -1003,7 +1142,7 @@ Item {
             itemExecuted();
             return;
         }
-        if (searchQuery && !dmenuOnlyMatch && !dmenuNoCustom) {
+        if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
             _sendDmenuFreeText(searchQuery, n);
             itemExecuted();
         }
@@ -1100,6 +1239,8 @@ Item {
                 return getFirstItemIndex();
             };
         var previousSelectedId = selectedItem?.id || "";
+        var previous = flatModel[selectedFlatIndex];
+        var previousHeader = selectedFlatIndex - (previous?.indexInSection ?? 0) - 1;
         return function (newFlatModel) {
             if (!previousSelectedId)
                 return getFirstItemIndex();
@@ -1107,7 +1248,8 @@ Item {
                 if (!newFlatModel[i].isHeader && newFlatModel[i].item?.id === previousSelectedId)
                     return i;
             }
-            return getFirstItemIndex();
+            var near = Live.isLive(previous?.sectionId) ? Live.reselect(newFlatModel, previous.sectionId, previous.indexInSection, previousHeader) : -1;
+            return near >= 0 ? near : getFirstItemIndex();
         };
     }
 
@@ -1135,8 +1277,7 @@ Item {
                         diskSections[i].collapsed = collapsedSections[diskSections[i].id];
                 }
                 _applyHighlights(diskSections, "");
-                flatModel = Scorer.flattenSections(diskSections);
-                sections = diskSections;
+                _setSections(diskSections);
                 selectedFlatIndex = restoreSelection(flatModel);
                 updateSelectedItem();
                 isSearching = false;
@@ -1154,8 +1295,7 @@ Item {
             var modeCache = _getCachedModeData("all");
             if (modeCache) {
                 _applyHighlights(modeCache.sections, "");
-                sections = modeCache.sections;
-                flatModel = modeCache.flatModel;
+                _setSections(modeCache.sections);
             } else {
                 var newSections = cachedSections.map(function (s) {
                     var copy = Object.assign({}, s, {
@@ -1166,9 +1306,8 @@ Item {
                     return copy;
                 });
                 _applyHighlights(newSections, "");
-                flatModel = Scorer.flattenSections(newSections);
-                sections = newSections;
-                _setCachedModeData("all", sections, flatModel);
+                _setSections(newSections);
+                _setCachedModeData("all", newSections, flatModel);
             }
             selectedFlatIndex = restoreSelection(flatModel);
             updateSelectedItem();
@@ -1217,8 +1356,7 @@ Item {
             }
 
             _applyHighlights(newSections, triggerMatch.query);
-            flatModel = Scorer.flattenSections(newSections);
-            sections = newSections;
+            _setSections(newSections);
             selectedFlatIndex = restoreSelection(flatModel);
             updateSelectedItem();
 
@@ -1271,7 +1409,7 @@ Item {
                 if (grp.items.length === 0)
                     continue;
 
-                var scoredItems = Scorer.scoreItems(grp.items, searchQuery, null);
+                var scoredItems = Scorer.scoreItems(grp.items, searchQuery, dmenuFreqKey ? getDmenuFrecencyForItem : null);
                 if (searchQuery) {
                     var scoredIdx = ({});
                     for (var si = 0; si < scoredItems.length; si++)
@@ -1298,9 +1436,20 @@ Item {
                     iconVisible: grp.iconVisible,
                     priority: 1,
                     items: scoredItems.map(function (s) {
-                        s.item.data.active = !!activeSet[s.item.data.index] || s.item.data.rowActive;
-                        s.item.data.urgent = !!urgentSet[s.item.data.index] || s.item.data.rowUrgent;
-                        s.item.data.checked = !!checkedSet[s.item.data.index];
+                        var active = !!activeSet[s.item.data.index] || s.item.data.rowActive;
+                        var urgent = !!urgentSet[s.item.data.index] || s.item.data.rowUrgent;
+                        var checked = !!checkedSet[s.item.data.index];
+                        // Give the item a fresh identity on state change - QML skips same-reference writes.
+                        if (s.item.data.active !== active || s.item.data.urgent !== urgent || s.item.data.checked !== checked) {
+                            s.item = Object.assign({}, s.item, {
+                                data: Object.assign({}, s.item.data, {
+                                    active: active,
+                                    urgent: urgent,
+                                    checked: checked
+                                })
+                            });
+                            dmenuItems[s.item.data.index] = s.item;
+                        }
                         return s.item;
                     }),
                     collapsed: false,
@@ -1404,6 +1553,7 @@ Item {
             var scoredItems = Scorer.scoreItems(allItems, searchQuery, getFrecencyForItem);
             var sortAlpha = !searchQuery && SettingsData.sortAppsAlphabetically;
             var newSections = Scorer.groupBySection(scoredItems, buildDynamicSectionDefs(allItems), sortAlpha, searchQuery ? 50 : 500);
+            _placeFolders(newSections, allItems);
 
             for (var sid in collapsedSections) {
                 for (var i = 0; i < newSections.length; i++) {
@@ -1519,6 +1669,7 @@ Item {
         var scoredItems = Scorer.scoreItems(allItems, searchQuery, getFrecencyForItem);
         var sortAlpha = !searchQuery && SettingsData.sortAppsAlphabetically;
         var newSections = Scorer.groupBySection(scoredItems, dynamicDefs, sortAlpha, searchQuery ? 50 : 500);
+        _placeFolders(newSections, allItems);
 
         if (currentVersion !== _searchVersion) {
             isSearching = false;
@@ -1533,8 +1684,7 @@ Item {
         }
 
         _applyHighlights(newSections, searchQuery);
-        flatModel = Scorer.flattenSections(newSections);
-        sections = newSections;
+        _setSections(newSections);
 
         selectedFlatIndex = restoreSelection(flatModel);
         updateSelectedItem();
@@ -1626,19 +1776,20 @@ Item {
         return items;
     }
 
-    function _refreshPluginResults(pluginId) {
+    function _refreshPluginResults(pluginIds) {
         if (_pluginPhasePending || _lastPluginQuery !== searchQuery || _lastPluginMode !== searchMode)
             return false;
-        if (_lastPluginItems[pluginId] === undefined)
-            return false;
-        var plugin = getAllVisiblePluginsOrdered().find(entry => entry.id === pluginId);
-        if (!plugin)
-            return false;
-        var fresh = _pluginQueryItems(plugin);
-        if (_samePluginItems(_lastPluginItems[pluginId], fresh))
-            return true;
         var updated = Object.assign({}, _lastPluginItems);
-        updated[pluginId] = fresh;
+        var known = true;
+        for (var pluginId of pluginIds) {
+            var plugin = _lastPluginItems[pluginId] === undefined ? null : getAllVisiblePluginsOrdered().find(entry => entry.id === pluginId);
+            var fresh = plugin ? _pluginQueryItems(plugin) : null;
+            known = known && !!plugin;
+            if (fresh && !_samePluginItems(updated[pluginId], fresh))
+                updated[pluginId] = fresh;
+        }
+        if (pluginIds.every(id => updated[id] === _lastPluginItems[id]))
+            return known;
         _lastPluginItems = updated;
         var allItems = _lastPhase1Items.slice();
         for (var i = 0; i < _lastPluginOrder.length; i++) {
@@ -1665,6 +1816,7 @@ Item {
         var scoredItems = Scorer.scoreItems(allItems, searchQuery, getFrecencyForItem);
         var sortAlpha = !searchQuery && SettingsData.sortAppsAlphabetically;
         var newSections = Scorer.groupBySection(scoredItems, dynamicDefs, sortAlpha, searchQuery ? 50 : 500);
+        _placeFolders(newSections, allItems);
 
         for (var i = 0; i < newSections.length; i++) {
             var sid = newSections[i].id;
@@ -1673,12 +1825,11 @@ Item {
         }
 
         _applyHighlights(newSections, searchQuery);
-        flatModel = Scorer.flattenSections(newSections);
-        sections = newSections;
+        _setSections(newSections);
 
         if (!AppSearchService.isCacheValid() && !searchQuery && !pluginFilter) {
-            AppSearchService.setCachedDefaultSections(sections, flatModel);
-            _saveDiskCache(sections);
+            AppSearchService.setCachedDefaultSections(newSections, flatModel);
+            _saveDiskCache(newSections);
         }
 
         selectedFlatIndex = restoreSelection(flatModel);
@@ -1772,6 +1923,7 @@ Item {
     }
 
     function _applyFileSearchResults(fileItems, effectiveType) {
+        var restoreSelection = preserveSelectionAfterUpdate(searchMode === "files");
         var fileSections = [];
         var showType = effectiveType;
         var order = SettingsData.launcherPluginOrder || [];
@@ -1833,7 +1985,7 @@ Item {
             newSections = fileSections;
         } else {
             var existingNonFile = sections.filter(function (s) {
-                return s.id !== "files" && s.id !== "folders";
+                return s.id !== "files" && s.id !== "folders" && !Live.isLive(s.id);
             });
             newSections = existingNonFile.concat(fileSections);
         }
@@ -1843,9 +1995,8 @@ Item {
             return a.id.localeCompare(b.id);
         });
         _applyHighlights(newSections, searchQuery);
-        flatModel = Scorer.flattenSections(newSections);
-        sections = newSections;
-        selectedFlatIndex = getFirstItemIndex();
+        _setSections(newSections);
+        selectedFlatIndex = restoreSelection(flatModel);
         updateSelectedItem();
     }
 
@@ -1862,7 +2013,164 @@ Item {
             items.push(transformCoreApp(coreApps[i]));
         }
 
+        if (!query)
+            items = FolderModel.foldApps(items, SessionData.launcherFolders || [], I18n.tr("Open"));
+
         return items;
+    }
+
+    function _placeFolders(sectionsData, sourceItems) {
+        if (searchQuery)
+            return;
+        for (var i = 0; i < sectionsData.length; i++) {
+            if (sectionsData[i].id !== "apps")
+                continue;
+            sectionsData[i].items = FolderModel.placeFolders(sectionsData[i].items, SessionData.launcherFolders || [], sourceItems);
+            return;
+        }
+    }
+
+    function appsSlotOf(flatIndex) {
+        var entry = flatModel[flatIndex];
+        if (!entry || entry.isHeader || entry.sectionId !== "apps")
+            return -1;
+        return entry.indexInSection;
+    }
+
+    function moveLauncherFolder(folderId, targetFlatIndex) {
+        var slot = appsSlotOf(targetFlatIndex);
+        if (!folderId || slot < 0)
+            return;
+        SessionData.setLauncherFolderSlot(folderId, slot);
+    }
+
+    function openLauncherFolder(folderId, renamePending = false) {
+        if (!folderId || !SessionData.getLauncherFolder(folderId))
+            return;
+        if (activeFolderId === folderId) {
+            folderRenamePending = renamePending;
+            return;
+        }
+        // Clear the query before folder state: the UI may synchronously reset the controller.
+        if (searchQuery)
+            searchQueryRequested("");
+        if (flatModel.length === 0)
+            performSearch();
+        folderOriginFlatIndex = _flatIndexOfItem("folder:" + folderId);
+        folderSelectedIndex = 0;
+        activeFolderId = folderId;
+        folderRenamePending = renamePending;
+        if (activeFolderId !== folderId)
+            return;
+        // A live-only Spotlight dropped the results with the query, and the folder opens over them
+        if (liveOnly && folderOriginFlatIndex < 0) {
+            performSearch();
+            folderOriginFlatIndex = _flatIndexOfItem("folder:" + folderId);
+        }
+        folderOpened(folderId);
+    }
+
+    function closeLauncherFolder() {
+        if (!activeFolderId)
+            return;
+        var closedIndex = _flatIndexOfItem("folder:" + activeFolderId);
+        if (closedIndex >= 0) {
+            selectedFlatIndex = closedIndex;
+            updateSelectedItem();
+        }
+        activeFolderId = "";
+        folderRenamePending = false;
+        folderOriginFlatIndex = -1;
+        if (liveOnly)
+            _rebuildLive();
+    }
+
+    function _flatIndexOfItem(itemId) {
+        if (flatModel[selectedFlatIndex]?.item?.id === itemId)
+            return selectedFlatIndex;
+        for (var i = 0; i < flatModel.length; i++) {
+            if (!flatModel[i].isHeader && flatModel[i].item?.id === itemId)
+                return i;
+        }
+        return -1;
+    }
+
+    function folderMemberAt(index) {
+        return folderMembers[index] ?? null;
+    }
+
+    function moveFolderSelection(dx, dy) {
+        const count = folderMembers.length;
+        if (count === 0)
+            return;
+        keyboardNavigationActive = true;
+        const cols = folderColumns;
+        const row = Math.floor(folderSelectedIndex / cols);
+        const column = folderSelectedIndex % cols;
+        const lastRow = Math.floor((count - 1) / cols);
+        const nextRow = Math.max(0, Math.min(lastRow, row + dy));
+        const nextColumn = Math.max(0, Math.min(cols - 1, column + dx));
+        folderSelectedIndex = Math.min(count - 1, nextRow * cols + nextColumn);
+    }
+
+    function executeFolderSelected() {
+        executeItem(folderMemberAt(folderSelectedIndex), true);
+    }
+
+    function handleFolderKey(event) {
+        const hasCtrl = event.modifiers & Qt.ControlModifier;
+        const forward = I18n.isRtl ? -1 : 1;
+        switch (event.key) {
+        case Qt.Key_Up:
+            moveFolderSelection(0, -1);
+            return true;
+        case Qt.Key_Down:
+            moveFolderSelection(0, 1);
+            return true;
+        case Qt.Key_Left:
+            moveFolderSelection(-forward, 0);
+            return true;
+        case Qt.Key_Right:
+            moveFolderSelection(forward, 0);
+            return true;
+        case Qt.Key_K:
+        case Qt.Key_J:
+            if (!hasCtrl)
+                return false;
+            moveFolderSelection(0, event.key === Qt.Key_J ? 1 : -1);
+            return true;
+        case Qt.Key_H:
+        case Qt.Key_L:
+            if (!hasCtrl)
+                return false;
+            moveFolderSelection(event.key === Qt.Key_L ? forward : -forward, 0);
+            return true;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            executeFolderSelected();
+            return true;
+        case Qt.Key_Tab:
+        case Qt.Key_Backtab:
+            return !hasCtrl;
+        case Qt.Key_PageUp:
+        case Qt.Key_PageDown:
+            return true;
+        case Qt.Key_Menu:
+        case Qt.Key_F10:
+            folderContextMenuRequested();
+            return true;
+        }
+        return false;
+    }
+
+    function createFolderWith(appIds) {
+        if (!appIds || appIds.length === 0)
+            return;
+        var slot = appsSlotOf(_flatIndexOfItem(appIds[0]));
+        var folderId = SessionData.createLauncherFolder(I18n.tr("Folder"), appIds, slot < 0 ? 0 : slot);
+        if (!folderId)
+            return;
+        openLauncherFolder(folderId, true);
     }
 
     function transformApp(app) {
@@ -2277,8 +2585,141 @@ Item {
         };
     }
 
+    function getDmenuFrecencyForItem(item) {
+        if (!dmenuFreqKey || !item || item.type !== "dmenu")
+            return null;
+        return DmenuFrequencyData.getUsage(dmenuFreqKey, item.data.text);
+    }
+
     function getFirstItemIndex() {
-        return Nav.getFirstItemIndex(flatModel);
+        var i = searchQuery ? -1 : flatModel.findIndex(e => !e.isHeader && Live.isLive(e.sectionId) && e.item.data?.preferSelect);
+        if (i < 0)
+            i = flatModel.findIndex(e => !e.isHeader && !Live.isLive(e.sectionId));
+        return i >= 0 ? i : Nav.getFirstItemIndex(flatModel);
+    }
+
+    function _liveSection(pluginId) {
+        var user = SettingsData.launcherSectionSettings?.[pluginId] ?? {};
+        if (!liveSections || (activePluginId && activePluginId !== pluginId) || !PluginService.availablePlugins[pluginId]?.launcherSection || user.mode === "hidden" && activePluginId !== pluginId)
+            return null;
+        var instance = PluginService.ensureLauncherInstance(pluginId);
+        var when = Live.when(user.mode, instance?.sectionWhen);
+        var place = instance ? Live.placement(when, searchQuery, activePluginId === pluginId) : "";
+        var items = place ? _liveItems(pluginId, instance) : [];
+        return items.length === 0 ? null : {
+            id: Live.sectionOf(pluginId),
+            title: instance.sectionTitle || getPluginMetadata(pluginId).name,
+            icon: instance.sectionIcon || getPluginMetadata(pluginId).icon,
+            priority: instance.sectionPriority ?? 1.5,
+            order: user.order,
+            after: place === "after",
+            when: when,
+            items: items,
+            collapsed: collapsedSections[Live.sectionOf(pluginId)] === true
+        };
+    }
+
+    function patchLiveSections(patches) {
+        var settings = Object.assign({}, SettingsData.launcherSectionSettings);
+        for (var id in patches)
+            settings[id] = Object.assign({}, settings[id], patches[id]);
+        SettingsData.launcherSectionSettings = settings;
+        _rebuildLive();
+    }
+
+    function _liveItems(pluginId, instance) {
+        var sectionId = Live.sectionOf(pluginId);
+        if (sectionId in _liveCache)
+            return _liveCache[sectionId];
+        var items = [];
+        try {
+            var raw = instance.getSectionItems(searchQuery) ?? [];
+            items = Live.cards(pluginId, raw, item => transformPluginItem(item, pluginId));
+            if (items.length < raw.length && !_liveWarned[pluginId]) {
+                _liveWarned[pluginId] = true;
+                root.log.warn("Launcher section items need a unique id, dropped the others:", pluginId);
+            }
+            items = Live.cap(items, activePluginId === pluginId || _liveAll[pluginId] ? 0 : instance.sectionMaxCards, n => ({
+                        id: "live_more:" + pluginId,
+                        type: "plugin_browse",
+                        name: I18n.tr("+%1", "launcher live section card standing for the hidden cards, %1 is their count").arg(n),
+                        icon: "more_horiz",
+                        iconType: "material",
+                        section: sectionId,
+                        data: {
+                            pluginId: pluginId
+                        }
+                    }));
+        } catch (e) {
+            root.log.warn("Launcher section failed:", pluginId, e);
+        }
+        _applyHighlights([{
+                items: items
+            }], "");
+        _liveCache[sectionId] = items;
+        return items;
+    }
+
+    // Coalesced requestLauncherUpdate of section plugins: same card count patches the cards in place
+    function _refreshLive() {
+        var ids = Object.keys(_liveQueued);
+        _liveQueued = {};
+        if (!active)
+            return;
+        var before = sections;
+        ids.forEach(id => delete _liveCache[Live.sectionOf(id)]);
+        // A plugin loaded after the query ran has no ranked items yet; section-only plugins must not re-run the search
+        if (!_refreshPluginResults(ids) && searchQuery && getAllVisiblePluginsOrdered().some(p => ids.includes(p.id) && _lastPluginItems[p.id] === undefined)) {
+            performSearch();
+            return;
+        }
+        if (sections !== before)
+            return;
+        for (var id of ids) {
+            var section = sections.find(s => s.id === Live.sectionOf(id));
+            var next = _liveSection(id);
+            var items = next?.items ?? [];
+            if ((section?.items.length ?? 0) !== items.length || section && (section.title !== next.title || section.icon !== next.icon || section.items.some((it, i) => it.id !== items[i].id))) {
+                _rebuildLive();
+                return;
+            }
+            if (!section)
+                continue;
+            section.items = items;
+            if (!section.collapsed)
+                items.forEach((item, i) => flatModel[section.flatStartIndex + i].item = item);
+        }
+        liveRevision++;
+        updateSelectedItem();
+    }
+
+    function _rebuildLive() {
+        var restoreSelection = preserveSelectionAfterUpdate(false);
+        _setSections(sections.filter(s => !Live.isLive(s.id)));
+        selectedFlatIndex = restoreSelection(flatModel);
+        updateSelectedItem();
+    }
+
+    function _setSections(base) {
+        if (liveOnly && !searchQuery && searchMode === "all" && !activeFolderId)
+            base = [];
+        var merged = Live.merge(base, Object.keys(PluginService.getLauncherPlugins()).map(id => _liveSection(id)).filter(section => section));
+        flatModel = Scorer.flattenSections(merged);
+        sections = merged;
+    }
+
+    function collapseExpanded() {
+        var wasExpanded = expandedItemId !== "";
+        expandedItemId = "";
+        return wasExpanded;
+    }
+
+    function _rowEntryIndex(index) {
+        var sectionId = flatModel[index].sectionId;
+        if (getSectionViewMode(sectionId) !== "row" || sectionId === flatModel[selectedFlatIndex]?.sectionId)
+            return index;
+        var last = flatModel.findIndex(e => !e.isHeader && e.sectionId === sectionId && e.item.id === _rowLastSelected[sectionId]);
+        return last >= 0 ? last : Nav.getSectionBounds(flatModel, sectionId).start;
     }
 
     function _getCachedModeData(mode) {
@@ -2298,7 +2739,10 @@ Item {
         _modeSectionsCache = {};
     }
 
+    // The disk cache cannot serialize live folder members.
     function _saveDiskCache(sectionsData) {
+        if (SessionData.hasLauncherLayout)
+            return;
         var serializable = [];
         for (var i = 0; i < sectionsData.length; i++) {
             var s = sectionsData[i];
@@ -2311,9 +2755,8 @@ Item {
                     type: it.type,
                     name: it.name || "",
                     subtitle: it.subtitle || "",
-                    icon: it.icon || "",
+                    icon: it.isCore ? "" : it.icon || "",
                     iconType: it.iconType || "image",
-                    iconFull: it.iconFull || "",
                     section: it.section || "",
                     isCore: it.isCore || false,
                     isBuiltInLauncher: it.isBuiltInLauncher || false,
@@ -2370,6 +2813,8 @@ Item {
     }
 
     function _loadDiskCache() {
+        if (SessionData.hasLauncherLayout)
+            return null;
         var cached = CacheData.loadLauncherCache();
         if (!cached || !Array.isArray(cached) || cached.length === 0)
             return null;
@@ -2410,7 +2855,6 @@ Item {
                     subtitle: it.subtitle || "",
                     icon: it.icon || "",
                     iconType: it.iconType || "image",
-                    iconFull: it.iconFull || "",
                     section: it.section || "",
                     source: it.source || "",
                     data: {
@@ -2451,12 +2895,11 @@ Item {
     }
 
     function updateSelectedItem() {
-        if (selectedFlatIndex >= 0 && selectedFlatIndex < flatModel.length) {
-            var entry = flatModel[selectedFlatIndex];
-            selectedItem = entry.isHeader ? null : entry.item;
-        } else {
-            selectedItem = null;
-        }
+        var entry = flatModel[selectedFlatIndex];
+        selectedItem = entry && !entry.isHeader ? entry.item : null;
+        if (selectedItem && getSectionViewMode(entry.sectionId) === "row")
+            _rowLastSelected[entry.sectionId] = selectedItem.id;
+        expandedItemId = Live.expansion(expandedItemId, sections[entry?.sectionIndex]?.items ?? [], selectedItem);
     }
 
     function _applyHighlights(sectionsData, query) {
@@ -2512,7 +2955,7 @@ Item {
     }
 
     function getGridColumns(sectionId) {
-        return Nav.getGridColumns(getSectionViewMode(sectionId), gridColumns);
+        return Nav.getGridColumns(getSectionViewMode(sectionId), gridColumns, iconColumns);
     }
 
     function _cancelPendingSelectionReset() {
@@ -2520,88 +2963,48 @@ Item {
         _pluginPhaseForceFirst = false;
     }
 
-    function selectNext() {
+    function _moveSelection(newIndex) {
         keyboardNavigationActive = true;
         _cancelPendingSelectionReset();
-        var newIndex = forceLinearNavigation ? Nav.findNextNonHeaderIndex(flatModel, selectedFlatIndex + 1) : Nav.calculateNextIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode);
-        if (newIndex === -1)
-            newIndex = selectedFlatIndex;
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        if (newIndex < 0 || newIndex === selectedFlatIndex)
+            return;
+        selectedFlatIndex = _rowEntryIndex(newIndex);
+        updateSelectedItem();
+    }
+
+    // A row is crossed with Left/Right; Up/Down always leave it, even in linear navigation
+    function selectNext() {
+        var linear = forceLinearNavigation && getCurrentSectionViewMode() !== "row";
+        _moveSelection(linear ? Nav.findNextNonHeaderIndex(flatModel, selectedFlatIndex + 1) : Nav.calculateNextIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns));
     }
 
     function selectPrevious() {
-        keyboardNavigationActive = true;
-        _cancelPendingSelectionReset();
-        var newIndex = forceLinearNavigation ? Nav.findPrevNonHeaderIndex(flatModel, selectedFlatIndex - 1) : Nav.calculatePrevIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode);
-        if (newIndex === -1)
-            newIndex = selectedFlatIndex;
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        var linear = forceLinearNavigation && getCurrentSectionViewMode() !== "row";
+        _moveSelection(linear ? Nav.findPrevNonHeaderIndex(flatModel, selectedFlatIndex - 1) : Nav.calculatePrevIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns));
     }
 
     function selectRight() {
-        keyboardNavigationActive = true;
-        _cancelPendingSelectionReset();
-        var newIndex = Nav.calculateRightIndex(flatModel, selectedFlatIndex, getSectionViewMode);
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        _moveSelection(Nav.calculateRightIndex(flatModel, selectedFlatIndex, getSectionViewMode));
     }
 
     function selectLeft() {
-        keyboardNavigationActive = true;
-        _cancelPendingSelectionReset();
-        var newIndex = Nav.calculateLeftIndex(flatModel, selectedFlatIndex, getSectionViewMode);
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        _moveSelection(Nav.calculateLeftIndex(flatModel, selectedFlatIndex, getSectionViewMode));
     }
 
     function selectNextSection() {
-        keyboardNavigationActive = true;
-        _cancelPendingSelectionReset();
-        var newIndex = Nav.calculateNextSectionIndex(flatModel, selectedFlatIndex);
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        _moveSelection(Nav.calculateNextSectionIndex(flatModel, selectedFlatIndex));
     }
 
     function selectPreviousSection() {
-        keyboardNavigationActive = true;
-        _cancelPendingSelectionReset();
-        var newIndex = Nav.calculatePrevSectionIndex(flatModel, selectedFlatIndex);
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        _moveSelection(Nav.calculatePrevSectionIndex(flatModel, selectedFlatIndex));
     }
 
     function selectPageDown(visibleItems) {
-        keyboardNavigationActive = true;
-        _cancelPendingSelectionReset();
-        var newIndex = Nav.calculatePageDownIndex(flatModel, selectedFlatIndex, visibleItems);
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        _moveSelection(Nav.calculatePageDownIndex(flatModel, selectedFlatIndex, visibleItems, getSectionViewMode));
     }
 
     function selectPageUp(visibleItems) {
-        keyboardNavigationActive = true;
-        _cancelPendingSelectionReset();
-        var newIndex = Nav.calculatePageUpIndex(flatModel, selectedFlatIndex, visibleItems);
-        if (newIndex !== selectedFlatIndex) {
-            selectedFlatIndex = newIndex;
-            updateSelectedItem();
-        }
+        _moveSelection(Nav.calculatePageUpIndex(flatModel, selectedFlatIndex, visibleItems, getSectionViewMode));
     }
 
     function selectIndex(index) {
@@ -2660,7 +3063,7 @@ Item {
             return;
         }
         if (!selectedItem) {
-            if (searchMode === "dmenu" && searchQuery) {
+            if (searchMode === "dmenu" && (searchQuery || dmenuStreamEnded)) {
                 if (dmenuOnlyMatch || dmenuNoCustom)
                     return;
                 _sendDmenuFreeText(searchQuery);
@@ -2671,11 +3074,28 @@ Item {
         executeItem(selectedItem, true, newInstance);
     }
 
+    function acceptDmenuCustomText() {
+        if (searchMode !== "dmenu" || dmenuOnlyMatch || dmenuNoCustom)
+            return false;
+        _sendDmenuFreeText(searchQuery);
+        itemExecuted();
+        return true;
+    }
+
     function executeItem(item, isKeyboard = false, newInstance = false) {
         if (!item)
             return;
+        if (item.type === "folder") {
+            openLauncherFolder(item.data?.folderId);
+            return;
+        }
 
-        if (searchMode !== "dmenu" || !dmenuDisableHistory)
+        if (Live.isLive(item.section) && item.data?.expandable) {
+            expandedItemId = expandedItemId === item.id ? "" : item.id;
+            return;
+        }
+
+        if (!keepsOpen(item) && (searchMode !== "dmenu" || !dmenuDisableHistory))
             SessionData.addLauncherHistory(searchQuery, explicitQuerySession);
 
         if (item.type === "plugin_browse") {
@@ -2686,6 +3106,10 @@ Item {
 
             if (browseTrigger && browseTrigger.length > 0) {
                 searchQueryRequested(browseTrigger);
+            } else if (Live.isLive(item.section)) {
+                _liveAll[browsePluginId] = true;
+                delete _liveCache[item.section];
+                _rebuildLive();
             } else {
                 setMode("plugins", false, undefined, true);
                 pluginFilter = browsePluginId;
@@ -2742,7 +3166,12 @@ Item {
             return;
         }
 
-        itemExecuted();
+        if (!keepsOpen(item))
+            itemExecuted();
+    }
+
+    function keepsOpen(item) {
+        return Live.isLive(item?.section) && !!(item.data?.keepOpen || item.data?.expandable);
     }
 
     function executeAction(item, action) {
@@ -2750,9 +3179,14 @@ Item {
             return;
         switch (action.action) {
         case "launch":
+        case "execute":
             executeItem(item);
-            break;
+            return;
         case "open":
+            if (item.type === "folder") {
+                openLauncherFolder(item.data?.folderId);
+                return;
+            }
             openFile(item.data.path);
             break;
         case "open_folder":
@@ -2769,9 +3203,6 @@ Item {
             break;
         case "copy":
             copyToClipboard(item.name);
-            break;
-        case "execute":
-            executeItem(item);
             break;
         case "clipboard_copy":
             ClipboardService.copyEntry(item.data, function () {
@@ -2890,7 +3321,8 @@ Item {
         var terminal = SessionData.resolveTerminal() || "xterm";
         Quickshell.execDetached({
             command: [terminal],
-            workingDirectory: path
+            workingDirectory: path,
+            xdgActivation: true
         });
     }
 

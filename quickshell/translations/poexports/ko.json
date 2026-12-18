@@ -2,17 +2,29 @@
   " (%1 left)": {
     " (%1 left)": ""
   },
+  "%1 %2": {
+    "%1 %2": ""
+  },
+  "%1 (%2 %3)": {
+    "%1 (%2 %3)": ""
+  },
+  "%1 (%2)": {
+    "%1 (%2)": ""
+  },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1 (+%2개 더)"
+  },
+  "%1 (UI)": {
+    "%1 (UI)": ""
+  },
+  "%1 (recommended)": {
+    "%1 (recommended)": ""
   },
   "%1 DMS bind may be overridden by config binds that come after the include.": {
     "%1 DMS bind may be overridden by config binds that come after the include.": "%1 DMS 바인딩이 include 뒤에 오는 구성 바인딩에 의해 오버라이드될 수 있습니다."
   },
   "%1 DMS binds may be overridden by config binds that come after the include.": {
     "%1 DMS binds may be overridden by config binds that come after the include.": "%1 DMS 바인딩이 include 뒤에 오는 구성 바인딩에 의해 오버라이드될 수 있습니다."
-  },
-  "%1 Flatpak": {
-    "%1 Flatpak": ""
   },
   "%1 KB": {
     "%1 KB": "%1 KB"
@@ -41,6 +53,12 @@
   "%1 already holds this screen edge": {
     "%1 already holds this screen edge": "%1이(가) 이미 이 화면 가장자리를 점유하고 있습니다"
   },
+  "%1 app": {
+    "%1 app": ""
+  },
+  "%1 apps": {
+    "%1 apps": ""
+  },
   "%1 before": {
     "%1 before": "%1 전"
   },
@@ -49,6 +67,9 @@
   },
   "%1 breaking": {
     "%1 breaking": ""
+  },
+  "%1 can use these shortcuts from any window. Change them later in Settings.": {
+    "%1 can use these shortcuts from any window. Change them later in Settings.": ""
   },
   "%1 character": {
     "%1 character": "%1 문자"
@@ -98,11 +119,8 @@
   "%1 fixes": {
     "%1 fixes": ""
   },
-  "%1 h": {
-    "%1 h": ""
-  },
-  "%1 h %2 m": {
-    "%1 h %2 m": ""
+  "%1 found problems in its config.": {
+    "%1 found problems in its config.": ""
   },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1시간 %2분 남음"
@@ -119,8 +137,26 @@
   "%1 hours": {
     "%1 hours": "%1시간"
   },
+  "%1 interface": {
+    "%1 interface": ""
+  },
+  "%1 interfaces": {
+    "%1 interfaces": ""
+  },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": ""
+  },
+  "%1 is active": {
+    "%1 is active": ""
+  },
+  "%1 is already installed. Replace it?": {
+    "%1 is already installed. Replace it?": ""
+  },
+  "%1 is inactive": {
+    "%1 is inactive": ""
+  },
+  "%1 is not installed, so the config cannot be checked": {
+    "%1 is not installed, so the config cannot be checked": ""
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": ""
@@ -130,6 +166,9 @@
   },
   "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": {
     "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": ""
+  },
+  "%1 is still included": {
+    "%1 is still included": ""
   },
   "%1 issue found": {
     "%1 issue found": "%1개의 문제 발견"
@@ -176,6 +215,9 @@
   "%1 not found": {
     "%1 not found": ""
   },
+  "%1 not removed": {
+    "%1 not removed": ""
+  },
   "%1 notifications": {
     "%1 notifications": "%1 알림"
   },
@@ -206,20 +248,26 @@
   "%1 printers": {
     "%1 printers": "%1 프린터"
   },
+  "%1 problems": {
+    "%1 problems": ""
+  },
   "%1 process": {
     "%1 process": ""
   },
   "%1 processes": {
     "%1 processes": ""
   },
-  "%1 procs": {
-    "%1 procs": ""
+  "%1 rejects this config": {
+    "%1 rejects this config": ""
   },
   "%1 second": {
     "%1 second": "%1초"
   },
   "%1 seconds": {
     "%1 seconds": "%1초"
+  },
+  "%1 still uses it": {
+    "%1 still uses it": ""
   },
   "%1 tasks": {
     "%1 tasks": "%1개 작업"
@@ -245,6 +293,9 @@
   "%1 wallpapers  •  %2 / %3": {
     "%1 wallpapers  •  %2 / %3": "%1 배경화면  •  %2 / %3"
   },
+  "%1 weeks ago": {
+    "%1 weeks ago": ""
+  },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": ""
   },
@@ -259,6 +310,9 @@
   },
   "%1 years": {
     "%1 years": ""
+  },
+  "%1, line %2": {
+    "%1, line %2": ""
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -293,6 +347,9 @@
   "+ %1 more": {
     "+ %1 more": "+ %1개 더"
   },
+  "+%1": {
+    "+%1": ""
+  },
   "+%1 conditions": {
     "+%1 conditions": ""
   },
@@ -305,11 +362,17 @@
   "1 notification": {
     "1 notification": "1 알림"
   },
+  "1 problem": {
+    "1 problem": ""
+  },
   "1 task": {
     "1 task": "1개 작업"
   },
   "10-bit color": {
     "10-bit color": "10비트 색상"
+  },
+  "12-sided cookie": {
+    "12-sided cookie": ""
   },
   "2.4 GHz": {
     "2.4 GHz": "2.4 GHz"
@@ -317,11 +380,26 @@
   "3rd party": {
     "3rd party": "타사"
   },
+  "4-leaf clover": {
+    "4-leaf clover": ""
+  },
+  "4-sided cookie": {
+    "4-sided cookie": ""
+  },
   "5 GHz": {
     "5 GHz": "5 GHz"
   },
   "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": {
     "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": "50에서는 Material 도형을 사용합니다. 값이 낮을수록 둥글기가 줄고, 높을수록 늘어납니다."
+  },
+  "6 GHz": {
+    "6 GHz": ""
+  },
+  "7-sided cookie": {
+    "7-sided cookie": ""
+  },
+  "8-leaf clover": {
+    "8-leaf clover": ""
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": ""
@@ -331,6 +409,9 @@
   },
   "A modern desktop shell for Wayland": {
     "A modern desktop shell for Wayland": ""
+  },
+  "A new window layout with tabs, navigation controls, and a status bar.": {
+    "A new window layout with tabs, navigation controls, and a status bar.": ""
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": ""
@@ -352,9 +433,6 @@
   },
   "AC power": {
     "AC power": "AC 전원"
-  },
-  "API": {
-    "API": "API"
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "AUR 헬퍼는 대화형입니다 — 터미널 창의 프롬프트를 확인하세요. 업그레이드가 종료되면 이 팝아웃은 유휴 상태로 돌아갑니다."
@@ -388,6 +466,9 @@
   },
   "Access to system controls and settings": {
     "Access to system controls and settings": "시스템 제어 및 설정에 액세스"
+  },
+  "Accessibility": {
+    "Accessibility": ""
   },
   "Accounts": {
     "Accounts": "계정"
@@ -440,6 +521,21 @@
   "Active: None": {
     "Active: None": "활성: 없음"
   },
+  "Activity colors": {
+    "Activity colors": ""
+  },
+  "Activity icon animation": {
+    "Activity icon animation": ""
+  },
+  "Activity position": {
+    "Activity position": ""
+  },
+  "Activity sources": {
+    "Activity sources": ""
+  },
+  "Ad-hoc": {
+    "Ad-hoc": ""
+  },
   "Adapters": {
     "Adapters": "어댑터"
   },
@@ -448,6 +544,9 @@
   },
   "Adaptive": {
     "Adaptive": "적응형"
+  },
+  "Adaptive lyrics width": {
+    "Adaptive lyrics width": ""
   },
   "Adaptive width": {
     "Adaptive width": "적응형 너비"
@@ -467,8 +566,17 @@
   "Add Title": {
     "Add Title": "제목 추가"
   },
+  "Add a profile in Settings": {
+    "Add a profile in Settings": ""
+  },
   "Add a task...": {
     "Add a task...": "작업 추가..."
+  },
+  "Add a widget here": {
+    "Add a widget here": ""
+  },
+  "Add account": {
+    "Add account": ""
   },
   "Add by address": {
     "Add by address": "주소로 추가"
@@ -476,8 +584,14 @@
   "Add condition": {
     "Add condition": ""
   },
+  "Add connection": {
+    "Add connection": ""
+  },
   "Add entry": {
     "Add entry": "항목 추가"
+  },
+  "Add folder": {
+    "Add folder": ""
   },
   "Add input method": {
     "Add input method": ""
@@ -497,6 +611,9 @@
   "Add printer": {
     "Add printer": "프린터 추가"
   },
+  "Add routes for allowed IPs": {
+    "Add routes for allowed IPs": ""
+  },
   "Add rule": {
     "Add rule": ""
   },
@@ -506,8 +623,17 @@
   "Add substitution": {
     "Add substitution": ""
   },
+  "Add time zone": {
+    "Add time zone": ""
+  },
+  "Add to %1": {
+    "Add to %1": ""
+  },
   "Add to autostart": {
     "Add to autostart": "자동 시작에 추가"
+  },
+  "Add to folder": {
+    "Add to folder": ""
   },
   "Add user": {
     "Add user": ""
@@ -521,6 +647,9 @@
   "Add window rule": {
     "Add window rule": "창 규칙 추가"
   },
+  "Add zone": {
+    "Add zone": ""
+  },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "독 항목 추가, 제거 및 구성"
   },
@@ -530,11 +659,17 @@
   "Added in front of every app launch command": {
     "Added in front of every app launch command": ""
   },
+  "Address generation": {
+    "Address generation": ""
+  },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
     "Adds a compositor window rule so DMS windows such as Settings open floating": ""
   },
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": ""
+  },
+  "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": ""
@@ -560,11 +695,20 @@
   "Advanced comma-separated libxkbcommon options.": {
     "Advanced comma-separated libxkbcommon options.": "쉼표로 구분된 고급 libxkbcommon 옵션입니다."
   },
+  "Advanced options": {
+    "Advanced options": ""
+  },
   "After %1": {
     "After %1": ""
   },
+  "After capture": {
+    "After capture": ""
+  },
   "Afternoon": {
     "Afternoon": "오후"
+  },
+  "Airplane mode": {
+    "Airplane mode": ""
   },
   "Album art backdrop": {
     "Album art backdrop": "앨범 아트 배경"
@@ -575,6 +719,9 @@
   "Alerts": {
     "Alerts": "경고"
   },
+  "Alerts & suppression": {
+    "Alerts & suppression": ""
+  },
   "Alignment": {
     "Alignment": "정렬"
   },
@@ -584,14 +731,26 @@
   "All checks passed": {
     "All checks passed": "모든 검사 통과"
   },
+  "All connections": {
+    "All connections": ""
+  },
   "All day": {
     "All day": "종일"
   },
   "All displays": {
     "All displays": "모든 디스플레이"
   },
+  "All drives": {
+    "All drives": ""
+  },
+  "All interfaces": {
+    "All interfaces": ""
+  },
   "All plugins": {
     "All plugins": ""
+  },
+  "All screens": {
+    "All screens": ""
   },
   "All settings": {
     "All settings": ""
@@ -608,6 +767,9 @@
   "Allow LAN access": {
     "Allow LAN access": "LAN 액세스 허용"
   },
+  "Allow TLS 1.0 and 1.1": {
+    "Allow TLS 1.0 and 1.1": ""
+  },
   "Allow critical": {
     "Allow critical": "긴급 알림 허용"
   },
@@ -620,14 +782,32 @@
   "Allow in Do Not Disturb": {
     "Allow in Do Not Disturb": "방해 금지 모드에서 허용"
   },
+  "Allow incoming connections": {
+    "Allow incoming connections": ""
+  },
+  "Allow skipping": {
+    "Allow skipping": ""
+  },
+  "Allow snoozing": {
+    "Allow snoozing": ""
+  },
+  "Allowed IPs": {
+    "Allowed IPs": ""
+  },
   "Allowed cores": {
     "Allowed cores": ""
+  },
+  "Already added": {
+    "Already added": ""
   },
   "Already on that session": {
     "Already on that session": "이미 해당 세션에 있습니다"
   },
   "Already upvoted, click again to remove": {
     "Already upvoted, click again to remove": ""
+  },
+  "Also list zones no interface uses": {
+    "Also list zones no interface uses": ""
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": ""
@@ -692,14 +872,20 @@
   "Anchor": {
     "Anchor": "앵커"
   },
-  "Animation duration": {
-    "Animation duration": "애니메이션 지속 시간"
-  },
   "Animation style": {
     "Animation style": ""
   },
   "Animations": {
     "Animations": "애니메이션"
+  },
+  "Animations and motion": {
+    "Animations and motion": ""
+  },
+  "Annotate region captures": {
+    "Annotate region captures": ""
+  },
+  "Annotation": {
+    "Annotation": ""
   },
   "Anonymous": {
     "Anonymous": ""
@@ -734,8 +920,14 @@
   "App actions": {
     "App actions": "앱 작업"
   },
+  "App color": {
+    "App color": ""
+  },
   "App customizations": {
     "App customizations": "앱 사용자 지정"
+  },
+  "App icon style": {
+    "App icon style": ""
   },
   "App launcher": {
     "App launcher": "앱 런처"
@@ -764,9 +956,6 @@
   "Applications": {
     "Applications": "애플리케이션"
   },
-  "Applications and commands to start automatically when you log in": {
-    "Applications and commands to start automatically when you log in": "로그인할 때 자동으로 시작할 애플리케이션 및 명령"
-  },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": ""
   },
@@ -781,6 +970,12 @@
   },
   "Apply changes": {
     "Apply changes": "변경 사항 적용"
+  },
+  "Apply this to all incoming traffic that no rule matches?": {
+    "Apply this to all incoming traffic that no rule matches?": ""
+  },
+  "Apply this to all outgoing traffic that no rule matches?": {
+    "Apply this to all outgoing traffic that no rule matches?": ""
   },
   "Apply to": {
     "Apply to": "적용 대상"
@@ -815,11 +1010,20 @@
   "Apps that capture the keyboard can block it": {
     "Apps that capture the keyboard can block it": ""
   },
+  "Apps that register global shortcuts appear here.": {
+    "Apps that register global shortcuts appear here.": ""
+  },
   "Apps with notification popups muted. Unmute or delete to remove.": {
     "Apps with notification popups muted. Unmute or delete to remove.": "알림 팝업이 음소거된 앱입니다. 음소거를 해제하거나 삭제하여 제거하세요."
   },
   "Arc extender": {
     "Arc extender": "아크 확장"
+  },
+  "Arch": {
+    "Arch": ""
+  },
+  "Archive": {
+    "Archive": ""
   },
   "Archive manager": {
     "Archive manager": ""
@@ -830,17 +1034,26 @@
   "Arguments": {
     "Arguments": "인수"
   },
+  "Arrange dock items": {
+    "Arrange dock items": ""
+  },
   "Arrangement": {
     "Arrangement": "배치"
   },
   "Arrangement, resolution, scale, profiles": {
     "Arrangement, resolution, scale, profiles": "배치, 해상도, 배율, 프로필"
   },
+  "Arrow": {
+    "Arrow": ""
+  },
   "Artwork": {
     "Artwork": "앨범 아트"
   },
   "Asleep": {
     "Asleep": ""
+  },
+  "At least one group must remain selected": {
+    "At least one group must remain selected": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "최소 하나 이상의 출력이 활성화되어 있어야 합니다"
@@ -856,6 +1069,9 @@
   },
   "Audio": {
     "Audio": "오디오"
+  },
+  "Audio & playback": {
+    "Audio & playback": ""
   },
   "Audio Codec": {
     "Audio Codec": "오디오 코덱"
@@ -947,6 +1163,9 @@
   "Auto follows bar spacing, Off keeps your %1 config": {
     "Auto follows bar spacing, Off keeps your %1 config": "자동은 표시줄 간격을 따르며, 끄면 %1 설정을 유지합니다"
   },
+  "Auto height": {
+    "Auto height": ""
+  },
   "Auto location": {
     "Auto location": "자동 위치"
   },
@@ -1007,6 +1226,9 @@
   "Autoconnect enabled": {
     "Autoconnect enabled": "자동 연결 활성화됨"
   },
+  "Automatic DNS": {
+    "Automatic DNS": ""
+  },
   "Automatic control": {
     "Automatic control": "자동 제어"
   },
@@ -1015,6 +1237,9 @@
   },
   "Automatic placement": {
     "Automatic placement": ""
+  },
+  "Automatic routes": {
+    "Automatic routes": ""
   },
   "Automatically enable while screen sharing": {
     "Automatically enable while screen sharing": "화면 공유 중 자동으로 활성화"
@@ -1025,14 +1250,14 @@
   "Automatically picks the scheme variant based on the wallpaper.": {
     "Automatically picks the scheme variant based on the wallpaper.": "배경화면에 따라 색 구성표 변형을 자동으로 선택합니다."
   },
-  "Automatically save changes to opened files as you type": {
-    "Automatically save changes to opened files as you type": "입력할 때 열린 파일의 변경 사항 자동 저장"
-  },
   "Autostart apps": {
     "Autostart apps": "자동 시작 앱"
   },
   "Autostart entries will not run at login because %1 is not active.": {
     "Autostart entries will not run at login because %1 is not active.": ""
+  },
+  "Autostart entries will run from the next login": {
+    "Autostart entries will run from the next login": ""
   },
   "Available": {
     "Available": "사용 가능"
@@ -1049,11 +1274,14 @@
   "Available networks": {
     "Available networks": "사용 가능한 네트워크"
   },
+  "Available to all users": {
+    "Available to all users": ""
+  },
   "Avatar ring": {
     "Avatar ring": ""
   },
-  "BIOS": {
-    "BIOS": ""
+  "Avoid open popouts": {
+    "Avoid open popouts": ""
   },
   "Backend": {
     "Backend": "백엔드"
@@ -1076,6 +1304,9 @@
   "Background color": {
     "Background color": "배경 색상"
   },
+  "Background dim": {
+    "Background dim": ""
+  },
   "Background image": {
     "Background image": "배경 이미지"
   },
@@ -1084,6 +1315,9 @@
   },
   "Backlight device": {
     "Backlight device": "백라이트 기기"
+  },
+  "Balance": {
+    "Balance": ""
   },
   "Balance power and performance": {
     "Balance power and performance": "전력과 성능의 균형 유지"
@@ -1160,6 +1394,12 @@
   "Bento style only": {
     "Bento style only": ""
   },
+  "Best match": {
+    "Best match": ""
+  },
+  "Bind keys to region, screen, window and scroll captures": {
+    "Bind keys to region, screen, window and scroll captures": ""
+  },
   "Bind the %1 IPC action in your compositor config.": {
     "Bind the %1 IPC action in your compositor config.": "컴포지터 설정에서 %1 IPC 동작을 바인딩하세요."
   },
@@ -1186,6 +1426,9 @@
   },
   "Block out": {
     "Block out": "캡처 제외"
+  },
+  "Block out kind": {
+    "Block out kind": ""
   },
   "Blocked": {
     "Blocked": "차단됨"
@@ -1222,6 +1465,9 @@
   },
   "Blur on overview": {
     "Blur on overview": "개요 화면에서 흐림 효과"
+  },
+  "Blur wallpaper on inactive monitors": {
+    "Blur wallpaper on inactive monitors": ""
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": ""
@@ -1289,6 +1535,30 @@
   "Bottom section": {
     "Bottom section": "하단 영역"
   },
+  "Bounce": {
+    "Bounce": ""
+  },
+  "Brackets": {
+    "Brackets": ""
+  },
+  "Break history and previews": {
+    "Break history and previews": ""
+  },
+  "Break plan": {
+    "Break plan": ""
+  },
+  "Break plans and schedule": {
+    "Break plans and schedule": ""
+  },
+  "Break reminder": {
+    "Break reminder": ""
+  },
+  "Break reminders": {
+    "Break reminders": ""
+  },
+  "Break schedule": {
+    "Break schedule": ""
+  },
   "Bright": {
     "Bright": "밝게"
   },
@@ -1300,6 +1570,9 @@
   },
   "Brightness control not available": {
     "Brightness control not available": "밝기 제어를 사용할 수 없음"
+  },
+  "Brightness step": {
+    "Brightness step": ""
   },
   "Brightness style": {
     "Brightness style": "밝기 스타일"
@@ -1331,11 +1604,17 @@
   "Browser, terminal, file manager, media": {
     "Browser, terminal, file manager, media": "브라우저, 터미널, 파일 관리자, 미디어"
   },
+  "Browsers": {
+    "Browsers": ""
+  },
   "Built-in": {
     "Built-in": "내장"
   },
   "Built-in apps": {
     "Built-in apps": "내장 앱"
+  },
+  "Built-in display": {
+    "Built-in display": ""
   },
   "Built-in plugins": {
     "Built-in plugins": "내장 플러그인"
@@ -1349,26 +1628,20 @@
   "Button color": {
     "Button color": "버튼 색상"
   },
+  "CA certificate": {
+    "CA certificate": ""
+  },
   "CPU": {
     "CPU": "CPU"
   },
-  "CPU graph": {
-    "CPU graph": "CPU 그래프"
-  },
-  "CPU temperature": {
-    "CPU temperature": "CPU 온도"
-  },
-  "CPU temperature display": {
-    "CPU temperature display": "CPU 온도 표시"
+  "CPU clock speed": {
+    "Clock": ""
   },
   "CPU time": {
     "CPU time": ""
   },
-  "CPU usage": {
-    "CPU usage": "CPU 사용량"
-  },
-  "CPU usage indicator": {
-    "CPU usage indicator": "CPU 사용량 표시기"
+  "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "CPU, 메모리, 네트워크 및 디스크 모니터링"
@@ -1418,6 +1691,9 @@
   "Candidates per page": {
     "Candidates per page": ""
   },
+  "Cannot delete the active profile": {
+    "Cannot delete the active profile": ""
+  },
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "유일한 관리자는 삭제할 수 없습니다"
   },
@@ -1451,11 +1727,20 @@
   "Caps lock": {
     "Caps lock": "Caps Lock"
   },
+  "Capture": {
+    "Capture": ""
+  },
+  "Capture screen, window, or region": {
+    "Capture screen, window, or region": ""
+  },
+  "Captures show whatever is underneath the window, which may be sensitive": {
+    "Captures show whatever is underneath the window, which may be sensitive": ""
+  },
+  "Card": {
+    "Card": ""
+  },
   "Card backgrounds": {
     "Card backgrounds": ""
-  },
-  "Cards": {
-    "Cards": "카드"
   },
   "Carousel": {
     "Carousel": "캐러셀"
@@ -1484,6 +1769,9 @@
   "Center dragged windows": {
     "Center dragged windows": ""
   },
+  "Center on pin": {
+    "Center on pin": ""
+  },
   "Center section": {
     "Center section": "가운데 영역"
   },
@@ -1499,11 +1787,47 @@
   "Change Volume": {
     "Change Volume": "볼륨 변경"
   },
+  "Change firewall default?": {
+    "Change firewall default?": ""
+  },
+  "Change shape": {
+    "Change shape": ""
+  },
+  "Change where an activity sits, what it shows when collapsed and what a click opens": {
+    "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+  },
+  "Changes display brightness": {
+    "Changes display brightness": ""
+  },
+  "Changes player volume": {
+    "Changes player volume": ""
+  },
   "Changes save to %1": {
     "Changes save to %1": ""
   },
+  "Changes song": {
+    "Changes song": ""
+  },
+  "Changes volume": {
+    "Changes volume": ""
+  },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": ""
+  },
+  "Changes volume, or brightness over its icon": {
+    "Changes volume, or brightness over its icon": ""
+  },
+  "Changes volume, or microphone and brightness over their icons": {
+    "Changes volume, or microphone and brightness over their icons": ""
+  },
+  "Changes volume, or microphone over its icon": {
+    "Changes volume, or microphone over its icon": ""
+  },
+  "Changing these replaces the tablet section in your niri config": {
+    "Changing these replaces the tablet section in your niri config": ""
+  },
+  "Changing this replaces the touch section in your niri config": {
+    "Changing this replaces the touch section in your niri config": ""
   },
   "Channel": {
     "Channel": "채널"
@@ -1529,6 +1853,9 @@
   "Charging": {
     "Charging": "충전 중"
   },
+  "Charging to %1": {
+    "Charging to %1": ""
+  },
   "Chart": {
     "Chart": "차트"
   },
@@ -1538,6 +1865,9 @@
   "Cheatsheet": {
     "Cheatsheet": ""
   },
+  "Check Config": {
+    "Check Config": ""
+  },
   "Check for system updates": {
     "Check for system updates": "시스템 업데이트 확인"
   },
@@ -1546,6 +1876,9 @@
   },
   "Check interval": {
     "Check interval": "확인 주기"
+  },
+  "Check on Save": {
+    "Check on Save": ""
   },
   "Check on startup": {
     "Check on startup": "시작 시 확인"
@@ -1559,6 +1892,9 @@
   "Checking for updates...": {
     "Checking for updates...": "업데이트 확인 중..."
   },
+  "Checking the %1 config…": {
+    "Checking the %1 config…": ""
+  },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "sudo 인증이 필요한지 확인 중..."
   },
@@ -1567,9 +1903,6 @@
   },
   "Checks in the background at the check interval. Notifies only when the count grows.": {
     "Checks in the background at the check interval. Notifies only when the count grows.": ""
-  },
-  "Chip": {
-    "Chip": "칩"
   },
   "Choose Launcher Logo Color": {
     "Choose Launcher Logo Color": "런처 로고 색상 선택"
@@ -1583,11 +1916,17 @@
   "Choose a power profile": {
     "Choose a power profile": "전원 프로필 선택"
   },
+  "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
+  },
   "Choose color": {
     "Choose color": "색상 선택"
   },
   "Choose colors from palette": {
     "Choose colors from palette": "팔레트에서 색상 선택"
+  },
+  "Choose screenshot folder": {
+    "Choose screenshot folder": ""
   },
   "Choose wallpaper folder": {
     "Choose wallpaper folder": "배경화면 폴더 선택"
@@ -1600,6 +1939,9 @@
   },
   "Choose which displays show this widget": {
     "Choose which displays show this widget": "이 위젯이 표시될 디스플레이를 선택하세요"
+  },
+  "Chromium browsers": {
+    "Chromium browsers": ""
   },
   "Cipher": {
     "Cipher": "암호화 방식"
@@ -1643,6 +1985,9 @@
   "Clear badge on open": {
     "Clear badge on open": "열 때 배지 지우기"
   },
+  "Clear camera notch": {
+    "Clear camera notch": ""
+  },
   "Click": {
     "Click": "클릭"
   },
@@ -1658,6 +2003,9 @@
   "Click actions": {
     "Click actions": ""
   },
+  "Click map to pick": {
+    "Click map to pick": ""
+  },
   "Click method": {
     "Click method": "클릭 방식"
   },
@@ -1666,6 +2014,9 @@
   },
   "Click through": {
     "Click through": "클릭 통과"
+  },
+  "Click to add, or drag into place": {
+    "Click to add, or drag into place": ""
   },
   "Click to capture": {
     "Click to capture": "클릭하여 캡처"
@@ -1688,8 +2039,14 @@
   "Clicking a workspace from another display moves it to the display of the bar you clicked": {
     "Clicking a workspace from another display moves it to the display of the bar you clicked": ""
   },
+  "Clicking or hovering the home face opens this tab": {
+    "Clicking or hovering the home face opens this tab": ""
+  },
   "Clicks on empty bar space reach the windows below": {
     "Clicks on empty bar space reach the windows below": ""
+  },
+  "Client certificate": {
+    "Client certificate": ""
   },
   "Client fullscreen state": {
     "Client fullscreen state": ""
@@ -1715,8 +2072,8 @@
   "Clock": {
     "Clock": "시계"
   },
-  "Clock format, calendar, weather location": {
-    "Clock format, calendar, weather location": "시계 형식, 달력, 날씨 위치"
+  "Clock format, calendar": {
+    "Clock format, calendar": ""
   },
   "Clock style": {
     "Clock style": "시계 스타일"
@@ -1730,6 +2087,9 @@
   "Clocks, monitors, plugins": {
     "Clocks, monitors, plugins": ""
   },
+  "Cloned MAC address": {
+    "Cloned MAC address": ""
+  },
   "Close Active Window": {
     "Close Active Window": ""
   },
@@ -1742,6 +2102,9 @@
   "Close on window focus": {
     "Close on window focus": "창에 포커스 시 닫기"
   },
+  "Clover": {
+    "Clover": ""
+  },
   "Codec switched successfully": {
     "Codec switched successfully": "코덱을 전환했습니다"
   },
@@ -1753,6 +2116,12 @@
   },
   "Collapse": {
     "Collapse": "접기"
+  },
+  "Collapsed background": {
+    "Collapsed background": ""
+  },
+  "Collapsed content": {
+    "Collapsed content": ""
   },
   "Color %1 copied": {
     "Color %1 copied": "색상 %1 복사됨"
@@ -1802,6 +2171,9 @@
   "Colors from wallpaper": {
     "Colors from wallpaper": "배경화면에서 추출한 색상"
   },
+  "Colors in This File": {
+    "Colors in This File": ""
+  },
   "Column Display": {
     "Column Display": "열 표시"
   },
@@ -1814,11 +2186,17 @@
   "Comfortable": {
     "Comfortable": ""
   },
+  "Comma separated, the first connected output wins": {
+    "Comma separated, the first connected output wins": ""
+  },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "쉼표로 구분한 레이아웃 이름 목록입니다. 시스템 키보드 설정을 사용하려면 비워 두세요."
   },
   "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": {
     "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "숨길 세션 이름의 쉼표로 구분된 목록입니다. 정규식의 경우 슬래시로 묶습니다(예: /^_.*/)."
+  },
+  "Comma-separated plugin or IPC source IDs that never show here": {
+    "Comma-separated plugin or IPC source IDs that never show here": ""
   },
   "Command": {
     "Command": "명령"
@@ -1844,6 +2222,9 @@
   "Compact mode": {
     "Compact mode": "컴팩트 모드"
   },
+  "Compare": {
+    "Compare": ""
+  },
   "Completed": {
     "Completed": "완료됨"
   },
@@ -1856,6 +2237,12 @@
   "Compositor and shell key bindings": {
     "Compositor and shell key bindings": "컴포지터 및 셸 키 바인딩"
   },
+  "Compositor animations": {
+    "Compositor animations": ""
+  },
+  "Compositors": {
+    "Compositors": ""
+  },
   "Compression": {
     "Compression": ""
   },
@@ -1864,6 +2251,9 @@
   },
   "Config action: %1": {
     "Config action: %1": "구성 작업: %1"
+  },
+  "Config files DMS writes, stop managing": {
+    "Config files DMS writes, stop managing": ""
   },
   "Config validation failed": {
     "Config validation failed": "구성 유효성 검사 실패"
@@ -1904,6 +2294,9 @@
   "Confirm password": {
     "Confirm password": "비밀번호 확인"
   },
+  "Confirm region": {
+    "Confirm region": ""
+  },
   "Confirmation": {
     "Confirmation": "확인"
   },
@@ -1928,6 +2321,9 @@
   "Connected Device": {
     "Connected Device": "연결된 기기"
   },
+  "Connected popouts": {
+    "Connected popouts": ""
+  },
   "Connected to %1": {
     "Connected to %1": "%1에 연결됨"
   },
@@ -1951,6 +2347,9 @@
   },
   "Connections and autoconnect": {
     "Connections and autoconnect": "연결 및 자동 연결"
+  },
+  "Connectivity checking": {
+    "Connectivity checking": ""
   },
   "Connects to the internet": {
     "Connects to the internet": ""
@@ -1997,6 +2396,9 @@
   "Convertible": {
     "Convertible": ""
   },
+  "Cookie": {
+    "Cookie": ""
+  },
   "Cooldown": {
     "Cooldown": "재사용 대기시간"
   },
@@ -2006,14 +2408,17 @@
   "Copied!": {
     "Copied!": "복사 완료!"
   },
+  "Copies the saved file too, so terminals paste its path": {
+    "Copies the saved file too, so terminals paste its path": ""
+  },
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": ""
   },
-  "Copy": {
-    "Copy": "복사"
-  },
   "Copy %1": {
     "Copy %1": ""
+  },
+  "Copy App ID": {
+    "Copy App ID": ""
   },
   "Copy Full Command": {
     "Copy Full Command": "전체 명령어 복사"
@@ -2030,6 +2435,12 @@
   "Copy Text": {
     "Copy Text": "텍스트 복사"
   },
+  "Copy Title": {
+    "Copy Title": ""
+  },
+  "Copy as file": {
+    "Copy as file": ""
+  },
   "Copy report": {
     "Copy report": ""
   },
@@ -2038,6 +2449,9 @@
   },
   "Copy target (%1)": {
     "Copy target (%1)": "대상 복사(%1)"
+  },
+  "Copy to clipboard": {
+    "Copy to clipboard": ""
   },
   "Core clock": {
     "Core clock": ""
@@ -2056,6 +2470,9 @@
   },
   "Cosine": {
     "Cosine": ""
+  },
+  "Could not read the firewall rules: %1": {
+    "Could not read the firewall rules: %1": ""
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "핫스팟 비밀번호를 불러올 수 없습니다"
@@ -2162,11 +2579,11 @@
   "Cursor auto-hide timeout": {
     "Cursor auto-hide timeout": "커서 자동 숨김 시간"
   },
+  "Cursor theme not installed": {
+    "Cursor theme not installed": ""
+  },
   "Curve": {
     "Curve": "곡선"
-  },
-  "Custom": {
-    "Custom": "사용자 지정"
   },
   "Custom / None": {
     "Custom / None": "사용자 지정 / 없음"
@@ -2207,14 +2624,26 @@
   "Custom radius": {
     "Custom radius": "사용자 지정 반경"
   },
+  "Custom rule": {
+    "Custom rule": ""
+  },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "JSON 파일에서 로드한 사용자 지정 테마"
   },
   "Custom update command": {
     "Custom update command": "사용자 지정 업데이트 명령어"
   },
+  "Custom, based on %1": {
+    "Custom, based on %1": ""
+  },
   "Customizable empty space": {
     "Customizable empty space": "사용자 지정 가능한 빈 공간"
+  },
+  "Cut": {
+    "Cut": ""
+  },
+  "Cycles open windows": {
+    "Cycles open windows": ""
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI 모니터"
@@ -2234,8 +2663,14 @@
   "DMS and system updates": {
     "DMS and system updates": ""
   },
+  "DMS can keep this config's colors in sync with your wallpaper.": {
+    "DMS can keep this config's colors in sync with your wallpaper.": ""
+  },
   "DMS chooser": {
     "DMS chooser": "DMS 선택기"
+  },
+  "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": ""
@@ -2258,6 +2693,12 @@
   "DMS stops drawing wallpapers on every display": {
     "DMS stops drawing wallpapers on every display": ""
   },
+  "DMS will then manage %1 animations and override animation settings in your config.": {
+    "DMS will then manage %1 animations and override animation settings in your config.": ""
+  },
+  "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+  },
   "Daemon": {
     "Daemon": ""
   },
@@ -2266,6 +2707,9 @@
   },
   "Daily limit": {
     "Daily limit": ""
+  },
+  "Daily limit, app limits, history": {
+    "Daily limit, app limits, history": ""
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": ""
@@ -2291,9 +2735,6 @@
   "Dark mode starts": {
     "Dark mode starts": "다크 모드 시작"
   },
-  "Dark mode theme": {
-    "Dark mode theme": "다크 모드 테마"
-  },
   "Darken modal background": {
     "Darken modal background": "모달 배경 어둡게"
   },
@@ -2309,11 +2750,17 @@
   "Dashboard": {
     "Dashboard": "대시보드"
   },
+  "Dashboard opens to": {
+    "Dashboard opens to": ""
+  },
   "Dashboard tabs": {
     "Dashboard tabs": ""
   },
   "Date": {
     "Date": "날짜"
+  },
+  "Date & time": {
+    "Date & time": ""
   },
   "Date first": {
     "Date first": "날짜 먼저"
@@ -2357,11 +2804,8 @@
   "Declared by the author, not enforced": {
     "Declared by the author, not enforced": ""
   },
-  "Default": {
-    "Default": "기본값"
-  },
-  "Default (Black)": {
-    "Default (Black)": "기본값(검은색)"
+  "Decrease font size": {
+    "Decrease font size": ""
   },
   "Default (Global)": {
     "Default (Global)": "기본값(전역)"
@@ -2386,6 +2830,9 @@
   },
   "Default width (%)": {
     "Default width (%)": "기본 너비(%)"
+  },
+  "Defaults": {
+    "Defaults": ""
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": ""
@@ -2498,6 +2945,9 @@
   "Did you mean": {
     "Did you mean": ""
   },
+  "Different length": {
+    "Different length": ""
+  },
   "Digital": {
     "Digital": "디지털"
   },
@@ -2525,6 +2975,15 @@
   "Disable %1?": {
     "Disable %1?": ""
   },
+  "Disable All": {
+    "Disable All": ""
+  },
+  "Disable TLS 1.3": {
+    "Disable TLS 1.3": ""
+  },
+  "Disable anyway": {
+    "Disable anyway": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "자동 연결 비활성화"
   },
@@ -2534,11 +2993,17 @@
   "Disable output": {
     "Disable output": "출력 비활성화"
   },
+  "Disable the tray icon plugin?": {
+    "Disable the tray icon plugin?": ""
+  },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "외부 잠금 화면을 사용할 때 비활성화"
   },
   "Disable while typing": {
     "Disable while typing": "입력 중 비활성화"
+  },
+  "Disable wireless radios": {
+    "Disable wireless radios": ""
   },
   "Disable with external mouse": {
     "Disable with external mouse": "외부 마우스 사용 시 비활성화"
@@ -2555,11 +3020,14 @@
   "Disabled by Click through": {
     "Disabled by Click through": ""
   },
+  "Disabled by Connected popouts": {
+    "Disabled by Connected popouts": ""
+  },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "프레임 모드에 의해 비활성화됨"
   },
-  "Disabling WiFi...": {
-    "Disabling WiFi...": "Wi-Fi 비활성화 중..."
+  "Disabling Wi-Fi...": {
+    "Disabling Wi-Fi...": ""
   },
   "Disabling auto-login on startup...": {
     "Disabling auto-login on startup...": "시작 시 자동 로그인 비활성화 중..."
@@ -2582,8 +3050,8 @@
   "Disconnected": {
     "Disconnected": "연결 끊김"
   },
-  "Disconnected from WiFi": {
-    "Disconnected from WiFi": "Wi-Fi 연결 끊김"
+  "Disconnected from Wi-Fi": {
+    "Disconnected from Wi-Fi": ""
   },
   "Discover community plugins. Review their code before installing, and audit changes before updating.": {
     "Discover community plugins. Review their code before installing, and audit changes before updating.": "커뮤니티 플러그인을 찾아보세요. 설치 전에 코드를 검토하고, 업데이트 전에 변경 사항을 확인하세요."
@@ -2651,9 +3119,6 @@
   "Display family": {
     "Display family": "표시 글꼴 패밀리"
   },
-  "Display line numbers in editor": {
-    "Display line numbers in editor": "편집기에 줄 번호 표시"
-  },
   "Display setup failed": {
     "Display setup failed": "디스플레이 설정 실패"
   },
@@ -2669,11 +3134,17 @@
   "Displays in \"%1": {
     "Displays in \"%1\"": "\"%1\"의 디스플레이"
   },
+  "Displays the active fcitx5 input method and opens a menu to change it": {
+    "Displays the active fcitx5 input method and opens a menu to change it": ""
+  },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "활성 키보드 레이아웃을 표시하고 전환 허용"
   },
   "Displays, taskbar, auto-hide": {
     "Displays, taskbar, auto-hide": "디스플레이, 작업 표시줄, 자동 숨김"
+  },
+  "Dissolve folder": {
+    "Dissolve folder": ""
   },
   "Distribution": {
     "Distribution": "배포판"
@@ -2705,6 +3176,12 @@
   "Docked": {
     "Docked": "도킹됨"
   },
+  "Docker bridge": {
+    "Docker bridge": ""
+  },
+  "Docker is present. Ports published by containers bypass ufw rules.": {
+    "Docker is present. Ports published by containers bypass ufw rules.": ""
+  },
   "Docks": {
     "Docks": "독"
   },
@@ -2714,8 +3191,8 @@
   "Documents": {
     "Documents": "문서"
   },
-  "Domain (optional)": {
-    "Domain (optional)": "도메인 (선택 사항)"
+  "Does not fit here. Drag to another spot.": {
+    "Does not fit here. Drag to another spot.": ""
   },
   "Dominant": {
     "Dominant": "주요 색상"
@@ -2765,14 +3242,26 @@
   "Drag to move, click to open activities": {
     "Drag to move, click to open activities": "드래그하여 이동, 클릭하여 활동 열기"
   },
+  "Drag widgets in, or click one to add it": {
+    "Drag widgets in, or click one to add it": ""
+  },
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": ""
+  },
+  "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+  },
+  "Draw, highlight and add text on a region before it is saved": {
+    "Draw, highlight and add text on a region before it is saved": ""
   },
   "Driver": {
     "Driver": "드라이버"
   },
   "Drizzle": {
     "Drizzle": "이슬비"
+  },
+  "Drop": {
+    "Drop": ""
   },
   "Drop here": {
     "Drop here": "여기에 놓기"
@@ -2792,6 +3281,9 @@
   "Duo": {
     "Duo": ""
   },
+  "Duplex": {
+    "Duplex": ""
+  },
   "Duplicate": {
     "Duplicate": "복제"
   },
@@ -2801,8 +3293,8 @@
   "Dusk (Astronomical Twilight)": {
     "Dusk (Astronomical Twilight)": "해 질 녘 (천문 박명)"
   },
-  "Dusk (Civil Twighlight)": {
-    "Dusk (Civil Twighlight)": "해 질 녘 (시민 박명)"
+  "Dusk (Civil Twilight)": {
+    "Dusk (Civil Twilight)": ""
   },
   "Dusk (Nautical Twilight)": {
     "Dusk (Nautical Twilight)": "해 질 녘 (항해 박명)"
@@ -2819,6 +3311,9 @@
   "Dux Greeter docs": {
     "Dux Greeter docs": ""
   },
+  "Dux Icons tile style option, a near-gray tint of the app's color": {
+    "Muted": ""
+  },
   "Dwindle": {
     "Dwindle": "드윈들"
   },
@@ -2831,9 +3326,6 @@
   "Dynamic Theming": {
     "Dynamic Theming": "동적 테마"
   },
-  "Dynamic colors from wallpaper": {
-    "Dynamic colors from wallpaper": "배경화면에서 동적 색상 추출"
-  },
   "Dynamic colors parse error: %1": {
     "Dynamic colors parse error: %1": "동적 색상 파싱 오류: %1"
   },
@@ -2843,14 +3335,14 @@
   "Dynamic theme is off": {
     "Dynamic theme is off": ""
   },
-  "Dynamic width": {
-    "Dynamic width": "동적 너비"
-  },
   "E": {
     "E": "동"
   },
   "Edge": {
     "Edge": "가장자리"
+  },
+  "Edge Match": {
+    "Edge Match": ""
   },
   "Edge around popups and modals": {
     "Edge around popups and modals": ""
@@ -2867,6 +3359,9 @@
   "Edge to edge": {
     "Edge to edge": "가장자리까지"
   },
+  "Edit %1": {
+    "Edit %1": ""
+  },
   "Edit App": {
     "Edit App": "앱 편집"
   },
@@ -2882,6 +3377,9 @@
   "Edit event": {
     "Edit event": "이벤트 편집"
   },
+  "Edit layout": {
+    "Edit layout": ""
+  },
   "Edit mode": {
     "Edit mode": "편집 모드"
   },
@@ -2893,6 +3391,9 @@
   },
   "Edit shortcut": {
     "Edit shortcut": ""
+  },
+  "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
   },
   "Edit widgets": {
     "Edit widgets": "위젯 편집"
@@ -2908,6 +3409,9 @@
   },
   "Editing the login screen, shared with the lock screen": {
     "Editing the login screen, shared with the lock screen": ""
+  },
+  "Editor": {
+    "Editor": ""
   },
   "Education": {
     "Education": "교육"
@@ -2927,8 +3431,8 @@
   "Empty placeholders fill the switcher up to the count": {
     "Empty placeholders fill the switcher up to the count": "지정한 개수까지 전환기의 빈자리를 채웁니다"
   },
-  "Enable Wi-Fi before starting the hotspot.": {
-    "Enable Wi-Fi before starting the hotspot.": "핫스팟을 시작하기 전에 Wi-Fi를 활성화하세요."
+  "Empty space": {
+    "Empty space": ""
   },
   "Enable autoconnect": {
     "Enable autoconnect": "자동 연결 활성화"
@@ -2939,14 +3443,14 @@
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "설정에 액세스하려면 플러그인을 활성화하세요"
   },
-  "Enable weather in Time & Weather to show this shortcut": {
-    "Enable weather in Time & Weather to show this shortcut": "이 바로가기를 표시하려면 시간 및 날씨에서 날씨를 활성화하세요"
+  "Enable weather in Weather to show this shortcut": {
+    "Enable weather in Weather to show this shortcut": ""
   },
   "Enabled": {
     "Enabled": "활성화됨"
   },
-  "Enabling WiFi...": {
-    "Enabling WiFi...": "Wi-Fi 켜는 중..."
+  "Enabling Wi-Fi...": {
+    "Enabling Wi-Fi...": ""
   },
   "Enabling cellular...": {
     "Enabling cellular...": "셀룰러 활성화 중..."
@@ -2959,6 +3463,9 @@
   },
   "End process tree": {
     "End process tree": ""
+  },
+  "Endpoint": {
+    "Endpoint": ""
   },
   "Enter 6-digit passkey": {
     "Enter 6-digit passkey": "6자리 패스키 입력"
@@ -2983,6 +3490,9 @@
   },
   "Enter custom top bar format (e.g., ddd MMM d)": {
     "Enter custom top bar format (e.g., ddd MMM d)": "사용자 지정 상단 표시줄 형식 입력 (예: ddd MMM d)"
+  },
+  "Enter edit mode on the dock to rearrange or remove items": {
+    "Enter edit mode on the dock to rearrange or remove items": ""
   },
   "Enter launch prefix (e.g., 'uwsm-app')": {
     "Enter launch prefix (e.g., 'uwsm-app')": "실행 접두사 입력 (예: 'uwsm-app')"
@@ -3020,6 +3530,9 @@
   "Environment Variables": {
     "Environment Variables": "환경 변수"
   },
+  "Eraser": {
+    "Eraser": ""
+  },
   "Error": {
     "Error": "오류"
   },
@@ -3053,6 +3566,9 @@
   "Every output and input of this sound card turns off until you enable it again": {
     "Every output and input of this sound card turns off until you enable it again": ""
   },
+  "Everything on \"%1\" will be able to reach this computer.": {
+    "Everything on \"%1\" will be able to reach this computer.": ""
+  },
   "Exact": {
     "Exact": "정확히 일치"
   },
@@ -3077,6 +3593,12 @@
   "Expand by default": {
     "Expand by default": "기본적으로 펼치기"
   },
+  "Expanded background": {
+    "Expanded background": ""
+  },
+  "Expanded opacity": {
+    "Expanded opacity": ""
+  },
   "Expansion mode": {
     "Expansion mode": "확장 모드"
   },
@@ -3092,6 +3614,9 @@
   "Exponential": {
     "Exponential": "기하급수적"
   },
+  "Export": {
+    "Export": ""
+  },
   "Expose the arcs": {
     "Expose the arcs": "아크 드러내기"
   },
@@ -3103,6 +3628,9 @@
   },
   "Extend battery life": {
     "Extend battery life": "배터리 수명 연장"
+  },
+  "Extend to screen edge": {
+    "Extend to screen edge": ""
   },
   "Extensible architecture": {
     "Extensible architecture": "확장 가능한 아키텍처"
@@ -3122,11 +3650,17 @@
   "Fade": {
     "Fade": "페이드"
   },
+  "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
+  },
   "Fade to display off": {
     "Fade to display off": "디스플레이 끄기 전 페이드"
   },
   "Fade to lock screen": {
     "Fade to lock screen": "잠금 화면으로 페이드"
+  },
+  "Fades content at the top and bottom of scrollable views": {
+    "Fades content at the top and bottom of scrollable views": ""
   },
   "Fades the screen out first. Input during the fade cancels it": {
     "Fades the screen out first. Input during the fade cancels it": ""
@@ -3158,6 +3692,9 @@
   "Failed to change priority of %1": {
     "Failed to change priority of %1": ""
   },
+  "Failed to check connectivity": {
+    "Failed to check connectivity": ""
+  },
   "Failed to configure hotspot": {
     "Failed to configure hotspot": "핫스팟 구성 실패"
   },
@@ -3182,6 +3719,9 @@
   "Failed to delete printer": {
     "Failed to delete printer": "프린터 삭제 실패"
   },
+  "Failed to delete profile": {
+    "Failed to delete profile": ""
+  },
   "Failed to disable job acceptance": {
     "Failed to disable job acceptance": "작업 수락 비활성화 실패"
   },
@@ -3191,14 +3731,11 @@
   "Failed to disable plugin: %1": {
     "Failed to disable plugin: %1": "플러그인 비활성화 실패: %1"
   },
-  "Failed to disconnect VPN": {
-    "Failed to disconnect VPN": "VPN 연결 해제 실패"
+  "Failed to disconnect": {
+    "Failed to disconnect": ""
   },
-  "Failed to disconnect VPNs": {
-    "Failed to disconnect VPNs": "VPN 연결 해제 실패"
-  },
-  "Failed to disconnect WiFi": {
-    "Failed to disconnect WiFi": "Wi-Fi 연결 해제 실패"
+  "Failed to duplicate %1": {
+    "Failed to duplicate %1": ""
   },
   "Failed to empty trash": {
     "Failed to empty trash": "휴지통 비우기 실패"
@@ -3206,8 +3743,8 @@
   "Failed to enable IP location": {
     "Failed to enable IP location": "IP 위치 활성화 실패"
   },
-  "Failed to enable WiFi": {
-    "Failed to enable WiFi": "Wi-Fi 활성화 실패"
+  "Failed to enable Wi-Fi": {
+    "Failed to enable Wi-Fi": ""
   },
   "Failed to enable job acceptance": {
     "Failed to enable job acceptance": "작업 수락 활성화 실패"
@@ -3218,14 +3755,26 @@
   "Failed to enable plugin: %1": {
     "Failed to enable plugin: %1": "플러그인 활성화 실패: %1"
   },
+  "Failed to export": {
+    "Failed to export": ""
+  },
+  "Failed to export profile": {
+    "Failed to export profile": ""
+  },
   "Failed to extract theme": {
     "Failed to extract theme": "테마 추출 실패"
   },
   "Failed to fetch network QR code: %1": {
     "Failed to fetch network QR code: %1": "네트워크 QR 코드 가져오기 실패: %1"
   },
+  "Failed to forget %1": {
+    "Failed to forget %1": ""
+  },
   "Failed to generate QR code: %1": {
     "Failed to generate QR code: %1": "QR 코드 생성 실패: %1"
+  },
+  "Failed to generate key": {
+    "Failed to generate key": ""
   },
   "Failed to generate systemd override": {
     "Failed to generate systemd override": "systemd 덮어쓰기 생성 실패"
@@ -3235,6 +3784,9 @@
   },
   "Failed to import VPN": {
     "Failed to import VPN": "VPN 가져오기 실패"
+  },
+  "Failed to import profile": {
+    "Failed to import profile": ""
   },
   "Failed to load VPN config": {
     "Failed to load VPN config": "VPN 구성 로드 실패"
@@ -3323,8 +3875,17 @@
   "Failed to save profile": {
     "Failed to save profile": "프로필 저장 실패"
   },
+  "Failed to save screenshot": {
+    "Failed to save screenshot": ""
+  },
+  "Failed to save window rule": {
+    "Failed to save window rule": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "밝기 설정 실패"
+  },
+  "Failed to set network preference": {
+    "Failed to set network preference": ""
   },
   "Failed to set next boot entry": {
     "Failed to set next boot entry": ""
@@ -3344,8 +3905,8 @@
   "Failed to set profile image": {
     "Failed to set profile image": "프로필 이미지 설정 실패"
   },
-  "Failed to set profile image: %1": {
-    "Failed to set profile image: %1": "프로필 이미지 설정 실패: %1"
+  "Failed to set up autostart": {
+    "Failed to set up autostart": ""
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "%1에 대한 연결 시작 실패"
@@ -3365,6 +3926,9 @@
   "Failed to switch port": {
     "Failed to switch port": "포트 전환 실패"
   },
+  "Failed to toggle airplane mode": {
+    "Failed to toggle airplane mode": ""
+  },
   "Failed to toggle cellular": {
     "Failed to toggle cellular": "셀룰러 전환 실패"
   },
@@ -3374,9 +3938,6 @@
   "Failed to unpin entry": {
     "Failed to unpin entry": "항목 고정 해제 실패"
   },
-  "Failed to update %1: %2": {
-    "Failed to update %1: %2": "%1 업데이트 실패: %2"
-  },
   "Failed to update VPN": {
     "Failed to update VPN": "VPN 업데이트 실패"
   },
@@ -3385,6 +3946,9 @@
   },
   "Failed to update clipboard": {
     "Failed to update clipboard": "클립보드 업데이트 실패"
+  },
+  "Failed to update connectivity checking": {
+    "Failed to update connectivity checking": ""
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "자동 시작 항목 쓰기 실패"
@@ -3440,11 +4004,17 @@
   "Files": {
     "Files": "파일"
   },
+  "Files & folders": {
+    "Files & folders": ""
+  },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "파일 시스템 사용량 모니터링"
   },
   "Fill": {
     "Fill": "채우기"
+  },
+  "Fill gaps": {
+    "Fill gaps": ""
   },
   "Fill mode": {
     "Fill mode": "채우기 모드"
@@ -3454,9 +4024,6 @@
   },
   "Filter by type": {
     "Filter by type": "유형별 필터"
-  },
-  "Find in Text": {
-    "Find in Text": "텍스트에서 찾기"
   },
   "Find in note...": {
     "Find in note...": "노트에서 찾기..."
@@ -3485,6 +4052,12 @@
   "Finish": {
     "Finish": "마침"
   },
+  "Finish strength": {
+    "Finish strength": ""
+  },
+  "Firefox and Zen profiles": {
+    "Firefox and Zen profiles": ""
+  },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": ""
   },
@@ -3493,6 +4066,15 @@
   },
   "Fires with any modifiers held": {
     "Fires with any modifiers held": ""
+  },
+  "Firewall": {
+    "Firewall": ""
+  },
+  "Firewall action failed": {
+    "Firewall action failed": ""
+  },
+  "Firewall zone": {
+    "Firewall zone": ""
   },
   "Firmware": {
     "Firmware": ""
@@ -3517,6 +4099,9 @@
   },
   "Fixed": {
     "Fixed": "고정"
+  },
+  "Fixed height": {
+    "Fixed height": ""
   },
   "Flat": {
     "Flat": "플랫"
@@ -3578,6 +4163,9 @@
   "Focus follows mouse": {
     "Focus follows mouse": ""
   },
+  "Focus moves between monitors, not between windows": {
+    "Focus moves between monitors, not between windows": ""
+  },
   "Focus on activate": {
     "Focus on activate": ""
   },
@@ -3617,6 +4205,9 @@
   "Fog": {
     "Fog": "안개"
   },
+  "Folder already added": {
+    "Folder already added": ""
+  },
   "Folder, interval, daily time": {
     "Folder, interval, daily time": "폴더, 간격, 매일 실행 시간"
   },
@@ -3641,6 +4232,9 @@
   "Follow playback": {
     "Follow playback": "재생 따라가기"
   },
+  "Follow wallpaper": {
+    "Follow wallpaper": ""
+  },
   "Font": {
     "Font": "글꼴"
   },
@@ -3655,9 +4249,6 @@
   },
   "Fonts & motion": {
     "Fonts & motion": "글꼴 및 모션"
-  },
-  "Fonts, scale, animations": {
-    "Fonts, scale, animations": ""
   },
   "For %1": {
     "For %1": "%1 동안"
@@ -3679,9 +4270,6 @@
   },
   "Force Wide Color": {
     "Force Wide Color": "광색역 강제"
-  },
-  "Force padding": {
-    "Force padding": "패딩 강제 적용"
   },
   "Force quit": {
     "Force quit": ""
@@ -3746,6 +4334,9 @@
   "From %1": {
     "From %1": "%1에서"
   },
+  "From anywhere": {
+    "From anywhere": ""
+  },
   "From wallpaper": {
     "From wallpaper": "배경화면에서 추출"
   },
@@ -3791,20 +4382,14 @@
   "GPU": {
     "GPU": "GPU"
   },
-  "GPU %1": {
-    "GPU %1": ""
-  },
   "GPU Monitoring": {
     "GPU Monitoring": "GPU 모니터링"
   },
   "GPU hotspot temperature": {
     "Hotspot": ""
   },
-  "GPU temperature": {
-    "GPU temperature": "GPU 온도"
-  },
-  "GPU temperature display": {
-    "GPU temperature display": "GPU 온도 표시"
+  "GPUs": {
+    "GPUs": ""
   },
   "GTK & Qt": {
     "GTK & Qt": "GTK 및 Qt"
@@ -3854,11 +4439,20 @@
   "Garden": {
     "Garden": ""
   },
+  "Gateway": {
+    "Gateway": ""
+  },
   "Gaussian": {
     "Gaussian": ""
   },
+  "Gem": {
+    "Gem": ""
+  },
   "General": {
     "General": "일반"
+  },
+  "Generate": {
+    "Generate": ""
   },
   "Generate Theme at Startup": {
     "Generate Theme at Startup": ""
@@ -3878,11 +4472,14 @@
   "Get Started": {
     "Get Started": "시작하기"
   },
-  "Git": {
-    "Git": ""
+  "Glass": {
+    "Glass": ""
   },
-  "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "설정 → 개인 설정에서 전역 글꼴을 구성할 수 있습니다"
+  "Glass app tiles keep their own sheen and rim": {
+    "Glass app tiles keep their own sheen and rim": ""
+  },
+  "Global shortcuts": {
+    "Global shortcuts": ""
   },
   "Globally": {
     "Globally": "전역적으로"
@@ -3892,6 +4489,12 @@
   },
   "Glow falloff": {
     "Glow falloff": ""
+  },
+  "Go to Line": {
+    "Go to Line": ""
+  },
+  "Go to line %1": {
+    "Go to line %1": ""
   },
   "Golden Hour": {
     "Golden Hour": "골든 아워"
@@ -3908,11 +4511,17 @@
   "Grant administrator privileges": {
     "Grant administrator privileges": "관리자 권한 부여"
   },
+  "Grant permission": {
+    "Grant permission": ""
+  },
   "Granted administrator privileges": {
     "Granted administrator privileges": "관리자 권한 부여됨"
   },
   "Granted greeter login access": {
     "Granted greeter login access": "로그인 화면 로그인 접근 권한 부여됨"
+  },
+  "Graph": {
+    "Graph": ""
   },
   "Graph time range": {
     "Graph time range": "그래프 시간 범위"
@@ -3922,6 +4531,9 @@
   },
   "Graphics driver": {
     "Graphics driver": ""
+  },
+  "Graphs": {
+    "Graphs": ""
   },
   "Green": {
     "Green": ""
@@ -3956,6 +4568,9 @@
   "Group apps": {
     "Group apps": "앱 그룹화"
   },
+  "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
+  },
   "Group by app": {
     "Group by app": "앱별 그룹화"
   },
@@ -3983,8 +4598,8 @@
   "HDR tone mapping": {
     "HDR tone mapping": "HDR 톤 매핑"
   },
-  "HTML copied to clipboard": {
-    "HTML copied to clipboard": "HTML이 클립보드에 복사됨"
+  "Half": {
+    "Half": ""
   },
   "Hardware": {
     "Hardware": ""
@@ -4028,6 +4643,9 @@
   "Hex": {
     "Hex": "Hex"
   },
+  "Hexagon": {
+    "Hexagon": ""
+  },
   "Hibernate failed": {
     "Hibernate failed": "최대 절전 모드 실패"
   },
@@ -4036,6 +4654,9 @@
   },
   "Hidden (%1)": {
     "Hidden (%1)": "숨김(%1)"
+  },
+  "Hidden activity sources": {
+    "Hidden activity sources": ""
   },
   "Hidden apps": {
     "Hidden apps": "숨겨진 앱"
@@ -4070,17 +4691,35 @@
   "Hide device": {
     "Hide device": "기기 숨기기"
   },
+  "Hide fcitx5 tray icon": {
+    "Hide fcitx5 tray icon": ""
+  },
   "Hide installed": {
     "Hide installed": "설치됨 숨기기"
+  },
+  "Hide instead of black out": {
+    "Hide instead of black out": ""
+  },
+  "Hide map": {
+    "Hide map": ""
   },
   "Hide on last display": {
     "Hide on last display": ""
   },
+  "Hide popups from screen shares": {
+    "Hide popups from screen shares": ""
+  },
   "Hide until typing": {
     "Hide until typing": ""
   },
+  "Hide wallpapers that don't fit the display": {
+    "Hide wallpapers that don't fit the display": ""
+  },
   "Hide when idle": {
     "Hide when idle": ""
+  },
+  "Hide when no notifications": {
+    "Hide when no notifications": ""
   },
   "Hide when no updates": {
     "Hide when no updates": "업데이트가 없으면 숨기기"
@@ -4118,11 +4757,17 @@
   "Highest": {
     "Highest": ""
   },
+  "Highlight": {
+    "Highlight": ""
+  },
   "Highlight focused app": {
     "Highlight focused app": "포커스된 앱 강조"
   },
   "Highlight weekends": {
     "Highlight weekends": "주말 강조"
+  },
+  "Highlighter": {
+    "Highlighter": ""
   },
   "History": {
     "History": "기록"
@@ -4150,9 +4795,6 @@
   },
   "Horizontal offset": {
     "Horizontal offset": "가로 오프셋"
-  },
-  "Host": {
-    "Host": "호스트"
   },
   "Hostname": {
     "Hostname": "호스트 이름"
@@ -4184,11 +4826,29 @@
   "Hourly": {
     "Hourly": "매시간"
   },
+  "Hours": {
+    "Hours": ""
+  },
   "Hover popouts": {
     "Hover popouts": "호버 팝아웃"
   },
+  "How far a wiggle tilts or a pulse grows": {
+    "How far a wiggle tilts or a pulse grows": ""
+  },
   "How far terminal colors shift toward the wallpaper color": {
     "How far terminal colors shift toward the wallpaper color": ""
+  },
+  "How long a new activity stays open before the island returns to its usual content": {
+    "How long a new activity stays open before the island returns to its usual content": ""
+  },
+  "How long before a break the heads-up appears": {
+    "How long before a break the heads-up appears": ""
+  },
+  "How long the title stays after a track change": {
+    "How long the title stays after a track change": ""
+  },
+  "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
   },
   "Hue": {
     "Hue": "색조"
@@ -4213,6 +4873,10 @@
   },
   "Hyprland config include missing": {
     "Hyprland config include missing": "Hyprland 구성 include 누락됨"
+  },
+  "Hyprland scrolling layout direction": {
+    "Down": "",
+    "Up": ""
   },
   "Hyprland website": {
     "Hyprland website": "Hyprland 웹사이트"
@@ -4241,11 +4905,11 @@
   "IP address or hostname": {
     "IP address or hostname": "IP 주소 또는 호스트 이름"
   },
+  "IP method: share this connection with other computers": {
+    "Shared": ""
+  },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": ""
-  },
-  "IPv6": {
-    "IPv6": ""
   },
   "ISO date": {
     "ISO date": "ISO 날짜"
@@ -4253,8 +4917,20 @@
   "Icon": {
     "Icon": "아이콘"
   },
+  "Icon animation intensity": {
+    "Icon animation intensity": ""
+  },
+  "Icon animation speed": {
+    "Icon animation speed": ""
+  },
+  "Icon columns": {
+    "Icon columns": ""
+  },
   "Icon scale": {
     "Icon scale": "아이콘 배율"
+  },
+  "Icon shape": {
+    "Icon shape": ""
   },
   "Icon size": {
     "Icon size": "아이콘 크기"
@@ -4264,6 +4940,9 @@
   },
   "Icon theme changed outside DMS; switched to System Default": {
     "Icon theme changed outside DMS; switched to System Default": "외부에서 아이콘 테마가 변경됨; 시스템 기본값으로 전환됨"
+  },
+  "Icon theme not installed": {
+    "Icon theme not installed": ""
   },
   "Icons": {
     "Icons": "아이콘"
@@ -4328,9 +5007,6 @@
   "Image": {
     "Image": "이미지"
   },
-  "Image copied to clipboard": {
-    "Image copied to clipboard": "이미지가 클립보드에 복사됨"
-  },
   "Image viewer": {
     "Image viewer": "이미지 뷰어"
   },
@@ -4352,6 +5028,12 @@
   "Include Flatpak updates": {
     "Include Flatpak updates": "Flatpak 업데이트 포함"
   },
+  "Include Homebrew updates": {
+    "Include Homebrew updates": ""
+  },
+  "Include cursor": {
+    "Include cursor": ""
+  },
   "Include files in All tab": {
     "Include files in All tab": "전체 탭에 파일 포함"
   },
@@ -4367,6 +5049,9 @@
   "Includes the mouse pointer": {
     "Includes the mouse pointer": ""
   },
+  "Incoming traffic": {
+    "Incoming traffic": ""
+  },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "호환되지 않는 플러그인이 로드됨"
   },
@@ -4375,6 +5060,9 @@
   },
   "Incorrect password - try again": {
     "Incorrect password - try again": "잘못된 비밀번호 - 다시 시도하세요"
+  },
+  "Increase font size": {
+    "Increase font size": ""
   },
   "Index centering": {
     "Index centering": "인덱스 중앙 정렬"
@@ -4394,11 +5082,14 @@
   "Info": {
     "Info": "정보"
   },
+  "Infrastructure": {
+    "Infrastructure": ""
+  },
   "Inherit": {
     "Inherit": "상속"
   },
-  "Inherit Global (Default)": {
-    "Inherit Global (Default)": "전역 상속(기본값)"
+  "Inherit Global": {
+    "Inherit Global": ""
   },
   "Inhibitable": {
     "Inhibitable": "억제 가능"
@@ -4415,8 +5106,8 @@
   "Initial title": {
     "Initial title": ""
   },
-  "Initialised": {
-    "Initialised": "초기화됨"
+  "Initialized": {
+    "Initialized": ""
   },
   "Injected palettes": {
     "Injected palettes": "추가 팔레트"
@@ -4451,29 +5142,41 @@
   "Input method": {
     "Input method": ""
   },
+  "Input method settings": {
+    "Input method settings": ""
+  },
+  "Insert %1 (%2)": {
+    "Insert %1 (%2)": ""
+  },
   "Insert your security key...": {
     "Insert your security key...": "보안 키를 삽입하세요..."
   },
   "Inset padding": {
     "Inset padding": "안쪽 여백"
   },
-  "Inset the Notepad from screen edges using the compositor's configured gaps": {
-    "Inset the Notepad from screen edges using the compositor's configured gaps": "컴포지터에 구성된 간격을 사용하여 화면 가장자리에서 노트패드를 들여쓰기"
-  },
   "Install": {
     "Install": "설치"
+  },
+  "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
   },
   "Install Plugin": {
     "Install Plugin": "플러그인 설치"
   },
-  "Install Theme": {
-    "Install Theme": "테마 설치"
+  "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "DMS 테마 레지스트리에서 색상 테마 설치"
   },
+  "Install cursor theme": {
+    "Install cursor theme": ""
+  },
   "Install failed: %1": {
     "Install failed: %1": "설치 실패: %1"
+  },
+  "Install icon theme": {
+    "Install icon theme": ""
   },
   "Install plugin '%1' from the DMS registry?": {
     "Install plugin '%1' from the DMS registry?": "DMS 레지스트리에서 플러그인 '%1'을(를) 설치하시겠습니까?"
@@ -4486,6 +5189,9 @@
   },
   "Install the %1 package for dynamic theming": {
     "Install the %1 package for dynamic theming": ""
+  },
+  "Install theme": {
+    "Install theme": ""
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "DMS 레지스트리에서 테마 '%1'을(를) 설치하시겠습니까?"
@@ -4514,8 +5220,14 @@
   "Installed: %1": {
     "Installed: %1": "설치됨: %1"
   },
+  "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+  },
   "Installing: %1": {
     "Installing: %1": "설치 중: %1"
+  },
+  "Installs into %1. Turn it on there under Settings, Plugins.": {
+    "Installs into %1. Turn it on there under Settings, Plugins.": ""
   },
   "Instrumental": {
     "Instrumental": "연주곡"
@@ -4526,6 +5238,9 @@
   "Intensity, color, light direction": {
     "Intensity, color, light direction": "강도, 색상, 빛 방향"
   },
+  "Interact with windows": {
+    "Interact with windows": ""
+  },
   "Interface": {
     "Interface": "인터페이스"
   },
@@ -4534,6 +5249,12 @@
   },
   "Interface style": {
     "Interface style": "인터페이스 스타일"
+  },
+  "Interfaces": {
+    "Interfaces": ""
+  },
+  "Interfaces without their own zone will move to \"%1\".": {
+    "Interfaces without their own zone will move to \"%1\".": ""
   },
   "Interlock Open": {
     "Interlock Open": "인터록 열림"
@@ -4559,9 +5280,6 @@
   "Invalid wallpaper layout": {
     "Invalid wallpaper layout": ""
   },
-  "Inverse Surface": {
-    "Inverse Surface": ""
-  },
   "Iridescence": {
     "Iridescence": ""
   },
@@ -4570,6 +5288,18 @@
   },
   "Island": {
     "Island": "Island"
+  },
+  "Island activities": {
+    "Island activities": ""
+  },
+  "Island summary": {
+    "Island summary": ""
+  },
+  "Island widgets": {
+    "Island widgets": ""
+  },
+  "Island widgets above the clock sit before it, the rest after it": {
+    "Island widgets above the clock sit before it, the rest after it": ""
   },
   "Isolate displays": {
     "Isolate displays": "디스플레이 분리"
@@ -4597,6 +5327,9 @@
   },
   "Keep Changes": {
     "Keep Changes": "변경 사항 유지"
+  },
+  "Keep Control Center open": {
+    "Keep Control Center open": ""
   },
   "Keep My Edits": {
     "Keep My Edits": "내 편집 내용 유지"
@@ -4637,8 +5370,14 @@
   "Key combination": {
     "Key combination": "키 조합"
   },
+  "Key style": {
+    "Key style": ""
+  },
   "Keybinds": {
     "Keybinds": "단축키"
+  },
+  "Keyboard backlight": {
+    "Keyboard backlight": ""
   },
   "Keyboard layout": {
     "Keyboard layout": "키보드 레이아웃"
@@ -4675,6 +5414,12 @@
   },
   "LabWC website": {
     "LabWC website": "LabWC 웹사이트"
+  },
+  "Label": {
+    "Label": ""
+  },
+  "Label (optional)": {
+    "Label (optional)": ""
   },
   "Label overrides": {
     "Label overrides": "레이블 재정의"
@@ -4738,6 +5483,9 @@
   },
   "Last used on this screen": {
     "Last used on this screen": "이 화면에서 마지막으로 사용"
+  },
+  "Last week": {
+    "Last week": ""
   },
   "Latitude": {
     "Latitude": "위도"
@@ -4820,11 +5568,26 @@
   "Left-handed": {
     "Left-handed": "왼손잡이용"
   },
+  "Legend": {
+    "Legend": ""
+  },
+  "Length of one animation cycle": {
+    "Length of one animation cycle": ""
+  },
   "Length padding": {
     "Length padding": "길이 여백"
   },
+  "Let activities tint their slot and highlight warnings and errors": {
+    "Let activities tint their slot and highlight warnings and errors": ""
+  },
+  "Let plugins and IPC clients show progress, timers and other live updates in the island": {
+    "Let plugins and IPC clients show progress, timers and other live updates in the island": ""
+  },
   "Level": {
     "Level": "잔량"
+  },
+  "Library": {
+    "Library": ""
   },
   "Light": {
     "Light": "얇게"
@@ -4853,23 +5616,23 @@
   "Light mode starts": {
     "Light mode starts": "라이트 모드 시작 시간"
   },
-  "Light mode theme": {
-    "Light mode theme": "라이트 모드 테마"
-  },
   "Lightest": {
     "Lightest": "가장 밝음"
   },
   "Like your plugins": {
     "Like your plugins": ""
   },
-  "Limit": {
-    "Limit": ""
-  },
   "Limit set to %1%": {
     "Limit set to %1%": "제한이 %1%로 설정됨"
   },
+  "Limited connectivity": {
+    "Limited connectivity": ""
+  },
   "Line": {
     "Line": "선"
+  },
+  "Line synced": {
+    "Line synced": ""
   },
   "Line: %1": {
     "Line: %1": "줄: %1"
@@ -4883,11 +5646,17 @@
   "Link copied": {
     "Link copied": ""
   },
+  "Link negotiation": {
+    "Link negotiation": ""
+  },
   "Link your DMS settings so the login screen follows them.": {
     "Link your DMS settings so the login screen follows them.": ""
   },
   "Link your DMS settings so the login screen follows them. Administrator access is required.": {
     "Link your DMS settings so the login screen follows them. Administrator access is required.": ""
+  },
+  "Link-local": {
+    "Link-local": ""
   },
   "Linked": {
     "Linked": ""
@@ -4895,8 +5664,14 @@
   "Linked as a snapshot": {
     "Linked as a snapshot": ""
   },
+  "Linux": {
+    "Linux": ""
+  },
   "List": {
     "List": "목록"
+  },
+  "Listen port": {
+    "Listen port": ""
   },
   "Listening": {
     "Listening": ""
@@ -4907,14 +5682,23 @@
   "Lists workspaces from whichever display has focus": {
     "Lists workspaces from whichever display has focus": ""
   },
+  "Live activities": {
+    "Live activities": ""
+  },
   "Live activities that grow out of the bar": {
     "Live activities that grow out of the bar": ""
+  },
+  "Live activity": {
+    "Live activity": ""
   },
   "Lively palette with saturated accents.": {
     "Lively palette with saturated accents.": "채도가 높은 악센트가 있는 활기찬 팔레트."
   },
   "Load Average": {
     "Load Average": "로드 평균"
+  },
+  "Loading": {
+    "Loading": ""
   },
   "Loading codecs...": {
     "Loading codecs...": "코덱 로드 중..."
@@ -4970,6 +5754,12 @@
   "Locked": {
     "Locked": "잠김"
   },
+  "Log in": {
+    "Log in": ""
+  },
+  "Log in to network": {
+    "Log in to network": ""
+  },
   "Log out": {
     "Log out": "로그아웃"
   },
@@ -4985,8 +5775,23 @@
   "Long Text": {
     "Long Text": "긴 텍스트"
   },
+  "Long break": {
+    "Long break": ""
+  },
+  "Long break duration": {
+    "Long break duration": ""
+  },
+  "Long break in %1": {
+    "Long break in %1": ""
+  },
   "Long press": {
     "Long press": "길게 누르기"
+  },
+  "Longer": {
+    "Longer": ""
+  },
+  "Longer titles scroll inside this width": {
+    "Longer titles scroll inside this width": ""
   },
   "Longitude": {
     "Longitude": "경도"
@@ -5000,6 +5805,9 @@
   "Low Priority": {
     "Low Priority": "낮은 우선순위"
   },
+  "Low and charging": {
+    "Low and charging": ""
+  },
   "Low notification": {
     "Low notification": "배터리 부족 알림"
   },
@@ -5008,6 +5816,9 @@
   },
   "Lower display refresh rate on battery": {
     "Lower display refresh rate on battery": "배터리 사용 시 디스플레이 주사율 낮추기"
+  },
+  "Lower keeps up with faster scrolling but uses more CPU": {
+    "Lower keeps up with faster scrolling but uses more CPU": ""
   },
   "Lower only if a mode fails for lack of bandwidth": {
     "Lower only if a mode fails for lack of bandwidth": ""
@@ -5024,20 +5835,29 @@
   "Lyrics providers": {
     "Lyrics providers": "가사 제공자"
   },
+  "M3 Expressive motion sized by surface": {
+    "M3 Expressive motion sized by surface": ""
+  },
   "MAC address": {
     "MAC address": ""
   },
   "MIT License": {
     "MIT License": "MIT 라이선스"
   },
-  "MTU": {
-    "MTU": ""
+  "Mac": {
+    "Mac": ""
+  },
+  "Magic packet": {
+    "Magic packet": ""
   },
   "Magnification": {
     "Magnification": ""
   },
   "Mail": {
     "Mail": "메일"
+  },
+  "Main value": {
+    "Main value": ""
   },
   "Major page faults": {
     "Major page faults": ""
@@ -5047,6 +5867,12 @@
   },
   "Manage Registries": {
     "Manage Registries": "레지스트리 관리"
+  },
+  "Manage all connections": {
+    "Manage all connections": ""
+  },
+  "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "연결된 모드에서 프레임이 관리"
@@ -5059,6 +5885,9 @@
   },
   "Managed by the primary PAM source": {
     "Managed by the primary PAM source": "기본 PAM 소스에서 관리"
+  },
+  "Managed files": {
+    "Managed files": ""
   },
   "Mango Options": {
     "Mango Options": "Mango 옵션"
@@ -5080,6 +5909,12 @@
   },
   "Manual show/hide": {
     "Manual show/hide": "수동 표시/숨기기"
+  },
+  "Map to focused window": {
+    "Map to focused window": ""
+  },
+  "Map to output": {
+    "Map to output": ""
   },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "올바른 아이콘 표시를 위해 창 클래스 이름을 아이콘 이름에 매핑"
@@ -5132,11 +5967,23 @@
   "Match Criteria": {
     "Match Criteria": "기준 일치"
   },
+  "Match app, folder, and file icons to your Material colors.": {
+    "Match app, folder, and file icons to your Material colors.": ""
+  },
+  "Match compositor screen-edge gaps": {
+    "Match compositor screen-edge gaps": ""
+  },
+  "Match folder colors to theme": {
+    "Match folder colors to theme": ""
+  },
   "Match type": {
     "Match type": ""
   },
   "Matches player identity or desktop file name, case-insensitive": {
     "Matches player identity or desktop file name, case-insensitive": "플레이어 식별자 또는 데스크톱 파일 이름과 일치(대소문자 구분 안 함)"
+  },
+  "Matches the current settings": {
+    "Matches the current settings": ""
   },
   "Material": {
     "Material": ""
@@ -5146,12 +5993,6 @@
   },
   "Material colors generated from wallpaper": {
     "Material colors generated from wallpaper": "배경화면에서 생성된 Material 색상"
-  },
-  "Material palette": {
-    "Material palette": "머티리얼 팔레트"
-  },
-  "Matugen Missing": {
-    "Matugen Missing": "Matugen 누락됨"
   },
   "Matugen palette": {
     "Matugen palette": "Matugen 팔레트"
@@ -5210,8 +6051,14 @@
   "Maximized and fullscreen": {
     "Maximized and fullscreen": ""
   },
+  "Maximum": {
+    "Maximum": ""
+  },
   "Maximum entries": {
     "Maximum entries": "최대 항목 수"
+  },
+  "Maximum entries reached": {
+    "Maximum entries reached": ""
   },
   "Maximum entry size": {
     "Maximum entry size": "최대 항목 크기"
@@ -5224,6 +6071,9 @@
   },
   "Maximum pinned entries reached": {
     "Maximum pinned entries reached": "최대 고정 항목 수에 도달함"
+  },
+  "Maximum title width": {
+    "Maximum title width": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "미디어 / 런처"
@@ -5264,17 +6114,23 @@
   "Memory controller": {
     "Memory controller": ""
   },
-  "Memory graph": {
-    "Memory graph": "메모리 그래프"
-  },
-  "Memory usage": {
-    "Memory usage": "메모리 사용량"
-  },
-  "Memory usage indicator": {
-    "Memory usage indicator": "메모리 사용량 표시기"
-  },
   "Message Content": {
     "Message Content": "메시지 내용"
+  },
+  "Meter": {
+    "Meter": ""
+  },
+  "Metered": {
+    "Metered": ""
+  },
+  "Method": {
+    "Method": ""
+  },
+  "Metric": {
+    "Metric": ""
+  },
+  "Metrics": {
+    "Metrics": ""
   },
   "Microphone": {
     "Microphone": "마이크"
@@ -5321,8 +6177,14 @@
   "Minimal palette built around a single hue.": {
     "Minimal palette built around a single hue.": "단일 색조를 중심으로 구축된 미니멀한 팔레트."
   },
+  "Minimum size": {
+    "Minimum size": ""
+  },
   "Minimum workspaces": {
     "Minimum workspaces": "최소 작업 공간 수"
+  },
+  "Minutes": {
+    "Minutes": ""
   },
   "Mirror display": {
     "Mirror display": "디스플레이 미러링"
@@ -5363,8 +6225,14 @@
   "Monitor": {
     "Monitor": "모니터"
   },
+  "Monitoring can keep it from sleeping": {
+    "Monitoring can keep it from sleeping": ""
+  },
   "Monitoring off": {
     "Monitoring off": ""
+  },
+  "Monitors only": {
+    "Monitors only": ""
   },
   "Mono Audio": {
     "Mono Audio": ""
@@ -5420,6 +6288,9 @@
   "Most Vivid": {
     "Most Vivid": "가장 선명함"
   },
+  "Most common": {
+    "Most common": ""
+  },
   "Most used apps": {
     "Most used apps": ""
   },
@@ -5428,6 +6299,9 @@
   },
   "Motion blur": {
     "Motion blur": ""
+  },
+  "Motion, density, scrollbars": {
+    "Motion, density, scrollbars": ""
   },
   "Mount": {
     "Mount": "마운트 지점"
@@ -5444,8 +6318,23 @@
   "Mouse behavior": {
     "Mouse behavior": ""
   },
+  "Move an interface here": {
+    "Move an interface here": ""
+  },
+  "Move down": {
+    "Move down": ""
+  },
+  "Move here": {
+    "Move here": ""
+  },
+  "Move notification popups below an open bar popout instead of covering it": {
+    "Move notification popups below an open bar popout instead of covering it": ""
+  },
   "Move out of scratchpad": {
     "Move out of scratchpad": "스크래치패드에서 꺼내기"
+  },
+  "Move to another zone": {
+    "Move to another zone": ""
   },
   "Move to scratchpad": {
     "Move to scratchpad": "스크래치패드로 이동"
@@ -5453,11 +6342,23 @@
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "스크래치패드로 이동: %1"
   },
+  "Move up": {
+    "Move up": ""
+  },
   "Move workspace to this display": {
     "Move workspace to this display": ""
   },
+  "Movement": {
+    "Movement": ""
+  },
+  "Moves an activity's icon to draw attention to it": {
+    "Moves an activity's icon to draw attention to it": ""
+  },
   "Moves focus along with the column": {
     "Moves focus along with the column": ""
+  },
+  "Moves focus along with the window": {
+    "Moves focus along with the window": ""
   },
   "Moving to Paused": {
     "Moving to Paused": "일시 중지로 이동"
@@ -5467,6 +6368,9 @@
   },
   "Multimedia": {
     "Multimedia": "멀티미디어"
+  },
+  "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
   },
   "Multiplexers": {
     "Multiplexers": "멀티플렉서"
@@ -5485,12 +6389,6 @@
   },
   "Mute popups for %1": {
     "Mute popups for %1": "%1에 대한 팝업 음소거"
-  },
-  "Mute popups for %1 (1 hour)": {
-    "Mute popups for %1 (1 hour)": ""
-  },
-  "Mute popups for %1 (4 hours)": {
-    "Mute popups for %1 (4 hours)": ""
   },
   "Mute, ignore and priority rules per app": {
     "Mute, ignore and priority rules per app": "앱별 음소거, 무시 및 우선순위 규칙"
@@ -5540,32 +6438,17 @@
   "Needs": {
     "Needs": ""
   },
-  "Nested chip": {
-    "Nested chip": "중첩 칩"
+  "Needs Plugin activities on and the workspace source shown": {
+    "Needs Plugin activities on and the workspace source shown": ""
   },
   "Network": {
     "Network": "네트워크"
-  },
-  "Network Info": {
-    "Network Info": "네트워크 정보"
   },
   "Network Information": {
     "Network Information": "네트워크 정보"
   },
   "Network Name (SSID)": {
     "Network Name (SSID)": "네트워크 이름(SSID)"
-  },
-  "Network download and upload speed display": {
-    "Network download and upload speed display": "네트워크 다운로드 및 업로드 속도 표시"
-  },
-  "Network graph": {
-    "Network graph": "네트워크 그래프"
-  },
-  "Network speed monitor": {
-    "Network speed monitor": "네트워크 속도 모니터"
-  },
-  "Networks, saved networks, hotspot": {
-    "Networks, saved networks, hotspot": "네트워크, 저장된 네트워크, 핫스팟"
   },
   "Neutral": {
     "Neutral": "뉴트럴"
@@ -5594,6 +6477,9 @@
   "New York, NY": {
     "New York, NY": "뉴욕, NY"
   },
+  "New distributions": {
+    "New distributions": ""
+  },
   "New event": {
     "New event": "새 이벤트"
   },
@@ -5620,6 +6506,9 @@
   },
   "Next": {
     "Next": "다음"
+  },
+  "Next Problem": {
+    "Next Problem": ""
   },
   "Next Transition": {
     "Next Transition": "다음 전환"
@@ -5674,9 +6563,6 @@
   },
   "No DMS shortcuts configured": {
     "No DMS shortcuts configured": "구성된 DMS 바로 가기 없음"
-  },
-  "No GPU detected": {
-    "No GPU detected": "GPU 감지되지 않음"
   },
   "No History": {
     "No History": "기록 없음"
@@ -5756,8 +6642,17 @@
   "No codecs found": {
     "No codecs found": "코덱을 찾을 수 없음"
   },
+  "No colors found": {
+    "No colors found": ""
+  },
+  "No config open": {
+    "No config open": ""
+  },
   "No configurable settings": {
     "No configurable settings": "구성 가능한 설정 없음"
+  },
+  "No cursor theme found there": {
+    "No cursor theme found there": ""
   },
   "No custom theme file": {
     "No custom theme file": "사용자 지정 테마 파일 없음"
@@ -5789,6 +6684,9 @@
   "No errors": {
     "No errors": "오류 없음"
   },
+  "No events": {
+    "No events": ""
+  },
   "No excluded apps configured": {
     "No excluded apps configured": ""
   },
@@ -5816,6 +6714,9 @@
   "No human user accounts found.": {
     "No human user accounts found.": "실제 사용자 계정을 찾을 수 없습니다."
   },
+  "No icon theme found there": {
+    "No icon theme found there": ""
+  },
   "No info items": {
     "No info items": "정보 항목 없음"
   },
@@ -5831,6 +6732,9 @@
   "No input devices found": {
     "No input devices found": "입력 장치를 찾을 수 없음"
   },
+  "No interfaces use this zone": {
+    "No interfaces use this zone": ""
+  },
   "No items added yet": {
     "No items added yet": "아직 추가된 항목 없음"
   },
@@ -5845,9 +6749,6 @@
   },
   "No match criteria": {
     "No match criteria": "일치 기준 없음"
-  },
-  "No matches": {
-    "No matches": "일치 항목 없음"
   },
   "No matching devices": {
     "No matching devices": "일치하는 장치 없음"
@@ -5897,6 +6798,9 @@
   "No printers configured": {
     "No printers configured": "구성된 프린터 없음"
   },
+  "No problems to show": {
+    "No problems to show": ""
+  },
   "No profile": {
     "No profile": "프로필 없음"
   },
@@ -5915,8 +6819,14 @@
   "No results found": {
     "No results found": "결과를 찾을 수 없음"
   },
+  "No room left on the dashboard": {
+    "No room left on the dashboard": ""
+  },
   "No round": {
     "No round": "둥글게 처리 없음"
+  },
+  "No rules": {
+    "No rules": ""
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "저장된 클립보드 항목 없음"
@@ -5950,6 +6860,9 @@
   },
   "No themes installed. Browse themes to install from the registry.": {
     "No themes installed. Browse themes to install from the registry.": "설치된 테마가 없습니다. 레지스트리에서 설치할 테마를 찾아보세요."
+  },
+  "No tooltip time zones": {
+    "No tooltip time zones": ""
   },
   "No trigger": {
     "No trigger": "트리거 없음"
@@ -5989,6 +6902,9 @@
   },
   "No window rules configured": {
     "No window rules configured": "구성된 창 규칙 없음"
+  },
+  "No wireless devices available": {
+    "No wireless devices available": ""
   },
   "No wobble": {
     "No wobble": ""
@@ -6056,6 +6972,9 @@
   "Not linked": {
     "Not linked": ""
   },
+  "Not managed, set up from its page": {
+    "Not managed, set up from its page": ""
+  },
   "Not on click": {
     "Not on click": ""
   },
@@ -6067,6 +6986,9 @@
   },
   "Not shown on this bar, so its section widgets stay hidden": {
     "Not shown on this bar, so its section widgets stay hidden": ""
+  },
+  "Not supported in Settings": {
+    "Not supported in Settings": ""
   },
   "Notch": {
     "Notch": ""
@@ -6155,6 +7077,15 @@
   "Off lets the compositor decorate DMS windows. Open windows update when reopened.": {
     "Off lets the compositor decorate DMS windows. Open windows update when reopened.": ""
   },
+  "Off matches the bar's opacity": {
+    "Off matches the bar's opacity": ""
+  },
+  "Off switches show an X, on switches keep their check": {
+    "Off switches show an X, on switches keep their check": ""
+  },
+  "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
+  },
   "Office": {
     "Office": "사무실"
   },
@@ -6173,11 +7104,20 @@
   "On": {
     "On": "켜짐"
   },
+  "On Surface": {
+    "On Surface": ""
+  },
   "On activation": {
     "On activation": ""
   },
   "On button down": {
     "On button down": "버튼을 누를 때"
+  },
+  "On change": {
+    "On change": ""
+  },
+  "On change shows the song title for a moment when the track changes": {
+    "On change shows the song title for a moment when the track changes": ""
   },
   "On indefinitely": {
     "On indefinitely": "무기한 켜짐"
@@ -6197,6 +7137,12 @@
   "Once a week": {
     "Once a week": ""
   },
+  "One tone": {
+    "One tone": ""
+  },
+  "Ongoing activities kept as small icons beside the island content. 0 hides them": {
+    "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
+  },
   "Online": {
     "Online": "온라인"
   },
@@ -6215,11 +7161,23 @@
   "Only the main process of a system service can be restarted.": {
     "Only the main process of a system service can be restarted.": ""
   },
+  "Only themes in your own icon folder can be removed": {
+    "Only themes in your own icon folder can be removed": ""
+  },
+  "Only when low": {
+    "Only when low": ""
+  },
+  "Only with empty search": {
+    "Only with empty search": ""
+  },
   "Opacity": {
     "Opacity": "불투명도"
   },
   "Opaque": {
     "Opaque": "불투명"
+  },
+  "Open Appearance": {
+    "Open Appearance": ""
   },
   "Open Frame": {
     "Open Frame": "프레임 열기"
@@ -6236,6 +7194,15 @@
   "Open a new note": {
     "Open a new note": "새 노트 열기"
   },
+  "Open a niri, Hyprland or Mango config to check it.": {
+    "Open a niri, Hyprland or Mango config to check it.": ""
+  },
+  "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
+  },
+  "Open and close": {
+    "Open and close": ""
+  },
   "Open as window": {
     "Open as window": "창으로 열기"
   },
@@ -6251,6 +7218,9 @@
   "Open folder": {
     "Open folder": "폴더 열기"
   },
+  "Open in %1": {
+    "Open in %1": ""
+  },
   "Open in terminal": {
     "Open in terminal": "터미널에서 열기"
   },
@@ -6263,14 +7233,17 @@
   "Open network": {
     "Open network": "개방형 네트워크"
   },
-  "Open search bar to find text": {
-    "Open search bar to find text": "텍스트를 찾기 위해 검색창 열기"
+  "Open the Dux Forge panel when a save finds problems, instead of a notification": {
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
   },
   "Open widgets": {
     "Open widgets": "위젯 열기 방식"
   },
   "Open with": {
     "Open with": "다음으로 열기"
+  },
+  "OpenSSL ciphers": {
+    "OpenSSL ciphers": ""
   },
   "Opening GitHub to remove the upvote": {
     "Opening GitHub to remove the upvote": ""
@@ -6295,6 +7268,9 @@
   },
   "Operating system": {
     "Operating system": ""
+  },
+  "Operator permission needed": {
+    "Operator permission needed": ""
   },
   "Optional description": {
     "Optional description": "선택적 설명"
@@ -6341,6 +7317,12 @@
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": "OLED 번인 방지를 위해 다른 디스플레이에는 단색을 표시합니다"
   },
+  "Other displays show blurred wallpaper with a solid color fallback": {
+    "Other displays show blurred wallpaper with a solid color fallback": ""
+  },
+  "Other workspaces": {
+    "Other workspaces": ""
+  },
   "Out-of-memory score": {
     "Out-of-memory score": ""
   },
@@ -6349,6 +7331,9 @@
   },
   "Outer gaps": {
     "Outer gaps": "외부 간격"
+  },
+  "Outgoing traffic": {
+    "Outgoing traffic": ""
   },
   "Outline": {
     "Outline": "윤곽선"
@@ -6392,6 +7377,9 @@
   "Overflow button position": {
     "Overflow button position": ""
   },
+  "Overflow moves to the next page": {
+    "Overflow moves to the next page": ""
+  },
   "Overflow priority": {
     "Overflow priority": ""
   },
@@ -6401,17 +7389,23 @@
   "Overlay": {
     "Overlay": "오버레이"
   },
+  "Overlay placement passes empty strip input through to windows": {
+    "Overlay placement passes empty strip input through to windows": ""
+  },
   "Overridden by config": {
     "Overridden by config": "구성에 의해 재정의됨"
   },
   "Override": {
     "Override": "오버라이드"
   },
+  "Override Font Family": {
+    "Override Font Family": ""
+  },
   "Override border size": {
     "Override border size": "테두리 크기 재정의"
   },
-  "Override floating window transparency for Notepad": {
-    "Override floating window transparency for Notepad": "노트패드의 플로팅 창 투명도를 재정의합니다"
+  "Override global window opacity": {
+    "Override global window opacity": ""
   },
   "Override window radius": {
     "Override window radius": ""
@@ -6437,6 +7431,9 @@
   "PDF reader": {
     "PDF reader": "PDF 뷰어"
   },
+  "PEAP version": {
+    "PEAP version": ""
+  },
   "PID": {
     "PID": "PID"
   },
@@ -6460,6 +7457,9 @@
   },
   "Padding": {
     "Padding": "여백"
+  },
+  "Page %1 of %2": {
+    "Page %1 of %2": ""
   },
   "Page faults": {
     "Page faults": ""
@@ -6491,9 +7491,6 @@
   "Palette name": {
     "Palette name": "팔레트 이름"
   },
-  "Palette style": {
-    "Palette style": ""
-  },
   "Panel height (rows)": {
     "Panel height (rows)": "패널 높이(행)"
   },
@@ -6511,6 +7508,9 @@
   },
   "Parents": {
     "Parents": ""
+  },
+  "Partial apply": {
+    "Partial apply": ""
   },
   "Partition table": {
     "Partition table": ""
@@ -6554,9 +7554,6 @@
   "Path": {
     "Path": "경로"
   },
-  "Path copied to clipboard": {
-    "Path copied to clipboard": "경로가 클립보드에 복사됨"
-  },
   "Pattern": {
     "Pattern": "패턴"
   },
@@ -6566,17 +7563,32 @@
   "Pause checks on battery": {
     "Pause checks on battery": ""
   },
+  "Pause media during breaks": {
+    "Pause media during breaks": ""
+  },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": ""
   },
   "Pause night mode while one of these apps has focus": {
     "Pause night mode while one of these apps has focus": ""
   },
+  "Pause video wallpaper on battery": {
+    "Pause video wallpaper on battery": ""
+  },
   "Paused": {
     "Paused": "일시 중지됨"
   },
+  "Pauses playing media when a break starts and resumes it after": {
+    "Pauses playing media when a break starts and resumes it after": ""
+  },
   "Peak": {
     "Peak": ""
+  },
+  "Peers": {
+    "Peers": ""
+  },
+  "Pen": {
+    "Pen": ""
   },
   "Pending": {
     "Pending": "대기 중"
@@ -6586,6 +7598,9 @@
   },
   "Pending Discharge": {
     "Pending Discharge": "방전 대기 중"
+  },
+  "Pentagon": {
+    "Pentagon": ""
   },
   "Per display": {
     "Per display": ""
@@ -6605,11 +7620,20 @@
   "Performance": {
     "Performance": "성능"
   },
+  "Permanent": {
+    "Permanent": ""
+  },
   "Permanently delete %1 item(s)? This cannot be undone.": {
     "Permanently delete %1 item(s)? This cannot be undone.": "%1개의 항목을 영구적으로 삭제하시겠습니까? 이 작업은 취소할 수 없습니다."
   },
   "Permission denied to set profile image.": {
     "Permission denied to set profile image.": "프로필 이미지를 설정할 수 있는 권한이 거부되었습니다."
+  },
+  "Persistent activity slots": {
+    "Persistent activity slots": ""
+  },
+  "Persistent keepalive": {
+    "Persistent keepalive": ""
   },
   "Petal": {
     "Petal": ""
@@ -6617,11 +7641,14 @@
   "Pick Color": {
     "Pick Color": "색상 선택"
   },
+  "Pick Color from Screen": {
+    "Pick Color from Screen": ""
+  },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "설정 → 독 → 휴지통에서 다른 파일 관리자를 선택하세요."
   },
-  "Pick an app from the list above or the dashboard tab": {
-    "Pick an app from the list above or the dashboard tab": ""
+  "Pick from Screen": {
+    "Pick from Screen": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "알림을 일시 중지할 기간 선택"
@@ -6635,8 +7662,17 @@
   "Pick of the week": {
     "Pick of the week": ""
   },
+  "Pick on map": {
+    "Pick on map": ""
+  },
+  "Picking a color needs the dms command.": {
+    "Picking a color needs the dms command.": ""
+  },
   "Pill": {
     "Pill": ""
+  },
+  "Pill shape": {
+    "Pill shape": ""
   },
   "Pills": {
     "Pills": "필"
@@ -6683,6 +7719,9 @@
   "Playback": {
     "Playback": "재생"
   },
+  "Playback controls": {
+    "Playback controls": ""
+  },
   "Playback error: %1": {
     "Playback error: %1": ""
   },
@@ -6704,6 +7743,9 @@
   "Playing audio": {
     "Playing audio": ""
   },
+  "Plays a sound when a break starts or ends": {
+    "Plays a sound when a break starts or ends": ""
+  },
   "Please wait...": {
     "Please wait...": "잠시 기다려 주십시오..."
   },
@@ -6718,6 +7760,9 @@
   },
   "Plugin Source Code": {
     "Plugin Source Code": ""
+  },
+  "Plugin activities": {
+    "Plugin activities": ""
   },
   "Plugin dependency missing": {
     "Plugin dependency missing": "플러그인 종속성 누락됨"
@@ -6752,6 +7797,9 @@
   "Plugins by %1": {
     "Plugins by %1": ""
   },
+  "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
+  },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "트리거 없이 전체 모드에 표시되는 플러그인입니다. 드래그하여 순서를 변경하세요"
   },
@@ -6773,9 +7821,6 @@
   "Popouts": {
     "Popouts": "팝아웃"
   },
-  "Popouts and modals use the main animation duration": {
-    "Popouts and modals use the main animation duration": ""
-  },
   "Popular": {
     "Popular": ""
   },
@@ -6794,6 +7839,12 @@
   "Popups hide the message until expanded": {
     "Popups hide the message until expanded": ""
   },
+  "Popups stay on your screen but are blacked out in screen shares and recordings": {
+    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+  },
+  "Popups stay on your screen but are left out of screen shares and recordings": {
+    "Popups stay on your screen but are left out of screen shares and recordings": ""
+  },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "팝업, 방해 금지, 규칙"
   },
@@ -6802,6 +7853,9 @@
   },
   "Port Selection": {
     "Port Selection": "포트 선택"
+  },
+  "Port or range": {
+    "Port or range": ""
   },
   "Port switched": {
     "Port switched": "포트 전환됨"
@@ -6829,6 +7883,12 @@
   },
   "Possible override conflicts": {
     "Possible override conflicts": "오버라이드 충돌 가능성"
+  },
+  "Postpones breaks while an app is fullscreen": {
+    "Postpones breaks while an app is fullscreen": ""
+  },
+  "Postpones breaks while the microphone is in use": {
+    "Postpones breaks while the microphone is in use": ""
   },
   "Power": {
     "Power": "전원"
@@ -6863,11 +7923,11 @@
   "Power profile": {
     "Power profile": "전원 프로필"
   },
-  "Power profile management available": {
-    "Power profile management available": "전원 프로필 관리 사용 가능"
-  },
   "Power profiles": {
     "Power profiles": "전원 프로필"
+  },
+  "Power saving": {
+    "Power saving": ""
   },
   "Power source": {
     "Power source": "전원"
@@ -6875,8 +7935,14 @@
   "Power-on time": {
     "Power-on time": ""
   },
+  "Pre-break warning": {
+    "Pre-break warning": ""
+  },
   "Pre-release": {
     "Pre-release": ""
+  },
+  "Pre-shared key": {
+    "Pre-shared key": ""
   },
   "Precipitation": {
     "Precipitation": "강수량"
@@ -6892,6 +7958,9 @@
   },
   "Presentation": {
     "Presentation": ""
+  },
+  "Preserve": {
+    "Preserve": ""
   },
   "Preserve split": {
     "Preserve split": "분할 유지"
@@ -6911,6 +7980,9 @@
   "Press Enter and the audio system will restart to apply the change": {
     "Press Enter and the audio system will restart to apply the change": "Enter 키를 누르면 변경 사항을 적용하기 위해 오디오 시스템이 다시 시작됩니다"
   },
+  "Press Enter or Space to capture. Off captures when the mouse is released.": {
+    "Press Enter or Space to capture. Off captures when the mouse is released.": ""
+  },
   "Press key...": {
     "Press key...": "키 누르기..."
   },
@@ -6922,6 +7994,15 @@
   },
   "Preview": {
     "Preview": "미리보기"
+  },
+  "Preview duration": {
+    "Preview duration": ""
+  },
+  "Preview fullscreen break": {
+    "Preview fullscreen break": ""
+  },
+  "Preview pre-break warning": {
+    "Preview pre-break warning": ""
   },
   "Preview: %1": {
     "Preview: %1": "미리보기: %1"
@@ -6946,9 +8027,6 @@
   },
   "Primary": {
     "Primary": "기본"
-  },
-  "Primary Container": {
-    "Primary Container": "기본 컨테이너"
   },
   "Print Server Management": {
     "Print Server Management": "인쇄 서버 관리"
@@ -6994,6 +8072,9 @@
   },
   "Private Key Password": {
     "Private Key Password": "개인 키 비밀번호"
+  },
+  "Private key": {
+    "Private key": ""
   },
   "Process": {
     "Process": ""
@@ -7049,6 +8130,9 @@
   "Profile on battery": {
     "Profile on battery": "배터리 사용 시 프로필"
   },
+  "Profile picker": {
+    "Profile picker": ""
+  },
   "Profile saved: %1": {
     "Profile saved: %1": "프로필 저장됨: %1"
   },
@@ -7063,6 +8147,12 @@
   },
   "Protocol": {
     "Protocol": "프로토콜"
+  },
+  "Public key": {
+    "Public key": ""
+  },
+  "Pulse": {
+    "Pulse": ""
   },
   "Pulse animation": {
     "Pulse animation": ""
@@ -7109,6 +8199,9 @@
   "Quick tiles": {
     "Quick tiles": ""
   },
+  "Quick with a slight bounce on movement": {
+    "Quick with a slight bounce on movement": ""
+  },
   "Quit": {
     "Quit": ""
   },
@@ -7117,6 +8210,9 @@
   },
   "Quit or restart": {
     "Quit or restart": ""
+  },
+  "R": {
+    "R": ""
   },
   "Radius": {
     "Radius": "반경"
@@ -7147,6 +8243,9 @@
   },
   "Reach local network devices while using an exit node": {
     "Reach local network devices while using an exit node": "출구 노드를 사용하는 동안 로컬 네트워크 장치에 도달"
+  },
+  "Read": {
+    "Read": ""
   },
   "Read the blog post": {
     "Read the blog post": ""
@@ -7220,8 +8319,20 @@
   "Record app usage and past queries. Turning this off clears what is stored.": {
     "Record app usage and past queries. Turning this off clears what is stored.": ""
   },
+  "Rectangle": {
+    "Rectangle": ""
+  },
   "Red": {
     "Red": ""
+  },
+  "Redact": {
+    "Redact": ""
+  },
+  "Redo": {
+    "Redo": ""
+  },
+  "Redraws only what changed on screen": {
+    "Redraws only what changed on screen": ""
   },
   "Reduce motion": {
     "Reduce motion": "모션 줄이기"
@@ -7246,6 +8357,9 @@
   },
   "Regular": {
     "Regular": ""
+  },
+  "Reject": {
+    "Reject": ""
   },
   "Reject jobs": {
     "Reject jobs": "인쇄 작업 거부"
@@ -7313,14 +8427,32 @@
   "Remove \"%1\" from the %2 group?": {
     "Remove \"%1\" from the %2 group?": "%2 그룹에서 \"%1\"을(를) 제거하시겠습니까?"
   },
+  "Remove '%1' from your icon folder?": {
+    "Remove '%1' from your icon folder?": ""
+  },
   "Remove Shortcut?": {
     "Remove Shortcut?": "바로 가기를 제거하시겠습니까?"
   },
   "Remove admin": {
     "Remove admin": "관리자 권한 제거"
   },
+  "Remove all autostart entries?": {
+    "Remove all autostart entries?": ""
+  },
+  "Remove all shortcuts": {
+    "Remove all shortcuts": ""
+  },
   "Remove condition": {
     "Remove condition": ""
+  },
+  "Remove cursor theme": {
+    "Remove cursor theme": ""
+  },
+  "Remove every global shortcut %1 has registered?": {
+    "Remove every global shortcut %1 has registered?": ""
+  },
+  "Remove from folder": {
+    "Remove from folder": ""
   },
   "Remove from recent colors": {
     "Remove from recent colors": ""
@@ -7330,6 +8462,12 @@
   },
   "Remove greeter login access": {
     "Remove greeter login access": "로그인 화면 로그인 접근 권한 제거"
+  },
+  "Remove icon theme": {
+    "Remove icon theme": ""
+  },
+  "Remove its include from your compositor config by hand.": {
+    "Remove its include from your compositor config by hand.": ""
   },
   "Remove match": {
     "Remove match": "일치 항목 제거"
@@ -7358,6 +8496,9 @@
   "Rename Workspace": {
     "Rename Workspace": "작업 공간 이름 바꾸기"
   },
+  "Render control": {
+    "Render control": ""
+  },
   "Renderer": {
     "Renderer": "렌더러"
   },
@@ -7382,14 +8523,35 @@
   "Repeats while the key is held": {
     "Repeats while the key is held": ""
   },
+  "Replace": {
+    "Replace": ""
+  },
+  "Replace All": {
+    "Replace All": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "표시되는 레이아웃 레이블을 사용자 지정 텍스트로 바꿉니다. 예: \"am-phonetic-alt\" → \"am\""
+  },
+  "Replace cursor theme": {
+    "Replace cursor theme": ""
+  },
+  "Replace icon theme": {
+    "Replace icon theme": ""
+  },
+  "Replace settings of profile \"%1\"?": {
+    "Replace settings of profile \"%1\"?": ""
+  },
+  "Replace with %1": {
+    "Replace with %1": ""
   },
   "Replacement": {
     "Replacement": "대체"
   },
   "Report": {
     "Report": "보고서"
+  },
+  "Required": {
+    "Required": ""
   },
   "Required plugin: %1": {
     "Required plugin: %1": ""
@@ -7436,8 +8598,17 @@
   "Reset Size": {
     "Reset Size": "크기 재설정"
   },
-  "Reset to default": {
-    "Reset to default": "기본값으로 재설정"
+  "Reset a plugin's settings, or disable all plugins and restore them later.": {
+    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+  },
+  "Reset all settings for %1 to their default values?": {
+    "Reset all settings for %1 to their default values?": ""
+  },
+  "Reset to %1": {
+    "Reset to %1": ""
+  },
+  "Reset to when applied": {
+    "Reset to when applied": ""
   },
   "Resident": {
     "Resident": ""
@@ -7472,17 +8643,26 @@
   "Resume": {
     "Resume": "다시 시작"
   },
+  "Resume drawing": {
+    "Resume drawing": ""
+  },
   "Retention": {
     "Retention": "보존 기간"
   },
   "Retry": {
     "Retry": "다시 시도"
   },
+  "Reuses the compiled interface from the last start": {
+    "Reuses the compiled interface from the last start": ""
+  },
   "Reverse scroll direction": {
     "Reverse scroll direction": "스크롤 방향 반전"
   },
   "Revert": {
     "Revert": "되돌리기"
+  },
+  "Revision": {
+    "Revision": ""
   },
   "Right": {
     "Right": "오른쪽"
@@ -7535,8 +8715,20 @@
   "Rounded": {
     "Rounded": "둥근 모서리"
   },
+  "Rounded fit": {
+    "Rounded fit": ""
+  },
+  "Rounded screen corners": {
+    "Rounded screen corners": ""
+  },
+  "Rounded square": {
+    "Rounded square": ""
+  },
   "Route Bluetooth headset controls to the active DMS media player": {
     "Route Bluetooth headset controls to the active DMS media player": "Bluetooth 헤드셋 제어를 활성 DMS 미디어 플레이어로 전달"
+  },
+  "Routes": {
+    "Routes": ""
   },
   "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": {
     "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": ""
@@ -7559,6 +8751,12 @@
   "Rules (%1)": {
     "Rules (%1)": "규칙(%1)"
   },
+  "Rules are locked": {
+    "Rules are locked": ""
+  },
+  "Rules are unlocked": {
+    "Rules are unlocked": ""
+  },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "컴포지터 구성에서 규칙을 찾았습니다. 여기서는 읽기 전용이므로 편집 가능한 복사본을 만들려면 DMS로 변환을 사용하세요."
   },
@@ -7574,6 +8772,9 @@
   "Run DMS templates": {
     "Run DMS templates": "DMS 템플릿 실행"
   },
+  "Run Tailscale SSH server": {
+    "Run Tailscale SSH server": ""
+  },
   "Run a program (e.g., firefox, kitty)": {
     "Run a program (e.g., firefox, kitty)": "프로그램 실행(예: firefox, kitty)"
   },
@@ -7583,8 +8784,14 @@
   "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": {
     "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": ""
   },
+  "Run as exit node": {
+    "Run as exit node": ""
+  },
   "Run full sync": {
     "Run full sync": ""
+  },
+  "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
   },
   "Run user templates": {
     "Run user templates": "사용자 템플릿 실행"
@@ -7607,11 +8814,17 @@
   "Runs in a terminal.": {
     "Runs in a terminal.": ""
   },
+  "Runs past the end": {
+    "Runs past the end": ""
+  },
   "Runs programs on your computer": {
     "Runs programs on your computer": ""
   },
   "Runs shell commands": {
     "Runs shell commands": ""
+  },
+  "Runtime": {
+    "Runtime": ""
   },
   "S": {
     "S": "남"
@@ -7628,14 +8841,14 @@
   "SE": {
     "SE": "남동"
   },
-  "SSID": {
-    "SSID": "SSID"
-  },
   "SW": {
     "SW": "남서"
   },
   "Same as workspace change": {
     "Same as workspace change": ""
+  },
+  "Same keys as %1": {
+    "Same keys as %1": ""
   },
   "Satellites": {
     "Satellites": "위성"
@@ -7661,11 +8874,26 @@
   "Save and paste": {
     "Save and paste": "저장 및 붙여넣기"
   },
+  "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+  },
   "Save credentials": {
     "Save credentials": "자격 증명 저장"
   },
+  "Save location, format, capture behavior": {
+    "Save location, format, capture behavior": ""
+  },
+  "Save opened files as you type": {
+    "Save opened files as you type": ""
+  },
   "Save password": {
     "Save password": "비밀번호 저장"
+  },
+  "Save permanently": {
+    "Save permanently": ""
+  },
+  "Save to file": {
+    "Save to file": ""
   },
   "Save your work first. Open apps will close.": {
     "Save your work first. Open apps will close.": ""
@@ -7690,6 +8918,9 @@
   },
   "Saves its state": {
     "Saves its state": ""
+  },
+  "Saving": {
+    "Saving": ""
   },
   "Saving...": {
     "Saving...": "저장 중..."
@@ -7727,17 +8958,26 @@
   "Score": {
     "Score": "점수"
   },
+  "Screen / Pinned": {
+    "Screen / Pinned": ""
+  },
   "Screen sharing": {
     "Screen sharing": "화면 공유"
   },
   "Screen time": {
     "Screen time": ""
   },
+  "Screen time & limits": {
+    "Screen time & limits": ""
+  },
   "Screen time and app limits": {
     "Screen time and app limits": ""
   },
   "Screen time history": {
     "Screen time history": ""
+  },
+  "Screenshot": {
+    "Screenshot": ""
   },
   "Screenshot unavailable": {
     "Screenshot unavailable": "스크린샷을 사용할 수 없음"
@@ -7751,8 +8991,26 @@
   "Scroll GitHub": {
     "Scroll GitHub": "GitHub 스크롤"
   },
+  "Scroll capture interval": {
+    "Scroll capture interval": ""
+  },
+  "Scroll in the empty space next to the island and satellite widgets": {
+    "Scroll in the empty space next to the island and satellite widgets": ""
+  },
+  "Scroll in the gap between the bar and the display edge": {
+    "Scroll in the gap between the bar and the display edge": ""
+  },
+  "Scroll lyrics": {
+    "Scroll lyrics": ""
+  },
   "Scroll method": {
     "Scroll method": "스크롤 방식"
+  },
+  "Scroll on empty strip": {
+    "Scroll on empty strip": ""
+  },
+  "Scroll shadows": {
+    "Scroll shadows": ""
   },
   "Scroll song title": {
     "Scroll song title": "노래 제목 스크롤"
@@ -7778,8 +9036,14 @@
   "Search applications...": {
     "Search applications...": "애플리케이션 검색..."
   },
+  "Search city or time zone...": {
+    "Search city or time zone...": ""
+  },
   "Search devices...": {
     "Search devices...": "장치 검색..."
+  },
+  "Search domains": {
+    "Search domains": ""
   },
   "Search or press a shortcut...": {
     "Search or press a shortcut...": ""
@@ -7805,14 +9069,17 @@
   "Search widgets...": {
     "Search widgets...": "위젯 검색..."
   },
+  "Search window rules...": {
+    "Search window rules...": ""
+  },
   "Second factor (AND)": {
     "Second factor (AND)": "두 번째 인증 요소(AND)"
   },
   "Secondary": {
     "Secondary": "보조"
   },
-  "Secondary Container": {
-    "Secondary Container": "보조 컨테이너"
+  "Secondary time zone": {
+    "Secondary time zone": ""
   },
   "Section dividers": {
     "Section dividers": ""
@@ -7862,14 +9129,14 @@
   "Select": {
     "Select": "선택"
   },
+  "Select All": {
+    "Select All": ""
+  },
   "Select Application": {
     "Select Application": "애플리케이션 선택"
   },
   "Select Custom Theme": {
     "Select Custom Theme": "사용자 지정 테마 선택"
-  },
-  "Select Dock Launcher Logo": {
-    "Select Dock Launcher Logo": "독 런처 로고 선택"
   },
   "Select Dot Icon": {
     "Select Dot Icon": ""
@@ -7916,8 +9183,14 @@
   "Select network": {
     "Select network": "네트워크 선택"
   },
+  "Select settings to import": {
+    "Select settings to import": ""
+  },
   "Selected image file not found.": {
     "Selected image file not found.": "선택한 이미지 파일을 찾을 수 없습니다."
+  },
+  "Semi-transparent fullscreen windows show what is behind them": {
+    "Semi-transparent fullscreen windows show what is behind them": ""
   },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "재생 중인 아티스트와 앨범 이름을 Apple에 전송"
@@ -7943,8 +9216,8 @@
   "Separate light and dark": {
     "Separate light and dark": "라이트와 다크 분리"
   },
-  "Separate light and dark themes": {
-    "Separate light and dark themes": "라이트 및 다크 테마 분리"
+  "Separate network": {
+    "Separate network": ""
   },
   "Separate per display": {
     "Separate per display": "디스플레이별로 분리"
@@ -7961,8 +9234,14 @@
   "Server": {
     "Server": "서버"
   },
+  "Server is not verified without a CA certificate": {
+    "Server is not verified without a CA certificate": ""
+  },
   "Service": {
     "Service": ""
+  },
+  "Service or port, action and source": {
+    "Service or port, action and source": ""
   },
   "Session": {
     "Session": ""
@@ -7972,6 +9251,12 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": ""
+  },
+  "Set as default": {
+    "Set as default": ""
+  },
+  "Set by activity": {
+    "Set by activity": ""
   },
   "Set custom device name": {
     "Set custom device name": "사용자 지정 장치 이름 설정"
@@ -7985,23 +9270,20 @@
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "오디오 출력 장치의 사용자 지정 이름 설정"
   },
-  "Set limit": {
-    "Set limit": ""
-  },
   "Set notification rules": {
     "Set notification rules": "알림 규칙 설정"
   },
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": ""
   },
-  "Set under Theme & colors, Derived color": {
-    "Set under Theme & colors, Derived color": ""
-  },
   "Set up": {
     "Set up": ""
   },
   "Set up a Wi-Fi hotspot for sharing this connection.": {
     "Set up a Wi-Fi hotspot for sharing this connection.": "이 연결을 공유할 Wi-Fi 핫스팟을 설정합니다."
+  },
+  "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
   },
   "Setting": {
     "Setting": "설정"
@@ -8024,6 +9306,12 @@
   "Setup": {
     "Setup": "설정"
   },
+  "Shaded": {
+    "Shaded": ""
+  },
+  "Shaded + highlight": {
+    "Shaded + highlight": ""
+  },
   "Shadow": {
     "Shadow": "그림자"
   },
@@ -8032,6 +9320,9 @@
   },
   "Shadows": {
     "Shadows": "그림자"
+  },
+  "Shape of the album cover in the pill": {
+    "Shape of the album cover in the pill": ""
   },
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": ""
@@ -8051,8 +9342,14 @@
   "Shared shortcuts": {
     "Shared shortcuts": "공유 단축키"
   },
+  "Sheet": {
+    "Sheet": ""
+  },
   "Shell": {
     "Shell": "Shell"
+  },
+  "Shell animations": {
+    "Shell animations": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "복사하려면 Shift+Enter"
@@ -8063,11 +9360,32 @@
   "Short": {
     "Short": ""
   },
+  "Short break": {
+    "Short break": ""
+  },
+  "Short break duration": {
+    "Short break duration": ""
+  },
+  "Short break in %1": {
+    "Short break in %1": ""
+  },
+  "Short break interval": {
+    "Short break interval": ""
+  },
+  "Short breaks before long break": {
+    "Short breaks before long break": ""
+  },
+  "Short name": {
+    "Short name": ""
+  },
   "Shortcut": {
     "Shortcut": "바로 가기"
   },
   "Shortcut (%1)": {
     "Shortcut (%1)": "바로 가기(%1)"
+  },
+  "Shortcut hints": {
+    "Shortcut hints": ""
   },
   "Shortcuts": {
     "Shortcuts": "바로 가기"
@@ -8075,11 +9393,17 @@
   "Shortcuts (%1)": {
     "Shortcuts (%1)": "바로 가기(%1)"
   },
+  "Shortcuts apps use from any window": {
+    "Shortcuts apps use from any window": ""
+  },
   "Shortcuts, keyboard, mouse": {
     "Shortcuts, keyboard, mouse": ""
   },
   "Shortens the bar at both ends": {
     "Shortens the bar at both ends": ""
+  },
+  "Shorter": {
+    "Shorter": ""
   },
   "Show": {
     "Show": "표시"
@@ -8087,14 +9411,20 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "\"구성 다시 로드됨\" 토스트 표시"
   },
+  "Show %1": {
+    "Show %1": ""
+  },
   "Show AM/PM": {
     "Show AM/PM": ""
   },
-  "Show I/O": {
-    "Show I/O": "I/O 표시"
+  "Show Edit widgets in app context menu": {
+    "Show Edit widgets in app context menu": ""
   },
   "Show Line Numbers": {
     "Show Line Numbers": "줄 번호 표시"
+  },
+  "Show Problems": {
+    "Show Problems": ""
   },
   "Show QR Code": {
     "Show QR Code": "QR 코드 표시"
@@ -8102,14 +9432,38 @@
   "Show Saved Items": {
     "Show Saved Items": "저장된 항목 표시"
   },
+  "Show a second time zone beside the clock, or more time zones on hover.": {
+    "Show a second time zone beside the clock, or more time zones on hover.": ""
+  },
+  "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
+  },
   "Show all tags": {
     "Show all tags": "모든 태그 표시"
+  },
+  "Show all zones": {
+    "Show all zones": ""
+  },
+  "Show an icon and title in the island; keep the original notification in the notification center": {
+    "Show an icon and title in the island; keep the original notification in the notification center": ""
+  },
+  "Show app descriptions": {
+    "Show app descriptions": ""
+  },
+  "Show app icons": {
+    "Show app icons": ""
+  },
+  "Show app name": {
+    "Show app name": ""
   },
   "Show apps": {
     "Show apps": "앱 표시"
   },
   "Show badge": {
     "Show badge": "배지 표시"
+  },
+  "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
   },
   "Show charge rate": {
     "Show charge rate": "충전 전력 표시"
@@ -8162,9 +9516,6 @@
   "Show icon": {
     "Show icon": "아이콘 표시"
   },
-  "Show in GB": {
-    "Show in GB": "GB로 표시"
-  },
   "Show in bar": {
     "Show in bar": "바에 표시"
   },
@@ -8189,6 +9540,12 @@
   "Show mount path": {
     "Show mount path": "마운트 경로 표시"
   },
+  "Show name": {
+    "Show name": ""
+  },
+  "Show notification": {
+    "Show notification": ""
+  },
   "Show occupied only": {
     "Show occupied only": "사용 중인 태그만 표시"
   },
@@ -8203,6 +9560,9 @@
   },
   "Show on overview only": {
     "Show on overview only": "개요에서만 표시"
+  },
+  "Show on/off indicators": {
+    "Show on/off indicators": ""
   },
   "Show package source badges": {
     "Show package source badges": "패키지 소스 배지 표시"
@@ -8228,6 +9588,9 @@
   "Show restart DMS": {
     "Show restart DMS": "DMS 다시 시작 표시"
   },
+  "Show running apps": {
+    "Show running apps": ""
+  },
   "Show scratchpads": {
     "Show scratchpads": "스크래치패드 표시"
   },
@@ -8243,14 +9606,8 @@
   "Show suspend": {
     "Show suspend": "절전 표시"
   },
-  "Show swap": {
-    "Show swap": "스왑 표시"
-  },
   "Show switch user": {
     "Show switch user": "사용자 전환 표시"
-  },
-  "Show temperature": {
-    "Show temperature": "온도 표시"
   },
   "Show the battery briefly when power is connected or removed": {
     "Show the battery briefly when power is connected or removed": ""
@@ -8258,8 +9615,8 @@
   "Show the text being composed inside the app instead of the candidate window": {
     "Show the text being composed inside the app instead of the candidate window": ""
   },
-  "Show trend": {
-    "Show trend": "추세 표시"
+  "Show time zone": {
+    "Show time zone": ""
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": ""
@@ -8279,11 +9636,14 @@
   "Show window": {
     "Show window": ""
   },
+  "Show window title": {
+    "Show window title": ""
+  },
+  "Show workspace changes in the island instead of the regular OSD": {
+    "Show workspace changes in the island instead of the regular OSD": ""
+  },
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": ""
-  },
-  "Shown while no image or color is set": {
-    "Shown while no image or color is set": ""
   },
   "Shows all running applications with focus indication": {
     "Shows all running applications with focus indication": "포커스 표시와 함께 실행 중인 모든 애플리케이션 표시"
@@ -8293,6 +9653,12 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": ""
+  },
+  "Shows the Skip button on break reminders": {
+    "Shows the Skip button on break reminders": ""
+  },
+  "Shows the Snooze button on break reminders": {
+    "Shows the Snooze button on break reminders": ""
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": ""
@@ -8311,6 +9677,9 @@
   },
   "Shutdown": {
     "Shutdown": "시스템 종료"
+  },
+  "Sidebar background": {
+    "Sidebar background": ""
   },
   "Signal": {
     "Signal": "신호"
@@ -8345,6 +9714,9 @@
   "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": {
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "부팅 후 로그아웃할 때까지 로그인 화면 비밀번호를 건너뜁니다. 잠금 화면 잠금 해제는 변경되지 않습니다. 동기화 후 다음 재부팅 시 적용됩니다."
   },
+  "Skipped": {
+    "Skipped": ""
+  },
   "Slanted": {
     "Slanted": "기울임"
   },
@@ -8360,6 +9732,9 @@
   "Slots used": {
     "Slots used": ""
   },
+  "Slowdown": {
+    "Slowdown": ""
+  },
   "Small": {
     "Small": "작음"
   },
@@ -8372,6 +9747,12 @@
   "Smart split": {
     "Smart split": "스마트 분할"
   },
+  "Smart suppression": {
+    "Smart suppression": ""
+  },
+  "Smart suppression, sound and media": {
+    "Smart suppression, sound and media": ""
+  },
   "Smartcard Authentication": {
     "Smartcard Authentication": "스마트카드 인증"
   },
@@ -8383,6 +9764,12 @@
   },
   "Snap": {
     "Snap": "스냅"
+  },
+  "Snooze": {
+    "Snooze": ""
+  },
+  "Snoozed": {
+    "Snoozed": ""
   },
   "Snow": {
     "Snow": "눈"
@@ -8426,11 +9813,17 @@
   "Sound & media": {
     "Sound & media": "사운드 및 미디어"
   },
+  "Sound alerts": {
+    "Sound alerts": ""
+  },
   "Sound theme": {
     "Sound theme": "소리 테마"
   },
   "Sounds": {
     "Sounds": "소리"
+  },
+  "Source (optional)": {
+    "Source (optional)": ""
   },
   "Source color": {
     "Source color": "소스 색상"
@@ -8440,6 +9833,12 @@
   },
   "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": {
     "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": "플러그인 및 테마의 소스입니다. 레지스트리는 plugins/ 또는 themes/ 디렉터리가 있는 Git 저장소입니다."
+  },
+  "Space reserved for editing\nFinish to apply the selected height.": {
+    "Space reserved for editing\nFinish to apply the selected height.": ""
+  },
+  "Space reserved for stable page height": {
+    "Space reserved for stable page height": ""
   },
   "Space-separated; {image} and {mode} are substituted": {
     "Space-separated; {image} and {mode} are substituted": "공백으로 구분합니다. {image}와 {mode}는 실제 값으로 대체됩니다"
@@ -8467,6 +9866,9 @@
   },
   "Speed, scrolling, tap to click": {
     "Speed, scrolling, tap to click": "속도, 스크롤, 탭하여 클릭"
+  },
+  "Spin": {
+    "Spin": ""
   },
   "Spin-up time": {
     "Spin-up time": ""
@@ -8498,6 +9900,9 @@
   "Spring": {
     "Spring": "스프링"
   },
+  "Spring and ripple effects are disabled while Reduce motion is enabled.": {
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+  },
   "Spring damping": {
     "Spring damping": "스프링 감쇠"
   },
@@ -8510,14 +9915,23 @@
   "Square": {
     "Square": "사각형"
   },
+  "Squircle": {
+    "Squircle": ""
+  },
   "Stable": {
     "Stable": ""
+  },
+  "Stable privacy": {
+    "Stable privacy": ""
   },
   "Stack": {
     "Stack": "스택"
   },
   "Stacked": {
     "Stacked": "누적됨"
+  },
+  "Stamp": {
+    "Stamp": ""
   },
   "Standard": {
     "Standard": "표준"
@@ -8540,6 +9954,9 @@
   "Started": {
     "Started": ""
   },
+  "Started by %1": {
+    "Started by %1": ""
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "핫스팟 시작 중..."
   },
@@ -8549,11 +9966,26 @@
   "Starting...": {
     "Starting...": "시작 중..."
   },
+  "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+  },
   "Startup Behavior": {
     "Startup Behavior": ""
   },
+  "Startup cache": {
+    "Startup cache": ""
+  },
   "State": {
     "State": "상태"
+  },
+  "Statistics": {
+    "Statistics": ""
+  },
+  "Statistics & testing": {
+    "Statistics & testing": ""
+  },
+  "Status, zones and rules": {
+    "Status, zones and rules": ""
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": ""
@@ -8564,11 +9996,20 @@
   "Stays visible while the workspace has no windows": {
     "Stays visible while the workspace has no windows": ""
   },
+  "Stock %1 animations": {
+    "Stock %1 animations": ""
+  },
   "Stop": {
     "Stop": "중지"
   },
   "Stop ignoring %1": {
     "Stop ignoring %1": "%1 무시 해제"
+  },
+  "Stop managing": {
+    "Stop managing": ""
+  },
+  "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": {
+    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": ""
   },
   "Stopped": {
     "Stopped": "중지됨"
@@ -8579,11 +10020,17 @@
   "Stopping": {
     "Stopping": "중지 중"
   },
+  "Stopping...": {
+    "Stopping...": ""
+  },
   "Stops syncing your DMS settings to the greeter. Set up links them again.": {
     "Stops syncing your DMS settings to the greeter. Set up links them again.": ""
   },
   "Storage": {
     "Storage": ""
+  },
+  "Strength": {
+    "Strength": ""
   },
   "Stretch": {
     "Stretch": "늘이기"
@@ -8600,11 +10047,23 @@
   "Style, search, hidden apps": {
     "Style, search, hidden apps": ""
   },
+  "Style, speed, bounce": {
+    "Style, speed, bounce": ""
+  },
   "Styles outside of Default use more GPU": {
     "Styles outside of Default use more GPU": ""
   },
+  "Subnet routes": {
+    "Subnet routes": ""
+  },
   "Success": {
     "Success": "성공"
+  },
+  "Suffix": {
+    "Suffix": ""
+  },
+  "Summarize matching notifications": {
+    "Summarize matching notifications": ""
   },
   "Summary": {
     "Summary": "요약"
@@ -8618,6 +10077,9 @@
   "Sun": {
     "Sun": "태양"
   },
+  "Sunny": {
+    "Sunny": ""
+  },
   "Sunrise": {
     "Sunrise": "일출"
   },
@@ -8630,23 +10092,17 @@
   "Suppress duplicates": {
     "Suppress duplicates": "중복 억제"
   },
+  "Suppress during meetings": {
+    "Suppress during meetings": ""
+  },
   "Suppress events": {
     "Suppress events": ""
   },
-  "Surface": {
-    "Surface": "표면"
+  "Suppress in fullscreen": {
+    "Suppress in fullscreen": ""
   },
   "Surface Border Color": {
     "Surface Border Color": "표면 테두리 색상"
-  },
-  "Surface Container": {
-    "Surface Container": "표면 컨테이너"
-  },
-  "Surface High": {
-    "Surface High": "표면 높음"
-  },
-  "Surface Highest": {
-    "Surface Highest": "표면 가장 높음"
   },
   "Surface Text": {
     "Surface Text": "표면 텍스트"
@@ -8656,6 +10112,9 @@
   },
   "Surface opacity": {
     "Surface opacity": "표면 불투명도"
+  },
+  "Surface tint": {
+    "Surface tint": ""
   },
   "Surfaces": {
     "Surfaces": "표면"
@@ -8687,6 +10146,9 @@
   "Switch between display configurations": {
     "Switch between display configurations": "디스플레이 구성 간 전환"
   },
+  "Switch between saved setups": {
+    "Switch between saved setups": ""
+  },
   "Switch between the first input method and the active one": {
     "Switch between the first input method and the active one": ""
   },
@@ -8699,6 +10161,12 @@
   "Switches to power saver at the low battery threshold": {
     "Switches to power saver at the low battery threshold": ""
   },
+  "Switches workspaces": {
+    "Switches workspaces": ""
+  },
+  "Switches workspaces (reversed)": {
+    "Switches workspaces (reversed)": ""
+  },
   "Switching to the current workspace returns to the previous one": {
     "Switching to the current workspace returns to the previous one": ""
   },
@@ -8707,6 +10175,9 @@
   },
   "Sync": {
     "Sync": "동기화"
+  },
+  "Sync changes to this profile": {
+    "Sync changes to this profile": ""
   },
   "Sync completed successfully.": {
     "Sync completed successfully.": "동기화가 성공적으로 완료되었습니다."
@@ -8720,14 +10191,14 @@
   "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": {
     "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": "동기화에는 sudo 인증이 필요합니다. 비밀번호나 지문을 사용할 수 있도록 터미널을 엽니다."
   },
-  "Sync popouts and modals": {
-    "Sync popouts and modals": "팝아웃과 모달 동기화"
-  },
   "Sync position across displays": {
     "Sync position across displays": "디스플레이 간 위치 동기화"
   },
   "Sync with portal": {
     "Sync with portal": "포털과 동기화"
+  },
+  "Synchronized": {
+    "Synchronized": ""
   },
   "Syncing...": {
     "Syncing...": "동기화 중..."
@@ -8786,9 +10257,6 @@
   "Systemd unit": {
     "Systemd unit": ""
   },
-  "TRIM": {
-    "TRIM": ""
-  },
   "Tab": {
     "Tab": "탭"
   },
@@ -8828,6 +10296,9 @@
   "Tailscale not available": {
     "Tailscale not available": "Tailscale을 사용할 수 없음"
   },
+  "Take screenshot": {
+    "Take screenshot": ""
+  },
   "Tap and drag": {
     "Tap and drag": "탭하여 드래그"
   },
@@ -8843,6 +10314,9 @@
   "Teal": {
     "Teal": ""
   },
+  "Temp": {
+    "Temp": ""
+  },
   "Temperature": {
     "Temperature": "온도"
   },
@@ -8855,20 +10329,20 @@
   "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": {
     "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": ""
   },
-  "Terminal fallback opened. Complete authentication there; it will close automatically when done.": {
-    "Terminal fallback opened. Complete authentication there; it will close automatically when done.": "대체 터미널이 열렸습니다. 그곳에서 인증을 완료하세요. 완료되면 자동으로 닫힙니다."
-  },
   "Terminal opened. Complete authentication there; it will close automatically when done.": {
     "Terminal opened. Complete authentication there; it will close automatically when done.": "터미널이 열렸습니다. 그곳에서 인증을 완료하세요. 완료되면 자동으로 닫힙니다."
   },
   "Terminals always dark": {
     "Terminals always dark": "터미널은 항상 어둡게"
   },
+  "Terminals and file managers paste the saved file": {
+    "Terminals and file managers paste the saved file": ""
+  },
   "Tertiary": {
     "Tertiary": "제3의"
   },
-  "Tertiary Container": {
-    "Tertiary Container": "제3의 컨테이너"
+  "Test alert sound": {
+    "Test alert sound": ""
   },
   "Test connection": {
     "Test connection": "연결 테스트"
@@ -8878,6 +10352,9 @@
   },
   "Test page sent to printer": {
     "Test page sent to printer": "테스트 페이지가 프린터로 전송됨"
+  },
+  "Testing & preview": {
+    "Testing & preview": ""
   },
   "Testing...": {
     "Testing...": "테스트 중..."
@@ -8891,8 +10368,14 @@
   "Text editor": {
     "Text editor": "텍스트 편집기"
   },
+  "Text rendering": {
+    "Text rendering": ""
+  },
   "Text style": {
     "Text style": "텍스트 스타일"
+  },
+  "The %1 config is valid": {
+    "The %1 config is valid": ""
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": ""
@@ -8909,14 +10392,17 @@
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": ""
   },
-  "The WiFi adapter could not start access point mode.": {
-    "The WiFi adapter could not start access point mode.": "Wi-Fi 어댑터가 액세스 포인트 모드를 시작하지 못했습니다."
+  "The Wi-Fi adapter could not start access point mode.": {
+    "The Wi-Fi adapter could not start access point mode.": ""
   },
   "The arrow points in the direction the wind is blowing. The label shows where it comes from.": {
     "The arrow points in the direction the wind is blowing. The label shows where it comes from.": "화살표는 바람이 불어가는 방향을 가리킵니다. 레이블은 바람이 불어오는 방향을 표시합니다."
   },
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": ""
+  },
+  "The check failed with exit code %1.": {
+    "The check failed with exit code %1.": ""
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": ""
@@ -8945,6 +10431,9 @@
   "The key also reaches the focused window": {
     "The key also reaches the focused window": ""
   },
+  "The line changed since the check. Save to check it again.": {
+    "The line changed since the check. Save to check it again.": ""
+  },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": ""
   },
@@ -8953,6 +10442,9 @@
   },
   "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": {
     "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": ""
+  },
+  "The new profile uses your current settings for the groups selected below": {
+    "The new profile uses your current settings for the groups selected below": ""
   },
   "The next enabled provider is used when one fails.": {
     "The next enabled provider is used when one fails.": ""
@@ -8984,8 +10476,17 @@
   "Theme & colors": {
     "Theme & colors": "테마 및 색상"
   },
+  "Theme Colors": {
+    "Theme Colors": ""
+  },
   "Theme color": {
     "Theme color": ""
+  },
+  "Theme color behind the collapsed island": {
+    "Theme color behind the collapsed island": ""
+  },
+  "Theme color behind the expanded island": {
+    "Theme color behind the expanded island": ""
   },
   "Theme colors come from this display's wallpaper": {
     "Theme colors come from this display's wallpaper": ""
@@ -9002,8 +10503,8 @@
   "Theme, light and dark, matugen": {
     "Theme, light and dark, matugen": "테마, 라이트 및 다크, matugen"
   },
-  "Theme, palette, dark mode": {
-    "Theme, palette, dark mode": ""
+  "Themed": {
+    "Themed": ""
   },
   "Themes": {
     "Themes": "테마"
@@ -9026,11 +10527,23 @@
   "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": {
     "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": ""
   },
+  "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": {
+    "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": ""
+  },
   "This bar is the Island": {
     "This bar is the Island": ""
   },
   "This bind is overridden by %1": {
     "This bind is overridden by %1": ""
+  },
+  "This command has options the editor doesn't manage, so edit them in your config file": {
+    "This command has options the editor doesn't manage, so edit them in your config file": ""
+  },
+  "This config uses the DMS colors, so they follow your wallpaper.": {
+    "This config uses the DMS colors, so they follow your wallpaper.": ""
+  },
+  "This connection is temporary and is lost on reboot.": {
+    "This connection is temporary and is lost on reboot.": ""
   },
   "This device": {
     "This device": "이 기기"
@@ -9040,6 +10553,9 @@
   },
   "This display does not report VRR support": {
     "This display does not report VRR support": ""
+  },
+  "This file is not part of a config. Showing the last %1 config checked.": {
+    "This file is not part of a config. Showing the last %1 config checked.": ""
   },
   "This may take a few seconds": {
     "This may take a few seconds": "몇 초 정도 걸릴 수 있습니다"
@@ -9056,8 +10572,11 @@
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": ""
   },
-  "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
-    "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "이 위젯은 GPU 전원 끄기 상태를 방지하여 노트북의 배터리 수명에 큰 영향을 미칠 수 있습니다. 하이브리드 그래픽이 있는 노트북에서는 사용하지 않는 것이 좋습니다."
+  "This theme comes in %1 px": {
+    "This theme comes in %1 px": ""
+  },
+  "This week": {
+    "This week": ""
   },
   "This will delete all unpinned entries. %1 pinned entries will be kept.": {
     "This will delete all unpinned entries. %1 pinned entries will be kept.": "모든 고정 해제된 항목이 삭제됩니다. %1개의 고정된 항목이 유지됩니다."
@@ -9070,6 +10589,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "이 저장된 클립보드 항목이 영구적으로 제거됩니다. 이 작업은 취소할 수 없습니다."
+  },
+  "This zone is managed by another program, so its rules can't be edited here.": {
+    "This zone is managed by another program, so its rules can't be edited here.": ""
   },
   "Threads": {
     "Threads": ""
@@ -9092,11 +10614,20 @@
   "Tile color": {
     "Tile color": "타일 색상"
   },
+  "Tile finish": {
+    "Tile finish": ""
+  },
+  "Tile style": {
+    "Tile style": ""
+  },
   "Tiled": {
     "Tiled": "타일링됨"
   },
   "Tiled State": {
     "Tiled State": "타일링된 상태"
+  },
+  "Tiles": {
+    "Tiles": ""
   },
   "Tiling": {
     "Tiling": "타일링"
@@ -9106,9 +10637,6 @@
   },
   "Time": {
     "Time": "시간"
-  },
-  "Time & weather": {
-    "Time & weather": "시간 및 날씨"
   },
   "Time and date": {
     "Time and date": "시간 및 날짜"
@@ -9130,6 +10658,9 @@
   },
   "Tint strength": {
     "Tint strength": "색조 강도"
+  },
+  "Tinted": {
+    "Tinted": ""
   },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": ""
@@ -9154,6 +10685,9 @@
   },
   "Title regex (optional)": {
     "Title regex (optional)": "제목 정규식(선택 사항)"
+  },
+  "Title template": {
+    "Title template": ""
   },
   "To Full": {
     "To Full": "가득 참으로"
@@ -9185,11 +10719,11 @@
   "Toggle Launcher": {
     "Toggle Launcher": ""
   },
+  "Toggle Mute": {
+    "Toggle Mute": ""
+  },
   "Toggle Settings": {
     "Toggle Settings": ""
-  },
-  "Toggle fonts": {
-    "Toggle fonts": "글꼴 토글"
   },
   "Toggle input method": {
     "Toggle input method": ""
@@ -9199,6 +10733,9 @@
   },
   "Toggling...": {
     "Toggling...": "토글 중..."
+  },
+  "Tonal": {
+    "Tonal": ""
   },
   "Tonal Spot": {
     "Tonal Spot": "색조 지점"
@@ -9224,14 +10761,11 @@
   "Tools": {
     "Tools": "도구"
   },
-  "Tooltip": {
-    "Tooltip": ""
+  "Tooltip time zones": {
+    "Tooltip time zones": ""
   },
   "Top": {
     "Top": "위쪽"
-  },
-  "Top (Default)": {
-    "Top (Default)": "위쪽(기본값)"
   },
   "Top Center": {
     "Top Center": "상단 중앙"
@@ -9263,6 +10797,9 @@
   "Touchpad": {
     "Touchpad": "터치패드"
   },
+  "Touchscreen": {
+    "Touchscreen": ""
+  },
   "Track screen time": {
     "Track screen time": ""
   },
@@ -9277,6 +10814,9 @@
   },
   "Transparent": {
     "Transparent": ""
+  },
+  "Transparent fullscreen backdrop": {
+    "Transparent fullscreen backdrop": ""
   },
   "Trash": {
     "Trash": "휴지통"
@@ -9314,8 +10854,14 @@
   "Trust": {
     "Trust": "신뢰"
   },
+  "Trust this network?": {
+    "Trust this network?": ""
+  },
   "Try a different search": {
     "Try a different search": "다른 검색 시도"
+  },
+  "Turn off a widget to use the bar scroll action over it": {
+    "Turn off a widget to use the bar scroll action over it": ""
   },
   "Turn off displays after": {
     "Turn off displays after": "다음 시간 후 디스플레이 끄기"
@@ -9325,6 +10871,9 @@
   },
   "Turn off now": {
     "Turn off now": "지금 끄기"
+  },
+  "Two tone": {
+    "Two tone": ""
   },
   "Two-finger": {
     "Two-finger": "두 손가락"
@@ -9340,6 +10889,9 @@
   },
   "Typing reveals the field. Escape hides it again. The editor always shows it.": {
     "Typing reveals the field. Escape hides it again. The editor always shows it.": ""
+  },
+  "Typography": {
+    "Typography": ""
   },
   "URL": {
     "URL": "URL"
@@ -9389,9 +10941,6 @@
   "Unknown Artist": {
     "Unknown Artist": "알 수 없는 아티스트"
   },
-  "Unknown Config": {
-    "Unknown Config": "알 수 없는 구성"
-  },
   "Unknown Device": {
     "Unknown Device": "알 수 없는 기기"
   },
@@ -9406,6 +10955,9 @@
   },
   "Unknown Track": {
     "Unknown Track": "알 수 없는 트랙"
+  },
+  "Unknown value %1": {
+    "Unknown value %1": ""
   },
   "Unlink": {
     "Unlink": ""
@@ -9425,8 +10977,8 @@
   "Unlock": {
     "Unlock": "잠금 해제"
   },
-  "Unlocking...": {
-    "Unlocking...": "잠금 해제 중..."
+  "Unlock to view and change rules.": {
+    "Unlock to view and change rules.": ""
   },
   "Unmute": {
     "Unmute": "음소거 해제"
@@ -9482,8 +11034,14 @@
   "Up %1": {
     "Up %1": ""
   },
+  "Up to 17 letters, digits, dashes or underscores": {
+    "Up to 17 letters, digits, dashes or underscores": ""
+  },
   "Up to date": {
     "Up to date": "최신 상태"
+  },
+  "Upcoming": {
+    "Upcoming": ""
   },
   "Update": {
     "Update": "업데이트"
@@ -9503,6 +11061,9 @@
   "Update failed: %1": {
     "Update failed: %1": "업데이트 실패: %1"
   },
+  "Update from current settings": {
+    "Update from current settings": ""
+  },
   "Update plugin": {
     "Update plugin": "플러그인 업데이트"
   },
@@ -9511,12 +11072,6 @@
   },
   "Updates, clipboard, %1": {
     "Updates, clipboard, %1": ""
-  },
-  "Updating %1...": {
-    "Updating %1...": "%1 업데이트 중..."
-  },
-  "Updating plugins...": {
-    "Updating plugins...": "플러그인 업데이트 중..."
   },
   "Updating...": {
     "Updating...": "업데이트 중..."
@@ -9548,6 +11103,9 @@
   "Usage": {
     "Usage": ""
   },
+  "Use DMS Colors": {
+    "Use DMS Colors": ""
+  },
   "Use Dynamic": {
     "Use Dynamic": ""
   },
@@ -9556,6 +11114,12 @@
   },
   "Use Monospace Font": {
     "Use Monospace Font": "고정폭 글꼴 사용"
+  },
+  "Use Tailscale DNS settings": {
+    "Use Tailscale DNS settings": ""
+  },
+  "Use Tailscale subnets": {
+    "Use Tailscale subnets": ""
   },
   "Use a security key for lock screen authentication": {
     "Use a security key for lock screen authentication": "잠금 화면 인증에 보안 키 사용"
@@ -9578,11 +11142,17 @@
   "Use fingerprint authentication for the lock screen": {
     "Use fingerprint authentication for the lock screen": "잠금 화면에 지문 인증 사용"
   },
+  "Use fully rounded ends for the collapsed island": {
+    "Use fully rounded ends for the collapsed island": ""
+  },
   "Use inline expansion": {
     "Use inline expansion": "인라인 확장 사용"
   },
   "Use keys 1-3 or arrows, Enter/Space to select": {
     "Use keys 1-3 or arrows, Enter/Space to select": "키 1-3 또는 화살표, Enter/Space를 사용하여 선택"
+  },
+  "Use only for resources on its network": {
+    "Use only for resources on its network": ""
   },
   "Use overlay layer": {
     "Use overlay layer": "오버레이 레이어 사용"
@@ -9596,11 +11166,23 @@
   "Use system PAM authentication": {
     "Use system PAM authentication": "시스템 PAM 인증 사용"
   },
+  "Use system certificates": {
+    "Use system certificates": ""
+  },
   "Use the scaled battery level for alert thresholds and percentages": {
     "Use the scaled battery level for alert thresholds and percentages": ""
   },
+  "Use {summary}, {body}, or {appName} to insert notification text": {
+    "Use {summary}, {body}, or {appName} to insert notification text": ""
+  },
   "Used": {
     "Used": ""
+  },
+  "Used %1 times": {
+    "Used %1 times": ""
+  },
+  "Used once": {
+    "Used once": ""
   },
   "User": {
     "User": "사용자"
@@ -9650,9 +11232,6 @@
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "배경화면, 글꼴 및 잠금 화면 설정을 사용합니다."
   },
-  "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "설정 → 개인 설정에서 전역 고정폭 글꼴 사용 중"
-  },
   "Using shared settings from Gamma Control": {
     "Using shared settings from Gamma Control": "감마 제어에서 공유 설정 사용 중"
   },
@@ -9682,6 +11261,9 @@
   },
   "VPN status and quick connect": {
     "VPN status and quick connect": "VPN 상태 및 빠른 연결"
+  },
+  "VR headset (DRM lease)": {
+    "VR headset (DRM lease)": ""
   },
   "VRAM": {
     "VRAM": ""
@@ -9764,6 +11346,9 @@
   "Virtual": {
     "Virtual": ""
   },
+  "Virtual machines": {
+    "Virtual machines": ""
+  },
   "Virtualization": {
     "Virtualization": ""
   },
@@ -9781,6 +11366,9 @@
   },
   "Visualizer, album art, excluded players": {
     "Visualizer, album art, excluded players": "시각화 도구, 앨범 아트, 제외된 플레이어"
+  },
+  "Vivid": {
+    "Vivid": ""
   },
   "Volume": {
     "Volume": "볼륨"
@@ -9806,14 +11394,11 @@
   "W": {
     "W": "서"
   },
-  "WPA2 password": {
-    "WPA2 password": "WPA2 비밀번호"
-  },
-  "WWN": {
-    "WWN": ""
-  },
   "Waiting": {
     "Waiting": ""
+  },
+  "Wake on LAN": {
+    "Wake on LAN": ""
   },
   "Wallpaper": {
     "Wallpaper": "배경화면"
@@ -9821,17 +11406,20 @@
   "Wallpaper & colors": {
     "Wallpaper & colors": "배경화면 및 색상"
   },
-  "Wallpaper Error": {
-    "Wallpaper Error": "배경화면 오류"
-  },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "배경화면 채우기 모드"
+  },
+  "Wallpaper layer": {
+    "Wallpaper layer": ""
   },
   "Wallpaper processing failed": {
     "Wallpaper processing failed": "배경화면 처리 실패"
   },
   "Wallpaper processing failed - check wallpaper path": {
     "Wallpaper processing failed - check wallpaper path": "배경화면 처리 실패 - 배경화면 경로 확인"
+  },
+  "Wallpaper, colors, typography": {
+    "Wallpaper, colors, typography": ""
   },
   "Wallpapers": {
     "Wallpapers": "배경화면"
@@ -9862,9 +11450,6 @@
   },
   "Web browser": {
     "Web browser": "웹 브라우저"
-  },
-  "Week": {
-    "Week": ""
   },
   "Weekly screen time": {
     "Weekly screen time": ""
@@ -9899,6 +11484,12 @@
   "While download and upload are both under 1 KB/s": {
     "While download and upload are both under 1 KB/s": ""
   },
+  "While playing": {
+    "While playing": ""
+  },
+  "While playing hides the meter when paused, so the pill narrows": {
+    "While playing hides the meter when paused, so the pill narrows": ""
+  },
   "White": {
     "White": "흰색"
   },
@@ -9914,14 +11505,20 @@
   "Wi-Fi & Bluetooth": {
     "Wi-Fi & Bluetooth": "Wi-Fi 및 Bluetooth"
   },
+  "Wi-Fi QR code for %1": {
+    "Wi-Fi QR code for %1": ""
+  },
   "Wi-Fi and Ethernet connection": {
     "Wi-Fi and Ethernet connection": "Wi-Fi 및 이더넷 연결"
   },
-  "Wi-Fi is disabled": {
-    "Wi-Fi is disabled": "Wi-Fi가 비활성화되어 있습니다"
+  "Wi-Fi disabled": {
+    "Wi-Fi disabled": ""
   },
-  "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": {
-    "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": "Wi-Fi가 비활성화되어 있습니다. 핫스팟 설정을 계속 편집하고 저장할 수 있지만 핫스팟을 시작하려면 Wi-Fi를 활성화해야 합니다."
+  "Wi-Fi enabled": {
+    "Wi-Fi enabled": ""
+  },
+  "Wi-Fi is off": {
+    "Wi-Fi is off": ""
   },
   "Wi-Fi network": {
     "Wi-Fi network": ""
@@ -9929,20 +11526,8 @@
   "Wi-Fi not available": {
     "Wi-Fi not available": "Wi-Fi를 사용할 수 없음"
   },
-  "Wi-Fi, Ethernet, VPN": {
-    "Wi-Fi, Ethernet, VPN": ""
-  },
-  "WiFi QR code for %1": {
-    "WiFi QR code for %1": ""
-  },
-  "WiFi disabled": {
-    "WiFi disabled": "WiFi 비활성화됨"
-  },
-  "WiFi enabled": {
-    "WiFi enabled": "WiFi 활성화됨"
-  },
-  "WiFi is off": {
-    "WiFi is off": "WiFi가 꺼져 있습니다"
+  "Wi-Fi, Ethernet, VPN, Firewall": {
+    "Wi-Fi, Ethernet, VPN, Firewall": ""
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "와이드(BT2020)"
@@ -9965,6 +11550,9 @@
   "Widget removed": {
     "Widget removed": "위젯 제거됨"
   },
+  "Widget scroll": {
+    "Widget scroll": ""
+  },
   "Widget settings": {
     "Widget settings": "위젯 설정"
   },
@@ -9983,6 +11571,9 @@
   "Width": {
     "Width": "너비"
   },
+  "Wiggle": {
+    "Wiggle": ""
+  },
   "Will disconnect \"%1": {
     "Will disconnect \"%1\"": "\"%1\" 연결이 끊어집니다"
   },
@@ -9991,6 +11582,12 @@
   },
   "Wind speed in m/s": {
     "Wind speed in m/s": "풍속(m/s)"
+  },
+  "Window": {
+    "Window": ""
+  },
+  "Window & Appearance": {
+    "Window & Appearance": ""
   },
   "Window Height": {
     "Window Height": "창 높이"
@@ -10022,11 +11619,14 @@
   "Wipe": {
     "Wipe": "닦아내기"
   },
-  "With Shelly, only Flatpak packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak packages in the current update list can be ignored.": "Shelly에서는 현재 업데이트 목록에 있는 Flatpak 패키지만 무시할 수 있습니다."
+  "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": ""
+  },
+  "With windows on 1 and 4, also shows 2 and 3": {
+    "With windows on 1 and 4, also shows 2 and 3": ""
   },
   "Wobble damping": {
     "Wobble damping": ""
@@ -10045,6 +11645,9 @@
   },
   "Word processor": {
     "Word processor": ""
+  },
+  "Word synced": {
+    "Word synced": ""
   },
   "Working directory": {
     "Working directory": ""
@@ -10076,11 +11679,17 @@
   "Workspace switcher": {
     "Workspace switcher": "워크스페이스 전환기"
   },
+  "Workspaces": {
+    "Workspaces": ""
+  },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "지정한 개수까지 작업 공간을 항상 표시하며 열 수 있습니다"
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "앱 명령을 래핑합니다. %command%는 실제 실행 파일로 바뀝니다."
+  },
+  "Write": {
+    "Write": ""
   },
   "Write cache": {
     "Write cache": ""
@@ -10090,9 +11699,6 @@
   },
   "Written total": {
     "Written total": ""
-  },
-  "X axis": {
-    "X axis": "X축"
   },
   "X-Ray": {
     "X-Ray": "X-Ray"
@@ -10112,8 +11718,8 @@
   "Xray options are in Compositor → Layout": {
     "Xray options are in Compositor → Layout": "Xray 옵션은 컴포지터 → 레이아웃에 있습니다"
   },
-  "Y axis": {
-    "Y axis": "Y축"
+  "Year": {
+    "Year": ""
   },
   "Yellow": {
     "Yellow": ""
@@ -10123,6 +11729,9 @@
   },
   "Yesterday": {
     "Yesterday": "어제"
+  },
+  "You don't have permission to change this connection.": {
+    "You don't have permission to change this connection.": ""
   },
   "You have unsaved changes. Save before continuing?": {
     "You have unsaved changes. Save before continuing?": "저장하지 않은 변경 사항이 있습니다. 계속하기 전에 저장하시겠습니까?"
@@ -10148,9 +11757,6 @@
   "Your hotspot is running.": {
     "Your hotspot is running.": "핫스팟이 실행 중입니다."
   },
-  "Your hotspot profile is saved and ready to start.": {
-    "Your hotspot profile is saved and ready to start.": "핫스팟 프로필이 저장되어 있으며 시작할 준비가 되었습니다."
-  },
   "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": {
     "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": ""
   },
@@ -10159,6 +11765,21 @@
   },
   "Zombie": {
     "Zombie": ""
+  },
+  "Zones": {
+    "Zones": ""
+  },
+  "Zoom": {
+    "Zoom": ""
+  },
+  "Zoom in": {
+    "Zoom in": ""
+  },
+  "Zoom out": {
+    "Zoom out": ""
+  },
+  "adjective, pointer acceleration profile option, constant speed": {
+    "Flat": ""
   },
   "adjective, printer state": {
     "Idle": "대기 중"
@@ -10177,6 +11798,12 @@
   },
   "battery stat label, charge or discharge rate in watts": {
     "Power": "전력"
+  },
+  "break plan option, long stretches of work between breaks": {
+    "Focused": ""
+  },
+  "break plan option, short and frequent breaks": {
+    "Light": ""
   },
   "broken": {
     "broken": "고장남"
@@ -10198,6 +11825,10 @@
   },
   "checked just now": {
     "checked just now": "방금 확인함"
+  },
+  "computer chassis type": {
+    "Desktop": "",
+    "Tablet": ""
   },
   "copy link": {
     "copy link": ""
@@ -10247,9 +11878,6 @@
   "e.g., scratch, /^tmp_.*/, build": {
     "e.g., scratch, /^tmp_.*/, build": "예: scratch, /^tmp_.*/, build"
   },
-  "efibootmgr failed": {
-    "efibootmgr failed": ""
-  },
   "expires in %1": {
     "expires in %1": ""
   },
@@ -10259,8 +11887,20 @@
   "fcitx5 input methods, keybinds, behavior": {
     "fcitx5 input methods, keybinds, behavior": ""
   },
+  "fcitx5 is not running": {
+    "fcitx5 is not running": ""
+  },
   "featured": {
     "featured": "추천"
+  },
+  "firewalld and ufw are both running. They can override each other, so disable one of them.": {
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+  },
+  "firewalld is not running, so no rules apply. Start it with: %1": {
+    "firewalld is not running, so no rules apply. Start it with: %1": ""
+  },
+  "font weight, thinner than regular": {
+    "Light": ""
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": ""
@@ -10268,17 +11908,14 @@
   "keyboard tab key name": {
     "Tab": "Tab"
   },
-  "khal": {
-    "khal": "khal"
-  },
   "last seen %1": {
     "last seen %1": "마지막 접속 %1"
   },
+  "launcher settings section title, noun": {
+    "Search": ""
+  },
   "leave empty for default": {
     "leave empty for default": "기본값은 비워 두세요"
-  },
-  "loginctl activate failed (exit %1)": {
-    "loginctl activate failed (exit %1)": "loginctl 활성화 실패(종료 %1)"
   },
   "loginctl integration": {
     "loginctl integration": "loginctl 통합"
@@ -10331,8 +11968,20 @@
   "noun, badge on a keybind that overrides the default": {
     "Override": "오버라이드"
   },
+  "noun, brightness response curve": {
+    "Curve": ""
+  },
   "noun, overflow button position before the first widget": {
     "Start": ""
+  },
+  "noun, settings card title for idle timeout settings": {
+    "Idle": ""
+  },
+  "noun, start time of a schedule or event": {
+    "Start": ""
+  },
+  "noun, window rule editor group of keyboard focus options": {
+    "Focus": ""
   },
   "now": {
     "now": "지금"
@@ -10367,11 +12016,20 @@
   "reviewed": {
     "reviewed": "검토됨"
   },
+  "screenshot draw tool, select and move annotations": {
+    "Select": ""
+  },
   "session %1": {
     "session %1": "세션 %1"
   },
   "source": {
     "source": "소스"
+  },
+  "system monitor bars: short marker for disk write": {
+    "W": ""
+  },
+  "system monitor layout option: bar meters, not the shell bars": {
+    "Bars": ""
   },
   "the Qt 6 Multimedia QML module": {
     "the Qt 6 Multimedia QML module": "Qt 6 멀티미디어 QML 모듈"
@@ -10381,6 +12039,9 @@
   },
   "tmux, zellij, and herdr sessions": {
     "tmux, zellij, and herdr sessions": "tmux, zellij 및 herdr 세션"
+  },
+  "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
   },
   "unmaintained": {
     "unmaintained": "유지 관리되지 않음"
@@ -10394,15 +12055,6 @@
   "updated": {
     "updated": ""
   },
-  "useradd failed (exit %1)": {
-    "useradd failed (exit %1)": "useradd 실패(종료 %1)"
-  },
-  "userdel failed (exit %1)": {
-    "userdel failed (exit %1)": "userdel 실패(종료 %1)"
-  },
-  "usermod failed (exit %1)": {
-    "usermod failed (exit %1)": "usermod 실패(종료 %1)"
-  },
   "verb, clipboard entry action button tooltip": {
     "Preview": "미리보기"
   },
@@ -10414,35 +12066,5 @@
   },
   "wifi network status, network has a saved profile": {
     "Saved": "저장됨"
-  },
-  "• M - Month (1-12)": {
-    "• M - Month (1-12)": "• M - 월(1-12)"
-  },
-  "• MM - Month (01-12)": {
-    "• MM - Month (01-12)": "• MM - 월(01-12)"
-  },
-  "• MMM - Month (Jan)": {
-    "• MMM - Month (Jan)": "• MMM - 월(1월)"
-  },
-  "• MMMM - Month (January)": {
-    "• MMMM - Month (January)": "• MMMM - 월(1월)"
-  },
-  "• d - Day (1-31)": {
-    "• d - Day (1-31)": "• d - 일(1-31)"
-  },
-  "• dd - Day (01-31)": {
-    "• dd - Day (01-31)": "• dd - 일(01-31)"
-  },
-  "• ddd - Day name (Mon)": {
-    "• ddd - Day name (Mon)": "• ddd - 요일 이름(월)"
-  },
-  "• dddd - Day name (Monday)": {
-    "• dddd - Day name (Monday)": "• dddd - 요일 이름(월요일)"
-  },
-  "• yy - Year (24)": {
-    "• yy - Year (24)": "• yy - 연도(24)"
-  },
-  "• yyyy - Year (2024)": {
-    "• yyyy - Year (2024)": "• yyyy - 연도(2024)"
   }
 }

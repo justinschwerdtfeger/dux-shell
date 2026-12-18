@@ -5,6 +5,7 @@ import vm from "node:vm";
 import { loadScript } from "./qml-script.mjs";
 
 const store = loadScript(new URL("../Common/settings/SettingsStore.js", import.meta.url));
+const center = loadScript(new URL("../Modules/DBar/CenterLayout.js", import.meta.url));
 
 test("legacy insets migrate independently of configVersion and stay idempotent", () => {
     const settings = {
@@ -59,4 +60,10 @@ test("bar ends resolve independently and resetting a side preserves the other in
     assert.deepEqual(resolve(config, 8), [0, 8]);
     settings.barInsetPaddingSyncAll = false;
     assert.deepEqual(resolve(config), [4, 48]);
+});
+
+test("asymmetric inset center offset shifts centered widgets", () => {
+    const base = center.resolve([40, 40], 600, 4, "geometric", null, undefined, null, 0);
+    const shifted = center.resolve([40, 40], 600, 4, "geometric", null, undefined, null, 12);
+    assert.deepEqual(shifted.positions, base.positions.map(pos => pos + 12));
 });

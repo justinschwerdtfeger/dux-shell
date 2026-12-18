@@ -22,6 +22,7 @@ FocusScope {
     property string activeFilter: SettingsData.clipboardRememberTypeFilter ? SettingsData.clipboardTypeFilter : "all"
 
     readonly property bool clipboardAvailable: ClipboardService.clipboardAvailable
+    readonly property bool clipboardUnavailable: ClipboardService.clipboardUnavailable
     readonly property bool pasteAvailable: ClipboardService.pasteAvailable
     readonly property var pinnedEntries: ClipboardService.pinnedEntries
     readonly property int pinnedCount: ClipboardService.pinnedCount
@@ -62,7 +63,7 @@ FocusScope {
     }
     onSearchTextChanged: ClipboardService.searchText = searchText
     onModeChanged: {
-        if (mode === "history" && visible)
+        if (mode === "history" && visible && searchField?.enabled)
             searchField?.forceActiveFocus();
     }
     onCurrentEntryChanged: {
@@ -367,13 +368,15 @@ FocusScope {
             ParallelAnimation {
                 NumberAnimation {
                     property: "opacity"
-                    duration: Theme.shortDuration
-                    easing.type: Theme.standardEasing
+                    duration: Theme.expressiveDurations.expressiveFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
                 }
                 NumberAnimation {
                     property: "scale"
-                    duration: Theme.shortDuration
-                    easing.type: Theme.emphasizedEasing
+                    duration: Theme.expressiveDurations.expressiveFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
                 }
             }
         },
@@ -383,13 +386,15 @@ FocusScope {
             ParallelAnimation {
                 NumberAnimation {
                     property: "opacity"
-                    duration: Theme.shortDuration
-                    easing.type: Theme.standardEasing
+                    duration: Theme.expressiveDurations.expressiveFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
                 }
                 NumberAnimation {
                     property: "scale"
-                    duration: Theme.shortDuration
-                    easing.type: Theme.emphasizedEasing
+                    duration: Theme.expressiveDurations.expressiveFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
                 }
             }
         }

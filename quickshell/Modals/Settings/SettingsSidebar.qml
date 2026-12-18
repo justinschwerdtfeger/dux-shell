@@ -16,8 +16,12 @@ Item {
     property string currentPage: ""
     property string activeCategoryId: ""
     property var parentModal: null
+    property real topInset: 0
+    property FloatingWindowControls windowDragControls: null
+    property bool windowDoubleClickMaximizes: true
 
     signal pageRequested(string pageId)
+    signal pageAnticipated(string pageId)
 
     property bool searchActive: searchField.text.length > 0
     property bool searchFocused: false
@@ -45,6 +49,7 @@ Item {
         searchField.forceActiveFocus();
     }
 
+    // Choosing a page keeps the keyboard in the list; only a search result picked by key lands in the page
     function focusAfterNavigation(keyboard) {
         if (keyboard || (parentModal?.isCompactMode && !parentModal.menuVisible)) {
             parentModal?.focusCurrentPage(keyboard);
@@ -128,11 +133,20 @@ Item {
             return;
         pageRequested(keyboardHighlightId);
         keyboardHighlightId = "";
-        root.focusAfterNavigation(true);
+        root.focusAfterNavigation(false);
     }
 
+    function _inList(item) {
+        for (let p = item; p; p = p.parent) {
+            if (p === sidebarFlickable.contentItem)
+                return true;
+        }
+        return false;
+    }
+
+    // The search field sits above the list; scrolling it "into view" would throw the list back to the top
     function ensureRowVisible(item) {
-        if (!item || sidebarFlickable.height <= 0)
+        if (!item || sidebarFlickable.height <= 0 || !_inList(item))
             return;
         const itemY = item.mapToItem(sidebarFlickable.contentItem, 0, 0).y;
         const viewH = sidebarFlickable.height;
@@ -157,13 +171,7 @@ Item {
         }
         if (!where)
             return;
-        SettingsUiState.selectedBarId = where.barId;
-        SettingsUiState.selectedWidgetSection = where.section;
-        SettingsUiState.selectedWidgetIndex = where.index;
-        SettingsUiState.selectedDockId = "";
-        SettingsUiState.selectedWidgetTitle = widget?.text ?? widgetId;
-        SettingsUiState.selectedWidgetDescription = widget?.description ?? "";
-        SettingsUiState.selectedWidgetIcon = widget?.icon ?? "widgets";
+        SettingsUiState.selectBarWidget(widgetId, where);
         pageRequested("dankbar_widgets");
         if (BarWidgetCatalog.hasOptions(widgetId))
             parentModal?.navigateTo("bar_widget");
@@ -178,11 +186,11 @@ Item {
             root.focusAfterNavigation(keyboard);
             return;
         }
-        const islandBar = SettingsSearchService.islandBarFor(result.conditionKey, SettingsUiState.selectedBarId);
-        if (islandBar)
-            SettingsUiState.selectedBarId = islandBar.id;
+        const conditionBar = SettingsSearchService.conditionBarFor(result.conditionKey, SettingsUiState.selectedBarId);
+        if (conditionBar)
+            SettingsUiState.selectedBarId = conditionBar.id;
         if (result.section)
-            SettingsSearchService.navigateToSection(result.section);
+            SettingsSearchService.navigateToSection(result.section, true);
         const page = result.page || SettingsTabs.pageForTabIndex(result.tabIndex);
         if (page)
             pageRequested(page);
@@ -213,25 +221,38 @@ Item {
 
     Component.onCompleted: GreeterService.refresh()
 
+    // Without a title row the band around the search field moves the window
+    MouseArea {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: sidebarFlickable.top
+        enabled: root.windowDragControls !== null
+        onPressed: root.windowDragControls.tryStartMove()
+        onDoubleClicked: {
+            if (root.windowDoubleClickMaximizes)
+                root.windowDragControls.tryToggleMaximize();
+        }
+    }
+
+    // Rows scroll away behind the search field
+    DEdgeFade {
+        target: sidebarFlickable
+        anchors.left: sidebarFlickable.left
+        anchors.right: sidebarFlickable.right
+        anchors.bottom: sidebarFlickable.top
+        height: SettingsMetrics.searchBarGap + searchField.height / 2
+    }
+
     DSearchField {
         id: searchField
-
-        property real sideInset: root.searchActive ? Theme.spacingS : SettingsMetrics.paneMargin
-
-        Behavior on sideInset {
-            enabled: Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
-            NumberAnimation {
-                duration: Theme.expressiveDurations.expressiveFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
-            }
-        }
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: sideInset
-        anchors.rightMargin: sideInset
+        anchors.topMargin: root.topInset
+        anchors.leftMargin: SettingsMetrics.paneMargin
+        anchors.rightMargin: SettingsMetrics.paneMargin
         placeholderText: I18n.tr("Search settings", "settings search field placeholder")
         rightAccessoryWidth: avatarButton.visible ? avatarButton.width + Theme.spacingXS : 0
         onFocusStateChanged: hasFocus => {
@@ -305,10 +326,11 @@ Item {
                 if (root.searchActive) {
                     searchField.text = "";
                     SettingsSearchService.clear();
-                } else {
-                    root.keyboardHighlightId = "";
+                    return;
                 }
-                event.accepted = true;
+                // With nothing to clear, a window that closes on Escape gets it
+                event.accepted = root.keyboardHighlightId !== "" || !(root.parentModal?.closesOnEscape ?? false);
+                root.keyboardHighlightId = "";
             }
         }
 
@@ -335,6 +357,7 @@ Item {
                 ringWidth: Theme.avatarRingWidth
                 ringColor: Theme.avatarRingColor
                 imageSource: PortalService.profileImage
+                asynchronous: false
                 fallbackIcon: imageSource ? "material:person" : ""
                 fallbackText: (UserInfoService.fullName || I18n.tr("User")).charAt(0).toLocaleUpperCase()
             }
@@ -349,8 +372,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.topMargin: SettingsMetrics.searchBarGap
         clip: true
+        fadeEdges: false
         contentHeight: sidebarColumn.height
-        fadeSideInset: SettingsMetrics.paneMargin
 
         Column {
             id: sidebarColumn
@@ -463,8 +486,14 @@ Item {
                                     }
                                     readonly property bool isHighlighted: root.keyboardHighlightId === modelData.id
                                     onIsHighlightedChanged: {
-                                        if (isHighlighted)
-                                            Qt.callLater(root.ensureRowVisible, categoryRow);
+                                        if (!isHighlighted)
+                                            return;
+                                        root.pageAnticipated(modelData.id);
+                                        Qt.callLater(root.ensureRowVisible, categoryRow);
+                                    }
+                                    onHoveredChanged: {
+                                        if (hovered)
+                                            root.pageAnticipated(modelData.id);
                                     }
 
                                     width: groupColumn.width
@@ -477,10 +506,10 @@ Item {
                                     accent: SettingsTabs.accentFor(modelData.id)
                                     active: root.activeCategoryId === modelData.id && !SettingsTabs.isPluginPage(root.currentPage)
                                     highlighted: isHighlighted
-                                    onClicked: keyboard => {
+                                    onClicked: {
                                         root.keyboardHighlightId = "";
                                         root.pageRequested(modelData.id);
-                                        root.focusAfterNavigation(keyboard);
+                                        root.focusAfterNavigation(false);
                                     }
                                 }
                             }

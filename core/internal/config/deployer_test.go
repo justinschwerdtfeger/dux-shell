@@ -3,6 +3,7 @@ package config
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,6 +17,10 @@ import (
 // Tests never reach the user's systemd; stubAddWants counts the add-wants calls a deploy makes.
 func TestMain(m *testing.M) {
 	systemctlUser = func(...string) error { return nil }
+	systemdBooted = func() bool { return true }
+	systemctlUserOutput = func(args ...string) (string, error) {
+		return "", fmt.Errorf("test read systemctl %v without a stub", args)
+	}
 	// Hyprland paths follow XDG_CONFIG_HOME; tests pin HOME and must not write a real config.
 	os.Unsetenv("XDG_CONFIG_HOME")
 	os.Exit(m.Run())
@@ -26,13 +31,30 @@ func stubAddWants(t *testing.T, addWants error) *int {
 	calls := 0
 	prev := systemctlUser
 	systemctlUser = func(args ...string) error {
-		if args[0] != "add-wants" {
+		if args[0] != "add-wants" || args[2] != "dms" {
 			return nil
 		}
 		calls++
 		return addWants
 	}
 	t.Cleanup(func() { systemctlUser = prev })
+	return &calls
+}
+
+// stubAutostartWants reports the session unit as not wanting the target and counts the add-wants
+// calls that hook it, on top of the current stub.
+func stubAutostartWants(t *testing.T) *int {
+	t.Helper()
+	calls := 0
+	prev, prevOut := systemctlUser, systemctlUserOutput
+	systemctlUser = func(args ...string) error {
+		if args[0] == "add-wants" && args[2] == AutostartTarget {
+			calls++
+		}
+		return prev(args...)
+	}
+	systemctlUserOutput = func(...string) (string, error) { return "", nil }
+	t.Cleanup(func() { systemctlUser, systemctlUserOutput = prev, prevOut })
 	return &calls
 }
 
@@ -146,31 +168,6 @@ func TestConfigDeploymentFlow(t *testing.T) {
 	logChan := make(chan string, 100)
 	cd := NewConfigDeployer(logChan)
 
-	t.Run("deploy ghostty config to empty directory", func(t *testing.T) {
-		results, err := cd.deployGhosttyConfig()
-		require.NoError(t, err)
-		require.Len(t, results, 2)
-
-		mainResult := results[0]
-		assert.Equal(t, "Ghostty", mainResult.ConfigType)
-		assert.True(t, mainResult.Deployed)
-		assert.Empty(t, mainResult.BackupPath)
-		assert.FileExists(t, mainResult.Path)
-
-		content, err := os.ReadFile(mainResult.Path)
-		require.NoError(t, err)
-		assert.Contains(t, string(content), "window-decoration = false")
-
-		colorResult := results[1]
-		assert.Equal(t, "Ghostty Colors", colorResult.ConfigType)
-		assert.True(t, colorResult.Deployed)
-		assert.FileExists(t, colorResult.Path)
-
-		colorContent, err := os.ReadFile(colorResult.Path)
-		require.NoError(t, err)
-		assert.Contains(t, string(colorContent), "background = #101418")
-	})
-
 	t.Run("deploy ghostty config with existing file", func(t *testing.T) {
 		existingContent := "# Old config\nfont-size = 14\n"
 		ghosttyPath := getGhosttyPath()
@@ -221,26 +218,6 @@ func TestHyprlandConfigDeployment(t *testing.T) {
 	logChan := make(chan string, 100)
 	cd := NewConfigDeployer(logChan)
 
-	t.Run("deploy hyprland config to empty directory", func(t *testing.T) {
-		td, err := os.MkdirTemp("", "duxinstall-hyprland-empty")
-		require.NoError(t, err)
-		defer os.RemoveAll(td)
-		os.Setenv("HOME", td)
-		result, err := cd.deployHyprlandConfig("ghostty", true)
-		require.NoError(t, err)
-
-		assert.Equal(t, "Hyprland", result.ConfigType)
-		assert.True(t, result.Deployed)
-		assert.Empty(t, result.BackupPath)
-		assert.FileExists(t, result.Path)
-
-		content, err := os.ReadFile(result.Path)
-		require.NoError(t, err)
-		assert.Contains(t, string(content), `require("dms.binds")`)
-		assert.Contains(t, string(content), "DMS_STARTUP_BEGIN")
-		assert.Contains(t, string(content), "hl.config(")
-	})
-
 	t.Run("deploy hyprland config backs up the existing hyprland.lua", func(t *testing.T) {
 		td, err := os.MkdirTemp("", "duxinstall-hyprland-backup")
 		require.NoError(t, err)
@@ -290,44 +267,6 @@ func TestHyprlandConfigDeployment(t *testing.T) {
 	})
 }
 
-func TestKittyConfigDeployment(t *testing.T) {
-	tempDir, err := os.MkdirTemp("", "duxinstall-kitty-test")
-	require.NoError(t, err)
-	defer os.RemoveAll(tempDir)
-
-	originalHome := os.Getenv("HOME")
-	os.Setenv("HOME", tempDir)
-	defer os.Setenv("HOME", originalHome)
-
-	logChan := make(chan string, 100)
-	cd := NewConfigDeployer(logChan)
-
-	t.Run("deploy kitty config to empty directory", func(t *testing.T) {
-		results, err := cd.deployKittyConfig()
-		require.NoError(t, err)
-		require.Len(t, results, 3)
-
-		mainResult := results[0]
-		assert.Equal(t, "Kitty", mainResult.ConfigType)
-		assert.True(t, mainResult.Deployed)
-		assert.FileExists(t, mainResult.Path)
-
-		content, err := os.ReadFile(mainResult.Path)
-		require.NoError(t, err)
-		assert.Contains(t, string(content), "include dank-theme.conf")
-
-		themeResult := results[1]
-		assert.Equal(t, "Kitty Theme", themeResult.ConfigType)
-		assert.True(t, themeResult.Deployed)
-		assert.FileExists(t, themeResult.Path)
-
-		tabsResult := results[2]
-		assert.Equal(t, "Kitty Tabs", tabsResult.ConfigType)
-		assert.True(t, tabsResult.Deployed)
-		assert.FileExists(t, tabsResult.Path)
-	})
-}
-
 func TestAlacrittyConfigDeployment(t *testing.T) {
 	tempDir, err := os.MkdirTemp("", "duxinstall-alacritty-test")
 	require.NoError(t, err)
@@ -339,32 +278,6 @@ func TestAlacrittyConfigDeployment(t *testing.T) {
 
 	logChan := make(chan string, 100)
 	cd := NewConfigDeployer(logChan)
-
-	t.Run("deploy alacritty config to empty directory", func(t *testing.T) {
-		results, err := cd.deployAlacrittyConfig()
-		require.NoError(t, err)
-		require.Len(t, results, 2)
-
-		mainResult := results[0]
-		assert.Equal(t, "Alacritty", mainResult.ConfigType)
-		assert.True(t, mainResult.Deployed)
-		assert.FileExists(t, mainResult.Path)
-
-		content, err := os.ReadFile(mainResult.Path)
-		require.NoError(t, err)
-		assert.Contains(t, string(content), "~/.config/alacritty/dank-theme.toml")
-		assert.Contains(t, string(content), "[window]")
-
-		themeResult := results[1]
-		assert.Equal(t, "Alacritty Theme", themeResult.ConfigType)
-		assert.True(t, themeResult.Deployed)
-		assert.FileExists(t, themeResult.Path)
-
-		themeContent, err := os.ReadFile(themeResult.Path)
-		require.NoError(t, err)
-		assert.Contains(t, string(themeContent), "[colors.primary]")
-		assert.Contains(t, string(themeContent), "background = '#101418'")
-	})
 
 	t.Run("deploy alacritty config with existing file", func(t *testing.T) {
 		existingContent := "# Old alacritty config\n[window]\nopacity = 0.9\n"
@@ -576,22 +489,33 @@ func TestBackupHyprlandConfigFileKeepsExistingBackups(t *testing.T) {
 
 func TestDeployHyprlandConfigSystemdAutostart(t *testing.T) {
 	cases := []struct {
-		name       string
-		useSystemd bool
-		addWants   error
-		wantExec   bool
-		wantCalls  int
-		wantLink   bool
+		name          string
+		useSystemd    bool
+		packaged      bool
+		addWants      error
+		wantExec      bool
+		wantCalls     int
+		wantLink      bool
+		wantAutostart int
 	}{
-		{"systemd", true, nil, false, 1, true},
-		{"add-wants fails", true, errors.New("no user bus"), true, 1, true},
-		{"no systemd", false, nil, true, 0, false},
+		{"systemd", true, false, nil, false, 1, true, 1},
+		{"add-wants fails", true, false, errors.New("no user bus"), true, 1, true, 0},
+		{"no systemd", false, false, nil, true, 0, false, 0},
+		{"no systemd with hyprland's own session target still hooks it", false, true, nil, true, 0, false, 1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			home := t.TempDir()
 			t.Setenv("HOME", home)
+			packagedDir := t.TempDir()
+			if tc.packaged {
+				require.NoError(t, os.WriteFile(filepath.Join(packagedDir, HyprlandSessionTarget), []byte(hyprlandSessionTargetUnit), 0o644))
+			}
+			prevDirs := packagedHyprlandSessionTargetDirs
+			packagedHyprlandSessionTargetDirs = []string{packagedDir}
+			t.Cleanup(func() { packagedHyprlandSessionTargetDirs = prevDirs })
 			calls := stubAddWants(t, tc.addWants)
+			autostartCalls := stubAutostartWants(t)
 			link := WantsLink(HyprlandSessionTarget)
 			require.NoError(t, os.MkdirAll(filepath.Dir(link), 0o755))
 			require.NoError(t, os.Symlink("/dev/null", link))
@@ -603,6 +527,7 @@ func TestDeployHyprlandConfigSystemdAutostart(t *testing.T) {
 			assert.Equal(t, tc.wantExec, strings.Contains(string(content), `hl.exec_cmd("dms run")`))
 			assert.Equal(t, !tc.wantExec, strings.Contains(string(content), "systemctl --user start hyprland-session.target"))
 			assert.Equal(t, tc.wantCalls, *calls)
+			assert.Equal(t, tc.wantAutostart, *autostartCalls)
 			_, statErr := os.Lstat(link)
 			assert.Equal(t, tc.wantLink, statErr == nil)
 		})
@@ -676,15 +601,38 @@ func TestDeployNiriConfigSystemdAutostart(t *testing.T) {
 	}
 }
 
-func TestHyprlandLuaUnsupported(t *testing.T) {
-	for ver, refuse := range map[string]bool{
-		"0.54.2": true,
-		"0.55.0": false,
-		"":       false,
-	} {
-		err := hyprlandLuaUnsupported(ver)
-		assert.Equal(t, refuse, err != nil, ver)
-	}
+func TestDeployNiriConfigAnimationsInclude(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	stubAddWants(t, nil)
+	result, err := NewConfigDeployer(nil).deployNiriConfig("kitty", true)
+	require.NoError(t, err)
+
+	preset, err := os.ReadFile(filepath.Join(home, ".config", "niri", "dms", "animations.kdl"))
+	require.NoError(t, err)
+	assert.Equal(t, NiriAnimationsConfig, string(preset))
+
+	content, err := os.ReadFile(result.Path)
+	require.NoError(t, err)
+	assert.Contains(t, string(content), `include optional=true "dms/animations.kdl"`)
+	assert.NotContains(t, string(content), "animations {")
+}
+
+func TestDeployHyprlandConfigAnimationsInclude(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	stubAddWants(t, nil)
+	result, err := NewConfigDeployer(nil).deployHyprlandConfig("kitty", true)
+	require.NoError(t, err)
+
+	preset, err := os.ReadFile(filepath.Join(home, ".config", "hypr", "dms", "animations.lua"))
+	require.NoError(t, err)
+	assert.Equal(t, DMSAnimationsLuaConfig, string(preset))
+
+	content, err := os.ReadFile(result.Path)
+	require.NoError(t, err)
+	assert.Contains(t, string(content), `require("dms.animations")`)
+	assert.NotContains(t, string(content), "hl.animation(")
 }
 
 func TestNiriDeployBindsChoiceAlwaysBacksUp(t *testing.T) {

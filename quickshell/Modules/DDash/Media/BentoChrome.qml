@@ -19,11 +19,13 @@ MediaChromeBase {
     readonly property real artColumnWidth: compact ? contentWidth : Math.round((contentWidth - Theme.spacingXL) * DashMetrics.mediaArtColumnRatio)
     readonly property real deckWidth: compact ? contentWidth : contentWidth - artColumnWidth - Theme.spacingXL
     readonly property real artworkSize: Math.round(Math.min(artColumnWidth, artSize))
-    readonly property bool lyricsShown: root.player.lyricsOpen && root.player.live
+    readonly property bool lyricsShown: root.player.lyricsOpen
     readonly property bool cardBackgrounds: root.player.options?.cardBackgrounds ?? MediaOptions.defaults.cardBackgrounds
     readonly property real cardPadding: cardBackgrounds ? Theme.spacingL : 0
     // The transport takes what the artwork leaves over, so both columns end up about as tall.
-    readonly property real deckFixedHeight: sourceRow.height + titleBlock.height + (seekBlock.visible ? seekBlock.height + Theme.spacingL : 0) + optionGroup.height + cardPadding * 2 + Theme.spacingXL * 2 + Theme.spacingL
+    // seekBlock.visible reads false while a sheet hides the controls, which would resize the transport.
+    readonly property bool seekShown: seekbarEnabled && !!presentation
+    readonly property real deckFixedHeight: sourceRow.height + titleBlock.height + (seekShown ? seekBlock.height + Theme.spacingL : 0) + optionGroup.height + cardPadding * 2 + Theme.spacingXL * 2 + Theme.spacingL
     readonly property real transportSize: Math.round(Math.max(Theme.buttonHeightM, Math.min(DashMetrics.mediaTransportMaxHeight, artworkSize - deckFixedHeight)))
     readonly property real stageWidth: lyricsShown && !compact ? artColumnWidth : artworkSize
     readonly property real stageHeight: lyricsShown && !compact ? Math.max(artworkSize, deck.height) : artworkSize
@@ -207,7 +209,7 @@ MediaChromeBase {
 
                             width: parent.width
                             spacing: Theme.spacingXS
-                            visible: root.seekbarEnabled && !!root.presentation
+                            visible: root.seekShown
                             LayoutMirroring.enabled: false
                             LayoutMirroring.childrenInherit: true
 
@@ -304,7 +306,7 @@ MediaChromeBase {
                                 onClicked: root.player.toggleLyrics(lyricsButton)
                             }
 
-                            MediaTransportButton {
+                            DashTransportButton {
                                 id: shuffleButton
                                 player: root.player
                                 mediaAction: "shuffle"
@@ -319,7 +321,7 @@ MediaChromeBase {
                                 }
                             }
 
-                            MediaTransportButton {
+                            DashTransportButton {
                                 id: repeatButton
                                 player: root.player
                                 mediaAction: "repeat"

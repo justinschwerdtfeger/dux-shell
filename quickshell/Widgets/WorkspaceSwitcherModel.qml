@@ -19,6 +19,7 @@ QtObject {
     property bool showPadding: false
     property int paddingCount: 0
     property bool showSpecial: false
+    property bool showEmpty: false
     property bool reverseScrolling: false
 
     readonly property bool useExtWorkspace: {
@@ -57,7 +58,8 @@ QtObject {
             "occupiedOnly": occupiedOnly,
             "showAllTags": showAllTags,
             "minCount": showPadding ? paddingCount : 0,
-            "showSpecial": showSpecial
+            "showSpecial": showSpecial,
+            "showEmpty": showEmpty
         });
         const slots = slotList(baseList);
         if (CompositorService.ephemeralWorkspaces || !showPadding || CompositorService.supportsPersistentWorkspaces)
@@ -74,7 +76,8 @@ QtObject {
         _slotPool = {};
     }
 
-    // Hyprland creates/destroys workspaces on empty enter/leave; slots keyed by id keep delegate identity so pills animate instead of popping
+    // Hyprland creates/destroys workspaces on empty enter/leave; keyed slots keep delegate identity so pills animate instead of popping.
+    // Slots outlive their workspace, so a leaving pill keeps its record and a returning workspace gets its old delegate back.
     property var _slotPool: ({})
     readonly property Component _slotComponent: Component {
         QtObject {
@@ -91,7 +94,7 @@ QtObject {
     function slotList(raw) {
         const live = {};
         const slots = raw.map(ws => {
-            const key = ws.id !== null && ws.id !== undefined && !ws.special ? ws.id : (ws.special ? "special:" : "name:") + (ws.name ?? "");
+            const key = WorkspaceModel.slotKey(ws);
             let entry = _slotPool[key];
             if (!entry) {
                 entry = {
@@ -108,11 +111,18 @@ QtObject {
             live[key] = true;
             return entry.slot;
         });
+        // a slot is destroyed only after its key has been gone longer than any exit animation lasts
+        const now = Date.now();
         for (const key in _slotPool) {
+            const entry = _slotPool[key];
             if (live[key])
-                continue;
-            _slotPool[key].slot.destroy();
-            delete _slotPool[key];
+                entry.missingSince = 0;
+            else if (!entry.missingSince)
+                entry.missingSince = now;
+            else if (now - entry.missingSince > Timing.settleSlow) {
+                entry.slot.destroy();
+                delete _slotPool[key];
+            }
         }
         return slots;
     }
@@ -210,7 +220,7 @@ QtObject {
     property real _mouseAccumulator: 0
     property bool _scrollInProgress: false
     readonly property Timer _scrollCooldown: Timer {
-        interval: 100
+        interval: Timing.settleShort
         onTriggered: root._scrollInProgress = false
     }
 
@@ -218,6 +228,8 @@ QtObject {
         if (_scrollInProgress)
             return;
         const delta = wheel.angleDelta.y;
+        if (delta === 0)
+            return;
         const isTouchpad = WheelInput.isTouchpad(wheel);
         const reverse = reverseScrolling ? -1 : 1;
 

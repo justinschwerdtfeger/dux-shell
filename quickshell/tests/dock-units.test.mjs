@@ -7,7 +7,7 @@ const config = vm.createContext({});
 vm.runInContext(readFileSync(new URL("../Common/settings/DockConfig.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), config);
 const plain = value => JSON.parse(JSON.stringify(value));
 
-const widgets = [{ id: "clock", widgetId: "clock" }, { id: "apps", widgetId: "appsDock" }, { id: "hidden", widgetId: "cpuUsage", enabled: false }, { id: "launcher", widgetId: "dockLauncher" }, { id: "trash", widgetId: "dockTrash" }];
+const widgets = [{ id: "clock", widgetId: "clock" }, { id: "apps", widgetId: "appsDock" }, { id: "hidden", widgetId: "sysmon", enabled: false }, { id: "launcher", widgetId: "dockLauncher" }, { id: "trash", widgetId: "dockTrash" }];
 const apps = [
     { uniqueKey: "launcher_button", type: "launcher", appId: "__LAUNCHER__", isPinned: true },
     { uniqueKey: "pinned_a", type: "pinned", appId: "a", isPinned: true },
@@ -90,9 +90,9 @@ test("drop target follows the leading edge so a wide unit can pass a narrow one 
 
 test("a dock shown only in the overview resolves onto an edge no enabled dock holds", () => {
     const screen = { name: "eDP-1" };
-    const overviewOnly = { ...config.create("dock", "Dock"), openOnOverview: true };
+    const overviewOnly = { ...config.create("dock", "Dock"), enabled: false, openOnOverview: true };
     assert.equal(config.resolveEdge([overviewOnly], screen, [screen], "bottom"), overviewOnly);
-    assert.equal(config.resolveEdge([config.create("dock", "Dock")], screen, [screen], "bottom"), null);
+    assert.equal(config.resolveEdge([{ ...config.create("dock", "Dock"), enabled: false }], screen, [screen], "bottom"), null);
     const enabled = { ...config.create("second", "Second"), enabled: true };
     assert.equal(config.resolveEdge([overviewOnly, enabled], screen, [screen], "bottom"), enabled);
 });

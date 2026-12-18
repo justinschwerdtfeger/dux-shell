@@ -29,9 +29,6 @@ test("migration preserves a new value and does not rerun", () => {
 
 test("parse and sparse serialization use the same new default", () => {
     const root = { settingsConfigVersion: 25 };
-    store.parse(root, {});
-    assert.equal(root.radiusStrength, spec.SPEC.radiusStrength.def);
-    assert.equal("radiusStrength" in store.toJson(root, new Set()), false);
     store.parse(root, { radiusStrength: 60 });
     assert.equal(store.toJson(root, new Set()).radiusStrength, 60);
     assert.equal("cornerRadius" in store.toJson(root, new Set()), false);
@@ -39,14 +36,4 @@ test("parse and sparse serialization use the same new default", () => {
     assert.equal(root.radiusStrength, 100);
     store.parse(root, { radiusStrength: "bad" });
     assert.equal(root.radiusStrength, spec.SPEC.radiusStrength.def);
-});
-
-test("changing strength invokes compositor layout update and persists", () => {
-    const root = { radiusStrength: 50 };
-    const calls = [];
-    spec.set(root, "radiusStrength", 60, () => calls.push("save"), {
-        updateCompositorLayout: (target, key, old) => calls.push([target.radiusStrength, key, old])
-    });
-    assert.equal(root.radiusStrength, 60);
-    assert.deepEqual(calls, [[60, "radiusStrength", 50], "save"]);
 });

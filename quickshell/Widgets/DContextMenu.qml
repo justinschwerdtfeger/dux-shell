@@ -22,16 +22,14 @@ Item {
     property string layerNamespace: "dms:context-menu"
     property real menuMargin: Theme.spacingS
     property real minMenuWidth: Theme.fieldDefaultWidth
-    property real itemHeight: DCommon.Style.menuRowHeight
-    property real menuPadding: Theme.spacingXS
-    property real itemIconSize: DCommon.Style.menuItemIconSize
-    property real itemFontSize: Theme.fontSizeSmall
-    property real itemPadding: Theme.spacingM
-    property real itemSpacing: Theme.spacingM
-    property real itemRadius: Theme.cornerRadiusM
+    property real menuPadding: DCommon.Style.spacingXS
+    readonly property real menuRadius: DCommon.Style.cornerRadiusL
     property bool keyboardNavigable: false
     property var transientSurfaceTracker: null
     property var targetScreen: null
+    property var targetWindow: null
+    property Item inlineHost: null
+    readonly property bool isPopupMode: targetWindow !== null && !inlineHost
     property real anchorX: 0
     property real anchorY: 0
     property real originX: 0
@@ -41,12 +39,26 @@ Item {
     property bool renderActive: false
     property int selectedMenuIndex: -1
     property bool keyboardNavigation: false
-    readonly property alias contextWindow: menuWindow
+    readonly property var surface: isPopupMode || inlineHost ? null : IdleSurfaces.surfaceFor("context-menu", targetScreen?.name ?? "")
+    readonly property Item hostItem: {
+        if (!renderActive)
+            return null;
+        return inlineHost ?? (isPopupMode ? popupLoader.item?.contentItem : surface?.hostItem) ?? null;
+    }
+    readonly property bool attached: hostItem !== null
+    readonly property var contextWindow: attached ? (inlineHost ? targetWindow : isPopupMode ? popupLoader.item : surface) : null
+    readonly property var blurRegion: menuBlur.effectiveRegion
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: root.keyboardNavigable && root.renderActive && !PopoutManager.screenshotActive && !CompositorService.useHyprlandFocusGrab
+        windowItem: root.contextWindow?.contentItem ?? null
+    }
+    readonly property int surfaceKeyboardFocus: keyboardFocusState.focus
     readonly property alias customContentItem: customContentLoader.item
-    readonly property bool blurActive: renderActive && openState && BlurService.enabled
+    readonly property bool blurActive: !inlineHost && renderActive && openState && BlurService.enabled
 
-    readonly property real maxMenuWidth: Math.max(0, (targetScreen?.width ?? Theme.launcherWidthMicro) - menuMargin * 2)
-    readonly property real maxMenuHeight: Math.max(0, (targetScreen?.height ?? Theme.launcherHeightDefault) - menuMargin * 2)
+    readonly property real maxMenuWidth: Math.max(0, (targetWindow ? targetWindow.width : (targetScreen?.width ?? Theme.launcherWidthMicro)) - menuMargin * 2)
+    readonly property real maxMenuHeight: Math.max(0, (targetWindow ? targetWindow.height : (targetScreen?.height ?? Theme.launcherHeightDefault)) - menuMargin * 2)
     readonly property string longestMenuText: {
         let longest = "";
         for (const menuItem of menuItems) {
@@ -57,7 +69,8 @@ Item {
         return longest;
     }
     readonly property bool hasTrailingIcons: menuItems.some(menuItem => !!menuItem.trailingIcon)
-    readonly property real naturalMenuWidth: customContent ? Math.max(minMenuWidth, customContentWidth) : Math.max(minMenuWidth, menuTextMetrics.width + Theme.iconSize + menuPadding * 2 + itemPadding * 2 + itemSpacing + (hasTrailingIcons ? itemIconSize + itemSpacing : 0))
+    readonly property real rowIconWidth: DCommon.Style.menuItemIconSize + DCommon.Style.spacingM
+    readonly property real naturalMenuWidth: customContent ? Math.max(minMenuWidth, customContentWidth) : Math.max(minMenuWidth, Math.ceil(menuTextMetrics.width) + menuPadding * 2 + DCommon.Style.spacingM * 2 + rowIconWidth + (hasTrailingIcons ? rowIconWidth : 0))
     readonly property real effectiveMenuWidth: Math.max(0, Math.min(maxMenuWidth, naturalMenuWidth))
     readonly property real naturalMenuHeight: (customContent ? customContentLoader.implicitHeight : menuItemsHeight()) + menuPadding * 2
     readonly property real effectiveMenuHeight: Math.min(maxMenuHeight, naturalMenuHeight)
@@ -65,9 +78,6 @@ Item {
     readonly property int visibleItemCount: menuItems.filter(menuItem => isSelectable(menuItem)).length
 
     signal backdropRightClicked(real x, real y)
-
-    onRenderActiveChanged: transientSurfaceTracker?.setActive(root, renderActive, contextWindow)
-    Component.onDestruction: transientSurfaceTracker?.unregister(root)
 
     Connections {
         target: root.transientSurfaceTracker
@@ -81,7 +91,7 @@ Item {
     StyledTextMetrics {
         id: menuTextMetrics
         text: root.longestMenuText
-        font.pixelSize: root.itemFontSize
+        font.pixelSize: DCommon.Style.fontSizeMedium
     }
 
     function menuItemsHeight() {
@@ -89,8 +99,6 @@ Item {
         let h = 0;
         for (const menuItem of shown)
             h += itemHeightFor(menuItem);
-        if (shown.length > 1)
-            h += (shown.length - 1) * Theme.groupedListGap;
         return h;
     }
 
@@ -103,16 +111,15 @@ Item {
             return 0;
         switch (menuItem.type) {
         case "separator":
-            return Theme.spacingXS + Theme.dividerWidth;
+            return DCommon.Style.menuDividerHeight;
         case "component":
             return menuItem.height ?? 0;
         default:
-            return itemHeight;
+            return DCommon.Style.menuRowHeight;
         }
     }
 
-    function open(screen, x, y, fromKeyboard) {
-        targetScreen = screen;
+    function _finishOpen(x, y, fromKeyboard) {
         anchorX = x;
         anchorY = y;
         originX = x;
@@ -127,6 +134,30 @@ Item {
                 keyboardHandler.forceActiveFocus();
             ensureSelectedVisible();
         });
+    }
+
+    function open(screen, x, y, fromKeyboard) {
+        targetWindow = null;
+        targetScreen = screen;
+        _finishOpen(x, y, fromKeyboard);
+    }
+
+    function openInWindow(win, x, y, fromKeyboard) {
+        if (!win)
+            return;
+        targetScreen = null;
+        targetWindow = win;
+        _finishOpen(x, y, fromKeyboard);
+    }
+
+    function openAtItem(item, x, y, fromKeyboard) {
+        if (!item)
+            return;
+        const win = item.QsWindow?.window ?? null;
+        if (!win)
+            return;
+        const pos = item.mapToItem(null, x, y);
+        openInWindow(win, pos.x, pos.y, fromKeyboard);
     }
 
     function openFromBar(anchor) {
@@ -222,49 +253,100 @@ Item {
             activate(menuItems[index]);
     }
 
-    PanelWindow {
+    function handleKeyEvent(event) {
+        return false;
+    }
+
+    function handleKey(event) {
+        if (!openState || handleKeyEvent(event))
+            return;
+        switch (event.key) {
+        case Qt.Key_Down:
+            selectNext();
+            event.accepted = true;
+            return;
+        case Qt.Key_Up:
+            selectPrevious();
+            event.accepted = true;
+            return;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            activateSelected();
+            event.accepted = true;
+            return;
+        case Qt.Key_Escape:
+        case Qt.Key_Left:
+            hide();
+            event.accepted = true;
+            return;
+        }
+    }
+
+    onRenderActiveChanged: transientSurfaceTracker?.setActive(root, renderActive, contextWindow)
+    // contextWindow can update after renderActive's handler has run.
+    onContextWindowChanged: transientSurfaceTracker?.setActive(root, renderActive, contextWindow)
+    // A host maps its window from childrenChanged, which Qt emits before the item leaves its old window.
+    onHostItemChanged: {
+        menuWindow.parent = null;
+        menuWindow.parent = hostItem ?? root;
+    }
+    Component.onDestruction: transientSurfaceTracker?.unregister(root)
+
+    Loader {
+        id: popupLoader
+        active: root.isPopupMode && root.renderActive
+        sourceComponent: PopupWindow {
+            anchor.window: root.targetWindow
+            anchor.rect: Qt.rect(0, 0, 1, 1)
+            anchor.edges: Edges.Top | Edges.Left
+            anchor.gravity: Edges.Bottom | Edges.Right
+            anchor.adjustment: PopupAdjustment.None
+            implicitWidth: root.targetWindow ? root.targetWindow.width : 0
+            implicitHeight: root.targetWindow ? root.targetWindow.height : 0
+            color: "transparent"
+            visible: root.renderActive
+            grabFocus: true
+            BackgroundEffect.blurRegion: root.blurActive ? root.blurRegion : null
+            onVisibleChanged: {
+                if (!visible && root.renderActive) {
+                    root.openState = false;
+                    root.renderActive = false;
+                }
+            }
+            Component.onDestruction: {
+                if (menuWindow.parent === contentItem)
+                    menuWindow.parent = root;
+            }
+        }
+    }
+
+    Item {
         id: menuWindow
 
-        screen: root.targetScreen
-        visible: root.renderActive
-        color: "transparent"
-
-        WlrLayershell.namespace: root.layerNamespace
-        WlrLayershell.layer: WlrLayershell.Overlay
-        WlrLayershell.exclusiveZone: -1
-
-        WlrLayershell.keyboardFocus: {
-            if (!root.keyboardNavigable || !root.renderActive)
-                return WlrKeyboardFocus.None;
-            if (PopoutManager.screenshotActive || CompositorService.useHyprlandFocusGrab)
-                return WlrKeyboardFocus.None;
-            return WlrKeyboardFocus.Exclusive;
-        }
-
-        anchors {
-            top: true
-            left: true
-            right: true
-            bottom: true
-        }
+        readonly property var host: root
+        anchors.fill: parent
+        z: root.inlineHost ? 1 : 0
 
         WindowBlur {
-            targetWindow: menuWindow
+            id: menuBlur
+            targetWindow: root.isPopupMode ? popupLoader.item : root.surface
+            applyToWindow: false
             surfaceColor: menuContainer.color
             blurX: root.blurActive ? menuContainer.x + openScaleTransform.origin.x * (1 - menuContainer.openScale) : 0
             blurY: root.blurActive ? menuContainer.y + openScaleTransform.origin.y * (1 - menuContainer.openScale) : 0
             blurWidth: root.blurActive ? menuContainer.width * menuContainer.openScale : 0
             blurHeight: root.blurActive ? menuContainer.height * menuContainer.openScale : 0
-            blurRadius: Theme.windowRadius * menuContainer.openScale
+            blurRadius: root.menuRadius * menuContainer.openScale
         }
 
         MouseArea {
             anchors.fill: parent
             z: -1
             enabled: root.renderActive
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            onPressed: mouse => mouse.accepted = true
             onClicked: mouse => {
-                if (mouse.button === Qt.RightButton) {
+                if (mouse.button === Qt.RightButton && !root.isPopupMode && !root.inlineHost) {
                     root.backdropRightClicked(mouse.x, mouse.y);
                     return;
                 }
@@ -277,28 +359,7 @@ Item {
             anchors.fill: parent
             focus: root.keyboardNavigable && root.openState
 
-            Keys.onPressed: event => {
-                switch (event.key) {
-                case Qt.Key_Down:
-                    root.selectNext();
-                    event.accepted = true;
-                    return;
-                case Qt.Key_Up:
-                    root.selectPrevious();
-                    event.accepted = true;
-                    return;
-                case Qt.Key_Return:
-                case Qt.Key_Enter:
-                    root.activateSelected();
-                    event.accepted = true;
-                    return;
-                case Qt.Key_Escape:
-                case Qt.Key_Left:
-                    root.hide();
-                    event.accepted = true;
-                    return;
-                }
-            }
+            Keys.onPressed: event => root.handleKey(event)
 
             Rectangle {
                 id: menuContainer
@@ -316,10 +377,10 @@ Item {
                 }
                 width: root.effectiveMenuWidth
                 height: root.effectiveMenuHeight
-                color: Theme.readableSurface
-                radius: Theme.windowRadius
-                border.color: BlurService.borderColor
-                border.width: BlurService.borderWidth
+                color: Theme.readableSurfaceHigh
+                radius: root.menuRadius
+                border.color: BlurService.standaloneBorderColor
+                border.width: BlurService.standaloneBorderWidth
                 opacity: root.openState ? 1 : 0
                 transform: Scale {
                     id: openScaleTransform
@@ -333,7 +394,7 @@ Item {
 
                 Behavior on openScale {
                     NumberAnimation {
-                        duration: SettingsData.reduceMotion ? 0 : Theme.expressiveDurations.expressiveFastSpatial
+                        duration: Theme.reduceMotion ? 0 : Theme.expressiveDurations.expressiveDefaultSpatial
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
                     }
@@ -342,9 +403,9 @@ Item {
                 Behavior on height {
                     enabled: root.openState
                     NumberAnimation {
-                        duration: SettingsData.reduceMotion ? 0 : Theme.expressiveDurations.expressiveFastSpatial
+                        duration: Theme.reduceMotion ? 0 : Theme.expressiveDurations.expressiveDefaultSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.expressiveCurves.emphasizedDecel
+                        easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
                     }
                 }
 
@@ -353,8 +414,9 @@ Item {
                     enabled: menuContainer.opacity > 0
                     NumberAnimation {
                         id: closeFade
-                        duration: SettingsData.reduceMotion ? 0 : Theme.shortDuration
-                        easing.type: Theme.emphasizedEasing
+                        duration: Theme.reduceMotion ? 0 : Theme.expressiveDurations.expressiveFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
                         onRunningChanged: {
                             if (!running && !root.openState)
                                 root.renderActive = false;
@@ -381,10 +443,12 @@ Item {
                     boundsBehavior: Flickable.StopAtBounds
                     interactive: root.menuScrolls
 
-                    Column {
+                    DMenuRows {
                         id: menuColumn
                         width: menuFlickable.width
-                        spacing: Theme.groupedListGap
+                        inset: root.menuPadding
+                        outerRadius: Math.max(0, root.menuRadius - inset)
+                        innerRadius: Math.min(DCommon.Style.cornerRadiusS, outerRadius)
 
                         Loader {
                             id: customContentLoader
@@ -406,6 +470,7 @@ Item {
                                 readonly property bool isSeparator: modelData.type === "separator"
                                 readonly property bool isComponent: modelData.type === "component"
                                 readonly property int itemIndex: root.menuItems.slice(0, index).filter(menuItem => root.isSelectable(menuItem)).length
+                                readonly property real indent: modelData?.indent ?? 0
 
                                 width: menuColumn.width
                                 height: root.itemHeightFor(modelData)
@@ -417,95 +482,27 @@ Item {
                                     sourceComponent: menuItemDelegate.modelData.component ?? null
                                 }
 
-                                Rectangle {
+                                DMenuDivider {
                                     visible: menuItemDelegate.isSeparator
-                                    width: parent.width - Theme.spacingS * 2
-                                    height: Theme.outlineWidth
-                                    anchors.centerIn: parent
-                                    color: Theme.outlineHeavy
                                 }
 
-                                Rectangle {
-                                    id: menuRow
-                                    readonly property bool selected: root.keyboardNavigation && root.selectedMenuIndex === menuItemDelegate.itemIndex
-                                    readonly property bool destructive: menuItemDelegate.modelData?.isDestructive ?? false
-                                    readonly property bool itemEnabled: menuItemDelegate.modelData?.enabled !== false
-                                    readonly property color contentColor: {
-                                        if (!itemEnabled)
-                                            return Theme.onSurface_38;
-                                        if (destructive)
-                                            return Theme.error;
-                                        return selected ? Theme.onTertiaryContainer : Theme.onSurface;
-                                    }
-                                    readonly property color iconColor: itemEnabled && !destructive && !selected ? Theme.onSurfaceVariant : contentColor
+                                DMenuItem {
                                     visible: !menuItemDelegate.isSeparator && !menuItemDelegate.isComponent
-                                    anchors.fill: parent
-                                    anchors.leftMargin: menuItemDelegate.modelData?.indent ?? 0
-                                    radius: root.itemRadius
-                                    color: {
-                                        if (!itemEnabled)
-                                            return "transparent";
-                                        if (destructive)
-                                            return selected ? Theme.errorSelected : itemMouseArea.containsMouse ? Theme.errorHover : "transparent";
-                                        return selected ? Theme.tertiaryContainer : itemMouseArea.pressed ? Theme.withAlpha(Theme.onSurface, Theme.stateLayerPressed) : itemMouseArea.containsMouse ? Theme.withAlpha(Theme.onSurface, Theme.stateLayerHover) : "transparent";
+                                    x: menuItemDelegate.indent
+                                    width: parent.width - menuItemDelegate.indent
+                                    enabled: menuItemDelegate.modelData?.enabled !== false
+                                    danger: menuItemDelegate.modelData?.isDestructive ?? false
+                                    highlighted: root.keyboardNavigation && root.selectedMenuIndex === menuItemDelegate.itemIndex
+                                    iconName: menuItemDelegate.modelData?.icon ?? ""
+                                    text: menuItemDelegate.modelData.text || ""
+                                    trailingIconName: menuItemDelegate.modelData?.trailingIcon ?? ""
+                                    onHoveredChanged: {
+                                        if (!hovered)
+                                            return;
+                                        root.keyboardNavigation = false;
+                                        root.selectedMenuIndex = menuItemDelegate.itemIndex;
                                     }
-
-                                    Row {
-                                        anchors.left: parent.left
-                                        anchors.leftMargin: root.itemPadding
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: root.itemPadding
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: root.itemSpacing
-
-                                        DIcon {
-                                            name: menuItemDelegate.modelData?.icon ?? ""
-                                            size: root.itemIconSize
-                                            color: menuRow.iconColor
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-
-                                        StyledText {
-                                            text: menuItemDelegate.modelData.text || ""
-                                            font.pixelSize: root.itemFontSize
-                                            color: menuRow.contentColor
-                                            font.weight: Theme.fontWeight
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            elide: Text.ElideRight
-                                            width: parent.width - (root.itemIconSize + root.itemSpacing) * (trailingIcon.visible ? 2 : 1)
-                                        }
-                                    }
-
-                                    DIcon {
-                                        id: trailingIcon
-                                        visible: name !== ""
-                                        name: menuItemDelegate.modelData?.trailingIcon ?? ""
-                                        size: root.itemIconSize
-                                        color: menuRow.iconColor
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: root.itemPadding
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-
-                                    DRipple {
-                                        id: menuItemRipple
-                                        rippleColor: menuRow.contentColor
-                                        cornerRadius: root.itemRadius
-                                    }
-
-                                    MouseArea {
-                                        id: itemMouseArea
-                                        anchors.fill: parent
-                                        enabled: menuRow.itemEnabled
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onEntered: {
-                                            root.keyboardNavigation = false;
-                                            root.selectedMenuIndex = menuItemDelegate.itemIndex;
-                                        }
-                                        onPressed: mouse => menuItemRipple.trigger(mouse.x, mouse.y)
-                                        onClicked: root.activate(menuItemDelegate.modelData)
-                                    }
+                                    onClicked: root.activate(menuItemDelegate.modelData)
                                 }
                             }
                         }

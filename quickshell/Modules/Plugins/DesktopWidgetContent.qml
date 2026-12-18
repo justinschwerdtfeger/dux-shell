@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Common
 import qs.Services
-import qs.Modules.BuiltinDesktopPlugins
 import qs.Modules.Lock.Widgets
 
 Loader {
@@ -20,9 +19,9 @@ Loader {
     readonly property var activeComponent: {
         switch (pluginId) {
         case "desktopClock":
-            return clockComponent;
+            return Qt.createComponent("../BuiltinDesktopPlugins/DesktopClockWidget.qml");
         case "systemMonitor":
-            return systemMonitorComponent;
+            return Qt.createComponent("../BuiltinDesktopPlugins/SystemMonitorWidget.qml");
         case "lockDate":
             return lockDateComponent;
         case "lockAuth":
@@ -45,14 +44,6 @@ Loader {
     readonly property real contentDefaultWidth: item?.defaultWidth ?? ((item?.implicitWidth ?? 0) > 0 ? item.implicitWidth : 280)
     readonly property real contentDefaultHeight: item?.defaultHeight ?? ((item?.implicitHeight ?? 0) > 0 ? item.implicitHeight : 180)
     readonly property bool acceptsKeyboardFocus: item?.acceptsKeyboardFocus ?? false
-
-    property Component clockComponent: Component {
-        DesktopClockWidget {}
-    }
-
-    property Component systemMonitorComponent: Component {
-        SystemMonitorWidget {}
-    }
 
     property Component lockDateComponent: Component {
         LockDateWidget {}
@@ -85,18 +76,6 @@ Loader {
     }
 
     sourceComponent: activeComponent
-    // The lock surface is presented as one frame, so its widgets must not fade in after the background.
-    opacity: lockScreen ? 1 : 0
-
-    NumberAnimation {
-        id: revealFade
-        target: root
-        property: "opacity"
-        from: 0
-        to: 1
-        duration: Theme.mediumDuration
-        easing.type: Theme.standardEasing
-    }
 
     QtObject {
         id: instanceScopedPluginService
@@ -138,8 +117,6 @@ Loader {
     onLoaded: {
         if (!item)
             return;
-        if (!lockScreen)
-            revealFade.restart();
         if (item.pluginService !== undefined)
             item.pluginService = instanceScopedPluginService;
         if (item.pluginId !== undefined)

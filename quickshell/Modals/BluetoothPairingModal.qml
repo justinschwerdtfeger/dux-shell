@@ -340,32 +340,13 @@ DModal {
 
                             Behavior on color {
                                 ColorAnimation {
-                                    duration: Theme.shortDuration
-                                    easing.type: Theme.standardEasing
+                                    duration: Theme.expressiveDurations.expressiveFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
                                 }
                             }
                         }
                     }
-                }
-            }
-
-            DActionButton {
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.topMargin: Theme.spacingM
-                anchors.rightMargin: Theme.spacingM
-                iconName: "close"
-                Accessible.name: I18n.tr("Cancel")
-                iconSize: Theme.iconSize - 4
-                iconColor: Theme.surfaceText
-                onClicked: () => {
-                    if (token) {
-                        DMSService.bluetoothCancelPairing(token);
-                    }
-                    close();
-                    token = "";
-                    pinInput = "";
-                    passkeyInput = "";
                 }
             }
         }

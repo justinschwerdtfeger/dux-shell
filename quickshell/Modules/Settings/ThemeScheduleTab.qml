@@ -23,6 +23,8 @@ Item {
     }
     readonly property bool scheduled: mode === "time" || mode === "location"
     readonly property bool ownSchedule: scheduled && !SessionData.themeModeShareGammaSettings
+    readonly property bool darkMode: !SessionData.isLightMode
+    readonly property bool pureBlack: SettingsData.darkSurfaceStyle === "black"
 
     function setMode(value) {
         switch (value) {
@@ -44,80 +46,138 @@ Item {
         SessionData.setThemeModeAutoEnabled(false);
     }
 
-    SettingsPage {
-        SettingsCard {
-            tab: "theme"
-            tags: ["light", "dark", "mode", "appearance", "automatic", "schedule", "sunrise", "sunset", "matugen", "smart", "wallpaper", "brightness"]
-            settingKey: "themeSchedule"
+    function setDarkSurfaceStyle(value) {
+        if (SettingsData.darkSurfaceStyle === value)
+            return;
+        Theme.screenTransition();
+        SettingsData.set("darkSurfaceStyle", value);
+    }
 
-            SettingsToggleRow {
+    SettingsPage {
+        SettingsDeferred {
+            SettingsCard {
                 tab: "theme"
                 tags: ["light", "dark", "mode"]
-                settingKey: "themeScheduleDarkMode"
+                settingKey: "themeMode"
                 iconName: "dark_mode"
-                text: I18n.tr("Dark mode")
-                checked: !SessionData.isLightMode
-                onToggled: toggled => {
-                    if (toggled === !SessionData.isLightMode)
-                        return;
-                    Theme.screenTransition();
-                    Theme.setLightMode(!toggled);
+
+                SettingsToggleRow {
+                    tab: "theme"
+                    tags: ["light", "dark", "mode"]
+                    settingKey: "themeScheduleDarkMode"
+                    iconName: "dark_mode"
+                    text: I18n.tr("Dark mode")
+                    checked: root.darkMode
+                    onToggled: toggled => {
+                        if (toggled === root.darkMode)
+                            return;
+                        Theme.screenTransition();
+                        Theme.setLightMode(!toggled);
+                    }
                 }
             }
+        }
 
-            SettingsButtonGroupRow {
+        SettingsDeferred {
+            SettingsCard {
                 tab: "theme"
-                tags: ["automatic", "schedule", "location", "sunrise", "sunset", "wallpaper", "matugen"]
-                settingKey: "themeModeAutoEnabled"
-                text: I18n.tr("Automatic control")
-                model: root.modeLabels
-                currentIndex: Math.max(0, root.modes.indexOf(root.mode))
-                onSelectionChanged: (index, selected) => {
-                    if (!selected)
-                        return;
-                    root.setMode(root.modes[index]);
+                tags: ["dark", "black", "pure", "amoled", "oled", "surface", "background"]
+                title: I18n.tr("Options")
+                settingKey: "darkSurfaceStyle"
+                iconName: "contrast"
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["dark", "standard", "gray", "grey", "surface"]
+                    settingKey: "darkSurfaceStandard"
+                    title: I18n.tr("Standard", "dark theme style option")
+                    iconName: root.pureBlack ? "radio_button_unchecked" : "radio_button_checked"
+                    iconColor: root.pureBlack ? Theme.surfaceVariantText : Theme.primary
+                    clickable: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.checkable: true
+                    Accessible.checked: !root.pureBlack
+                    onClicked: root.setDarkSurfaceStyle("standard")
+                }
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["dark", "black", "pure", "amoled", "oled", "true black", "surface", "background"]
+                    settingKey: "darkSurfaceBlack"
+                    title: I18n.tr("Black", "dark theme style option")
+                    iconName: root.pureBlack ? "radio_button_checked" : "radio_button_unchecked"
+                    iconColor: root.pureBlack ? Theme.primary : Theme.surfaceVariantText
+                    clickable: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.checkable: true
+                    Accessible.checked: root.pureBlack
+                    onClicked: root.setDarkSurfaceStyle("black")
                 }
             }
+        }
 
-            SettingsToggleRow {
+        SettingsDeferred {
+            SettingsCard {
                 tab: "theme"
-                tags: ["gamma", "night", "share", "schedule"]
-                settingKey: "themeModeShareGammaSettings"
-                visible: root.scheduled
-                text: I18n.tr("Share gamma control settings")
-                description: SessionData.themeModeShareGammaSettings ? I18n.tr("Using shared settings from Gamma Control") : ""
-                checked: SessionData.themeModeShareGammaSettings
-                onToggled: checked => SessionData.setThemeModeShareGammaSettings(checked)
-            }
+                tags: ["light", "dark", "mode", "appearance", "automatic", "schedule", "sunrise", "sunset", "matugen", "smart", "wallpaper", "brightness"]
+                title: I18n.tr("Schedule", "noun, time based light and dark theme switching mode")
+                settingKey: "themeSchedule"
 
-            SettingsTimeRow {
-                visible: root.ownSchedule && root.mode === "time"
-                is24Hour: SettingsData.use24HourClock
-                startTitle: I18n.tr("Dark mode starts")
-                startHour: SessionData.themeModeStartHour
-                startMinute: SessionData.themeModeStartMinute
-                endTitle: I18n.tr("Light mode starts")
-                endHour: SessionData.themeModeEndHour
-                endMinute: SessionData.themeModeEndMinute
-                onStartChanged: (hour, minute) => {
-                    SessionData.setThemeModeStartHour(hour);
-                    SessionData.setThemeModeStartMinute(minute);
+                SettingsButtonGroupRow {
+                    tab: "theme"
+                    tags: ["automatic", "schedule", "location", "sunrise", "sunset", "wallpaper", "matugen"]
+                    settingKey: "themeModeAutoEnabled"
+                    text: I18n.tr("Automatic control")
+                    model: root.modeLabels
+                    currentIndex: Math.max(0, root.modes.indexOf(root.mode))
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        root.setMode(root.modes[index]);
+                    }
                 }
-                onEndChanged: (hour, minute) => {
-                    SessionData.setThemeModeEndHour(hour);
-                    SessionData.setThemeModeEndMinute(minute);
+
+                SettingsToggleRow {
+                    tab: "theme"
+                    tags: ["gamma", "night", "share", "schedule"]
+                    settingKey: "themeModeShareGammaSettings"
+                    visible: root.scheduled
+                    text: I18n.tr("Share gamma control settings")
+                    description: SessionData.themeModeShareGammaSettings ? I18n.tr("Using shared settings from Gamma Control") : ""
+                    checked: SessionData.themeModeShareGammaSettings
+                    onToggled: checked => SessionData.setThemeModeShareGammaSettings(checked)
                 }
-            }
 
-            SettingsLocationSection {
-                visible: root.ownSchedule && root.mode === "location"
-            }
+                SettingsTimeRow {
+                    dialogHost: root.parentModal?.dialogHostFor(root) ?? null
+                    visible: root.ownSchedule && root.mode === "time"
+                    is24Hour: SettingsData.use24HourClock
+                    startTitle: I18n.tr("Dark mode starts")
+                    startHour: SessionData.themeModeStartHour
+                    startMinute: SessionData.themeModeStartMinute
+                    endTitle: I18n.tr("Light mode starts")
+                    endHour: SessionData.themeModeEndHour
+                    endMinute: SessionData.themeModeEndMinute
+                    onStartChanged: (hour, minute) => {
+                        SessionData.setThemeModeStartHour(hour);
+                        SessionData.setThemeModeStartMinute(minute);
+                    }
+                    onEndChanged: (hour, minute) => {
+                        SessionData.setThemeModeEndHour(hour);
+                        SessionData.setThemeModeEndMinute(minute);
+                    }
+                }
 
-            SettingsRow {
-                iconName: "schedule"
-                title: I18n.tr("Next Transition")
-                subtitle: Format.formatIsoTime(SessionData.themeModeNextTransition)
-                visible: root.scheduled && SessionData.themeModeNextTransition !== ""
+                SettingsLocationSection {
+                    visible: root.ownSchedule && root.mode === "location"
+                }
+
+                SettingsRow {
+                    iconName: "schedule"
+                    title: I18n.tr("Next Transition")
+                    subtitle: Format.formatIsoTime(SessionData.themeModeNextTransition)
+                    visible: root.scheduled && SessionData.themeModeNextTransition !== ""
+                }
             }
         }
     }

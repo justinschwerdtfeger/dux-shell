@@ -6,6 +6,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
+import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
 import qs.Modules.DDash.Overview
 
@@ -13,32 +14,57 @@ DPopout {
     id: root
 
     layerNamespace: "dms:dash"
-    fullHeightSurface: true
     contentHandlesKeys: true
     closesWithSource: false
-    resizeCurve: Theme.expressiveCurves.standard
-    resizeDuration: Theme.expressiveDurations.expressiveFastSpatial
     resizeMotion: true
     resizing: contentLoader.item?.panelResizing ?? false
-    surfacePadding: PopoutMetrics.editOverflow * 2
     inputMargin: editGutter * 2
     hoverDismissSuspended: editMode
-    onOpened: contentFocusTimer.restart()
-
-    Timer {
-        id: contentFocusTimer
-        interval: 0
-        onTriggered: {
-            if (root.shouldBeVisible)
-                root.contentLoader.item?.focusInitial();
-        }
-    }
+    leftOverflow: dock.leftOverflow
+    rightOverflow: dock.rightOverflow
+    sideTopOverflow: dock.sideTopOverflow
+    sideBottomOverflow: dock.sideBottomOverflow
+    sideBlurItem: contentLoader.item?.dockedBlurItem ?? null
+    sideBlurRadius: surfaceRadius
 
     property bool dashVisible: false
     property var triggerScreen: null
     property string currentTabId: DashRegistry.defaultTabId
     property string detailTabId: ""
     property bool editMode: false
+    readonly property DashEditSession editSession: DashEditSession {
+        active: root.editMode
+        pageId: root.activeTabId
+        dockGap: dock.gap
+        panel: dock.fits || (dock.popover && root.popupHeight - (root.contentLoader.item?.horizontalChromeHeight ?? 0) >= CcMetrics.widgetPopoverMinHeight + CcMetrics.sheetPadding * 2)
+    }
+    readonly property bool docked: dock.fits
+    readonly property bool usesPopover: editSession.panel && !docked
+    onUsesPopoverChanged: {
+        if (!usesPopover)
+            editSession.popoverRequested = false;
+    }
+    readonly property bool popoverShown: usesPopover && (editSession.popoverRequested || editSession.selection !== null)
+    readonly property real surfaceRadius: Math.max(surfaceCornerRadii.x, surfaceCornerRadii.y, surfaceCornerRadii.z, surfaceCornerRadii.w)
+    // Clears the panel chrome's resize grips, which reach past the body edge.
+    readonly property real dockChromeReach: PopoutMetrics.editOverflow + Theme.spacingS
+
+    DockedEditLayout {
+        id: dock
+        popout: root
+        editMode: root.editMode
+        wanted: SettingsData.controlCenterEditLayout === "docked"
+        panelWidth: CcMetrics.dockedPanelWidth
+        panelGap: Math.max(CcMetrics.dockedPanelGap, root.dockChromeReach)
+        connectedPanelGap: Math.max(CcMetrics.dockedPanelConnectedGap, root.dockChromeReach)
+        minHeight: CcMetrics.dockedPanelMinHeight
+        minBodyHeight: DashMetrics.tabMinHeight + DashMetrics.contentPadding * 2 + (root.verticalNavigation ? 0 : Theme.navigationHeight + DashMetrics.contentGap)
+        availableHeight: root.maxBodyHeight
+        baseCap: DashMetrics.columnCapFor(root.screen ? root.screen.width - root.navigationWidth : undefined, SettingsData.showWeekNumber)
+        pickColumns: DashMetrics.panelColumnsFor(root.activeTabId)
+        keepColumns: DashMetrics.panelColumnsFor(root.activeTabId)
+        widthFor: columns => root.panelWidthFor(columns)
+    }
     property string overviewFocusId: CacheData.dashFocusCardId || "calendar"
 
     onEditModeChanged: {
@@ -80,11 +106,11 @@ DPopout {
     readonly property bool verticalNavigation: showTabs && (navigationEdge === SettingsData.Left || navigationEdge === SettingsData.Right)
     readonly property real navigationWidth: verticalNavigation ? Theme.navigationRailWidth + DashMetrics.contentGap : 0
 
-    readonly property int columnCap: DashMetrics.columnCapFor(screen ? screen.width - navigationWidth : undefined, SettingsData.showWeekNumber)
+    readonly property int columnCap: dock.cap
     readonly property real editGutter: editMode ? PopoutMetrics.editOverflow : 0
 
     popupWidth: panelWidthFor(DashMetrics.panelColumnsFor(activeTabId))
-    minimumSurfaceWidth: panelWidthFor(editMode ? columnCap : DashRegistry.widestPanelColumns)
+    minimumSurfaceWidth: editMode ? panelWidthFor(columnCap) : 0
     popupHeight: contentLoader.item?.implicitHeight ?? (DashMetrics.tabDefaultHeight + Theme.navigationHeight + DashMetrics.contentGap + DashMetrics.contentPadding * 2)
     triggerWidth: DashMetrics.triggerWidth
     screen: triggerScreen
@@ -140,8 +166,12 @@ DPopout {
         contentLoader.item?.focusNavigation(backwards);
     }
 
+    // With the panel, edit mode spans pages; the session's undo and Discard cover all of them.
     onActiveTabIdChanged: {
-        editMode = false;
+        if (editSession.panel)
+            contentLoader.item?.panelResizer.cancel();
+        else
+            editMode = false;
         contentLoader.item?.dismissOptions();
         contentLoader.item?.resetScroll();
         if (shouldBeVisible && !contentLoader.item?.navigationFocused)
@@ -268,6 +298,12 @@ DPopout {
             readonly property real horizontalChromeHeight: root.verticalNavigation || !root.showHeader ? 0 : (root.showTabs ? tabBar.implicitHeight : Theme.minimumTouchTargetSize) + DashMetrics.contentGap
             readonly property bool ready: pages.ready
             readonly property bool navigationFocused: tabBar.activeFocus
+            readonly property bool optionsShown: tabOptions.item?.shown ?? false
+            readonly property bool actionsMenuOpen: pageActions.item?.menuOpen ?? false
+            readonly property var actionFocusTargets: pageActions.item?.focusTargets ?? []
+            readonly property DashPageActions actions: pageActions.item as DashPageActions
+            readonly property DashEditPanel editPanel: editPanelLoader.item as DashEditPanel
+            readonly property Item dockedBlurItem: root.docked && editPanel ? editPanelLoader : null
             focus: true
 
             readonly property bool panelResizing: panelResizer.resizing
@@ -319,12 +355,12 @@ DPopout {
 
             function focusInitial() {
                 if (root.activeTabId === "") {
-                    emptySettings.forceActiveFocus(Qt.OtherFocusReason);
+                    emptyContent.item?.focusTarget.forceActiveFocus(Qt.OtherFocusReason);
                     return;
                 }
                 for (const target of [tabBar, pageTitle.focusTarget])
                     target.focus = false;
-                pageActions.clearFocus();
+                pageActions.item?.clearFocus();
                 if (pages.currentHost)
                     pages.currentHost.focus = false;
                 mainContainer.forceActiveFocus(Qt.OtherFocusReason);
@@ -352,9 +388,26 @@ DPopout {
             readonly property Item windowFocusItem: Window.activeFocusItem
             onWindowFocusItemChanged: revealFocusedItem()
 
+            function presentOptions() {
+                if (root.usesPopover) {
+                    root.editSession.presentPageOptions(root.activeTabId, !!pages.currentItem?.editGrid);
+                    return;
+                }
+                tabOptions.active = true;
+                tabOptions.item.presentFor(root.activeTabId);
+            }
+
             function dismissOptions() {
-                tabOptions.dismiss();
-                pageActions.closeMenu();
+                root.editSession.popoverRequested = false;
+                tabOptions.item?.dismiss();
+                pageActions.item?.closeMenu();
+            }
+
+            function releaseSheet(loader) {
+                Qt.callLater(() => {
+                    if (loader.item && !loader.item.shown)
+                        loader.active = false;
+                });
             }
 
             Component.onCompleted: {
@@ -378,12 +431,24 @@ DPopout {
                 active: root.shouldBeVisible
                 editable: root.activeTabId !== ""
                 editMode: root.editMode
-                optionsShown: tabOptions.shown
-                menuOpen: pageActions.menuOpen
+                optionsShown: mainContainer.optionsShown
+                menuOpen: mainContainer.actionsMenuOpen
+                panelResizing: mainContainer.panelResizing
+                canUndo: root.editSession.canUndo
                 tabItem: pages.currentItem
                 contentScope: pages.currentHost
                 contentTarget: pages.focusTarget
-                headerTargets: root.editMode ? pageActions.focusTargets : [tabBar, pageTitle.focusTarget]
+                headerTargets: root.editMode && !root.docked ? mainContainer.actionFocusTargets : [tabBar, pageTitle.focusTarget]
+                panelTargets: mainContainer.editPanel?.focusTargets ?? []
+                panelDetailShown: (mainContainer.editPanel?.menuOpen ?? false) || root.popoverShown || (mainContainer.editPanel?.canGoBack ?? false)
+                onPanelBackRequested: {
+                    if (mainContainer.editPanel?.menuOpen)
+                        mainContainer.editPanel.closeMenu();
+                    else if (root.popoverShown)
+                        root.editSession.closePopover();
+                    else
+                        mainContainer.editPanel?.back();
+                }
                 tabsShown: root.showTabs
                 headerEdge: root.verticalNavigation ? (root.navigationEdge === SettingsData.Right ? "right" : "left") : (root.navigationEdge === SettingsData.Bottom ? "down" : "up")
                 onTabCycleRequested: direction => {
@@ -392,8 +457,10 @@ DPopout {
                         mainContainer.focusInitial();
                 }
                 onEditModeRequested: on => root.editMode = on
+                onDiscardRequested: (pageActions.item as DashPageActions)?.discard()
+                onUndoRequested: root.editSession.undo()
                 onLeaveRequested: mainContainer.focusInitial()
-                onOptionsDismissRequested: tabOptions.dismiss()
+                onOptionsDismissRequested: tabOptions.item?.dismiss()
                 onCloseRequested: {
                     if (root.detailTabId !== "")
                         root.closeDetail();
@@ -402,34 +469,94 @@ DPopout {
                 }
             }
 
-            DashOptionsSheet {
+            Loader {
                 id: tabOptions
-                backdrop: contentColumn
-                tabScope: true
-                onDismissed: mainContainer.focusInitial()
+                anchors.fill: parent
+                z: DashMetrics.overlayZ
+                active: false
+
+                sourceComponent: DashOptionsSheet {
+                    backdrop: contentColumn
+                    tabScope: true
+                    onDismissed: {
+                        mainContainer.focusInitial();
+                        mainContainer.releaseSheet(tabOptions);
+                    }
+                }
             }
 
-            DGridEditChrome {
+            Loader {
                 id: panelChrome
 
                 anchors.fill: parent
-                anchors.margins: -(contentInset + Theme.spacingS)
+                anchors.margins: -((panelChrome.item?.contentInset ?? 0) + Theme.spacingS)
                 z: 2
-                visible: root.editMode
-                edgeResize: mainContainer.panelResizing || mainContainer.panelResizer.sideMovable(-1, mainContainer.panelColumns)
-                cornerResize: mainContainer.panelResizing || mainContainer.panelResizer.sideMovable(1, mainContainer.panelColumns)
-                removable: false
-                cornerRadius: Theme.windowRadius + Theme.spacingS
-                handleOverhang: contentInset
-                buttonSize: PopoutMetrics.chromeButtonSize
-                iconSize: PopoutMetrics.chromeIconSize
-                resizing: mainContainer.panelResizing || mainContainer.panelShifted
-                atDefault: mainContainer.panelAtDefault
-                sizeText: mainContainer.panelColumns + "×" + mainContainer.panelRows
-                onResizeStarted: (px, py, signX) => mainContainer.panelResizer.begin(px, py, signX)
-                onResizeMoved: (px, py) => mainContainer.panelResizer.move(px, py)
-                onResizeEnded: mainContainer.panelResizer.end()
-                onResizeCanceled: mainContainer.panelResizer.cancel()
+                active: root.editMode
+
+                sourceComponent: DGridEditChrome {
+                    edgeResize: mainContainer.panelResizing || mainContainer.panelResizer.sideMovable(-1, mainContainer.panelColumns)
+                    cornerResize: mainContainer.panelResizing || mainContainer.panelResizer.sideMovable(1, mainContainer.panelColumns)
+                    removable: false
+                    cornerRadius: Theme.windowRadius + Theme.spacingS
+                    handleOverhang: contentInset
+                    buttonSize: PopoutMetrics.chromeButtonSize
+                    iconSize: PopoutMetrics.chromeIconSize
+                    resizing: mainContainer.panelResizing || mainContainer.panelShifted
+                    atDefault: mainContainer.panelAtDefault
+                    sizeText: mainContainer.panelColumns + "×" + mainContainer.panelRows
+                    onResizeStarted: (px, py, signX) => mainContainer.panelResizer.begin(px, py, signX)
+                    onResizeMoved: (px, py) => mainContainer.panelResizer.move(px, py)
+                    onResizeEnded: mainContainer.panelResizer.end()
+                    onResizeCanceled: mainContainer.panelResizer.cancel()
+                }
+            }
+
+            Loader {
+                id: editPanelLoader
+
+                readonly property real barInset: dock.inset
+                readonly property bool insetTop: barInset > 0 && root.effectiveBarPosition === SettingsData.Position.Top
+                // The popover sits below the edit bar (or beside the rail) so its controls stay reachable.
+                readonly property real headerTop: root.navigationEdge === SettingsData.Bottom ? 0 : mainContainer.horizontalChromeHeight
+                readonly property real popoverLeft: CcMetrics.sheetPadding + (root.verticalNavigation && root.navigationEdge === SettingsData.Left ? root.navigationWidth : 0)
+                readonly property real popoverRight: mainContainer.width - CcMetrics.sheetPadding - (root.verticalNavigation && root.navigationEdge === SettingsData.Right ? root.navigationWidth : 0)
+                readonly property real popoverWidth: Math.min(CcMetrics.dockedPanelWidth, popoverRight - popoverLeft)
+
+                x: {
+                    if (!root.docked)
+                        return I18n.isRtl ? popoverRight - width : popoverLeft;
+                    return dock.side === "left" ? -(width + dock.gap) : mainContainer.width + dock.gap;
+                }
+                y: {
+                    if (!root.docked)
+                        return CcMetrics.sheetPadding + headerTop;
+                    if (dock.dockAbove)
+                        return mainContainer.height - (insetTop ? 0 : barInset) - height;
+                    return insetTop ? barInset : 0;
+                }
+                width: root.docked ? CcMetrics.dockedPanelWidth : popoverWidth
+                height: root.docked ? Math.max(mainContainer.height - barInset, CcMetrics.dockedPanelMinHeight) : mainContainer.height - CcMetrics.sheetPadding * 2 - mainContainer.horizontalChromeHeight
+                z: CcMetrics.overlayZ
+                active: root.editMode && (root.docked || root.popoverShown)
+
+                sourceComponent: DashEditPanel {
+                    session: root.editSession
+                    tabItem: pages.currentItem
+                    entryId: root.activeTabId
+                    pageActions: mainContainer.actions
+                    floating: !root.docked
+                    fadeOut: pages.currentItem?.cardInteracting ?? false
+                    // Opaque where blur can't reach.
+                    surfaceColor: {
+                        const base = root.docked ? root.surfaceColor : Theme.foregroundColor(Theme.cardSurface);
+                        return root.docked && root.surfaceBlurred ? base : Theme.withAlpha(base, 1);
+                    }
+                    radius: root.docked ? root.surfaceRadius : Theme.cornerRadiusL
+                    transientSurfaceTracker: root.transientSurfaceTracker
+                    onCloseRequested: root.editSession.closePopover()
+                    onDiscardRequested: mainContainer.actions?.discard()
+                    onFinishRequested: root.editMode = false
+                }
             }
 
             Item {
@@ -454,7 +581,7 @@ DPopout {
                     Item {
                         id: headerRow
                         visible: root.showHeader
-                        enabled: !tabOptions.shown && !pageActions.menuOpen
+                        enabled: !mainContainer.optionsShown && !mainContainer.actionsMenuOpen
 
                         x: root.verticalNavigation && root.navigationEdge === SettingsData.Right ? parent.width - width : 0
                         y: !root.verticalNavigation && root.navigationEdge === SettingsData.Bottom ? parent.height - height : 0
@@ -466,14 +593,15 @@ DPopout {
 
                             width: parent.width
                             height: parent.height
-                            editable: true
+                            editable: !root.editMode
                             evenlySpaced: SettingsData.dashTabsEvenlySpaced
                             onEditRequested: root.editMode = true
-                            visible: root.showTabs && !root.editMode
+                            visible: root.showTabs && (!root.editMode || root.docked)
                             orientation: root.verticalNavigation ? Qt.Vertical : Qt.Horizontal
                             currentIndex: root.currentTabIndex
-                            nextFocusTarget: pageActions.focusTargets[0] ?? pages.focusTarget
-                            previousFocusTarget: pages.currentItem?.previousFocusTarget ?? pages.focusTarget
+                            // Docked editing leaves Tab to DashKeyboard, which walks into the panel.
+                            nextFocusTarget: root.editMode && root.docked ? null : mainContainer.actionFocusTargets[0] ?? pages.focusTarget
+                            previousFocusTarget: root.editMode && root.docked ? null : pages.currentItem?.previousFocusTarget ?? pages.focusTarget
                             model: DashRegistry.tabBarModel
                             onActivated: index => {
                                 const id = root.navigationIds[index];
@@ -493,43 +621,51 @@ DPopout {
                             width: parent.width
                             height: implicitHeight
                             entryId: root.activeTabId
-                            visible: !root.showTabs && !root.editMode
+                            editable: entryId !== "" && !root.editMode
+                            visible: !root.showTabs && (!root.editMode || root.docked)
                             onEditRequested: root.editMode = true
                         }
 
-                        DashPageActions {
+                        Loader {
                             id: pageActions
                             x: root.verticalNavigation ? 0 : (parent.width - width) / 2
                             y: (parent.height - height) / 2
                             width: Math.min(parent.width, implicitWidth)
                             height: Math.min(parent.height, implicitHeight)
-                            availableWidth: parent.width
-                            visible: root.editMode
-                            vertical: root.verticalNavigation
-                            transientSurfaceTracker: root.transientSurfaceTracker
-                            entryId: root.activeTabId
-                            tabItem: pages.currentItem
-                            editMode: root.editMode
-                            panelResizable: true
-                            onOptionsRequested: tabOptions.presentFor(root.activeTabId)
-                            onFinished: root.editMode = false
+                            active: root.editMode
+
+                            sourceComponent: DashPageActions {
+                                session: root.editSession
+                                availableWidth: headerRow.width
+                                vertical: root.verticalNavigation
+                                transientSurfaceTracker: root.transientSurfaceTracker
+                                entryId: root.activeTabId
+                                tabItem: pages.currentItem
+                                editMode: root.editMode
+                                panelResizable: true
+                                controlsShown: !root.docked
+                                addHandler: root.usesPopover ? (anchor => root.editSession.togglePopover()) : null
+                                onOptionsRequested: mainContainer.presentOptions()
+                                onFinished: root.editMode = false
+                            }
                         }
                     }
 
                     DFlickable {
                         id: pages
-                        enabled: !tabOptions.shown && !pageActions.menuOpen
+                        enabled: !mainContainer.optionsShown && !mainContainer.actionsMenuOpen
                         showScrollBar: false
 
                         property var currentHost: null
                         property real settledHeight: DashMetrics.tabDefaultHeight
                         readonly property var currentItem: root.activeTabId !== "" ? currentHost?.item ?? null : null
-                        readonly property Item focusTarget: root.activeTabId === "" ? emptySettings : currentHost?.focusTarget ?? null
+                        readonly property Item focusTarget: root.activeTabId === "" ? emptyContent.item?.focusTarget ?? null : currentHost?.focusTarget ?? null
                         readonly property bool currentSettled: !!currentHost && (!!currentHost.item || currentHost.failed)
+                        readonly property bool currentBuilt: !!currentHost && (currentHost.built || currentHost.failed)
                         readonly property real currentHostImplicitHeight: currentHost?.implicitHeight ?? 0
                         readonly property real targetHeight: root.activeTabId === "" ? emptyContent.implicitHeight : currentSettled && currentHost.isCurrent ? DashMetrics.panelHeightFor(root.activeTabId, currentHostImplicitHeight) : -1
                         readonly property real bodyHeight: root.activeTabId === "" ? emptyContent.implicitHeight : Math.max(settledHeight, currentHostImplicitHeight)
-                        readonly property bool ready: targetHeight >= 0 && settledHeight === targetHeight
+                        readonly property bool ready: targetHeight >= 0 && settledHeight === targetHeight && !(currentItem?.loading ?? false)
                         readonly property real availableHeight: root.screen ? root.screen.height - mainContainer.horizontalChromeHeight - DashMetrics.contentPadding * 2 - Theme.barHeight - Theme.spacingL * 2 : contentHeight
                         readonly property int rowBudget: DashMetrics.rowCapFor(availableHeight)
                         // Growing a panel not hung from a top bar moves the grid under a held card, which retargets the drop.
@@ -553,26 +689,31 @@ DPopout {
                         onTargetHeightChanged: Qt.callLater(updateContentHeight)
                         onHeightHeldChanged: Qt.callLater(updateContentHeight)
 
-                        Column {
+                        Loader {
                             id: emptyContent
                             width: parent.width
-                            spacing: Theme.spacingM
-                            visible: root.activeTabId === ""
+                            active: root.activeTabId === ""
 
-                            CcEmptyState {
-                                iconName: "dashboard"
-                                title: I18n.tr("No tabs enabled", "Dashboard empty state when all navigation tabs are hidden")
-                            }
+                            sourceComponent: Column {
+                                readonly property Item focusTarget: emptySettings
 
-                            DButton {
-                                id: emptySettings
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: I18n.tr("Settings")
-                                iconName: "settings"
-                                onClicked: {
-                                    root.dashVisible = false;
-                                    root.instantClose();
-                                    PopoutService.openSettingsWithTab("dank_dash");
+                                spacing: Theme.spacingM
+
+                                CcEmptyState {
+                                    iconName: "dashboard"
+                                    title: I18n.tr("No tabs enabled", "Dashboard empty state when all navigation tabs are hidden")
+                                }
+
+                                DButton {
+                                    id: emptySettings
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: I18n.tr("Settings")
+                                    iconName: "settings"
+                                    onClicked: {
+                                        root.dashVisible = false;
+                                        root.instantClose();
+                                        PopoutService.openSettingsWithTab("dank_dash");
+                                    }
                                 }
                             }
                         }
@@ -586,9 +727,12 @@ DPopout {
                                 id: host
 
                                 required property string modelData
+                                readonly property real settledLength: pages.implicitHeight + root.editGutter * 2 + Math.max(0, pages.bodyHeight - pages.implicitHeight)
+                                property real exitLength: 0
 
                                 width: pages.width
-                                height: pages.height + Math.max(0, pages.bodyHeight - pages.implicitHeight)
+                                // Laid out at the size the panel settles to, so a resize reveals the tab instead of reflowing it every frame.
+                                height: isCurrent ? settledLength : exitLength
                                 contentPadding: root.editGutter
                                 entry: DashRegistry.entry(modelData)
                                 dashHost: root
@@ -596,6 +740,12 @@ DPopout {
                                 keyForwardTarget: mainContainer
                                 contentViewport: pages
                                 isCurrent: root.activeTabId === modelData
+                                holdExit: root.activeTabId !== "" && !pages.currentBuilt
+
+                                onSettledLengthChanged: {
+                                    if (root.activeTabId === modelData)
+                                        exitLength = settledLength;
+                                }
 
                                 onIsCurrentChanged: {
                                     if (isCurrent) {
@@ -607,6 +757,7 @@ DPopout {
                                 }
 
                                 Component.onCompleted: {
+                                    exitLength = settledLength;
                                     if (isCurrent)
                                         pages.currentHost = host;
                                 }

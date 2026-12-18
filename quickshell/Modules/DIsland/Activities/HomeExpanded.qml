@@ -13,9 +13,12 @@ DashTabFace {
         OverviewTab {
             live: root.live
             editMode: root.editMode
+            editSession: root.controller.dashEditSession
             rowBudget: root.controller.dashboardRowBudget
             transientSurfaceTracker: root.controller.transientSurfaces
+            preferredFocusId: root.controller.overviewFocusId
             onTabRequested: id => root.controller.requestDashTab(id)
+            onCardFocusChanged: id => root.controller.overviewFocusId = id
         }
     }
 }

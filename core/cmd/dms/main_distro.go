@@ -5,8 +5,10 @@ package main
 import (
 	"os"
 
+	"github.com/duxlabs-dev/dux-go/qtruntime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtruntimeembed"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
@@ -23,6 +25,7 @@ func init() {
 }
 
 func main() {
+	qtruntime.MaybeRunAndExit(qtruntimeembed.Extract)
 	disableMemProfilingUnlessRequested()
 	clipboard.MaybeServeAndExit()
 

@@ -21,10 +21,12 @@ excluded from sync merges so upstream release/packaging crons never run here.
   `vX.Y.Z` release that is neither draft nor prerelease. Unrelated tags and
   prerelease tags are excluded.
 - If a newer release exists, `scripts/justin-stable.py` fetches that exact tag,
-  merges it with `--no-ff`, restores the fork's `.github/` tree (discarding any
-  upstream `.github/` additions or workflow conflicts), and updates
-  `.github/justin/upstream-stable.json`. Rollbacks, moved tags, and
-  non-descendant history are rejected.
+  merges it with `--no-ff` anchored at the previously recorded release commit
+  (so `stable-X.Y` backports do not conflict when advancing to `X.(Y+1)`),
+  restores the fork's `.github/` tree (discarding any upstream `.github/`
+  additions or workflow conflicts), and updates
+  `.github/justin/upstream-stable.json`. Rollbacks, moved tags, divergent patch
+  releases on the same minor line, and unrelated histories are rejected.
 - If `HEAD` did not change and `justin-<sha>` is already a published release
   with valid `SHA256SUMS`, the workflow verifies it and exits early without
   rebuilding.

@@ -19,13 +19,21 @@ Item {
     readonly property bool hasWidgets: entryId === DashRegistry.overviewId || typeof tabItem?.clearWidgets === "function"
     readonly property bool menuOpen: customMenu.open
     readonly property bool hasCustomActions: customMenu.visibleItems.length > 0
-    readonly property var focusTargets: editControls.focusTargets
+    readonly property var focusTargets: controlsShown ? editControls.focusTargets : []
+    required property DashEditSession session
+    property var addHandler: null
+    property bool controlsShown: true
 
     signal optionsRequested
     signal finished
 
     implicitWidth: vertical ? Theme.navigationRailWidth : editControls.implicitWidth
     implicitHeight: editControls.implicitHeight
+
+    function discard() {
+        session.discard();
+        finished();
+    }
 
     function closeMenu() {
         editControls.cancelConfirmation();
@@ -65,7 +73,7 @@ Item {
         anchors.centerIn: parent
         width: root.width
         height: root.height
-        visible: root.editMode
+        visible: root.editMode && root.controlsShown
         vertical: root.vertical
         availableWidth: root.availableWidth
         canAdd: (root.tabItem?.addable?.length ?? 0) > 0
@@ -73,10 +81,11 @@ Item {
         hasOptions: DashRegistry.hasOptions(root.entryId, true)
         hasCustomActions: root.hasCustomActions
         onActionsRequested: anchor => customMenu.openAt(anchor)
-        onAddRequested: anchor => root.tabItem?.openAddMenu(anchor)
+        onAddRequested: anchor => root.addHandler ? root.addHandler(anchor) : root.tabItem?.openAddMenu(anchor)
         onOptionsRequested: root.optionsRequested()
         onResetRequested: root.reset()
         onClearRequested: root.clear()
+        onDiscardRequested: root.discard()
         onFinished: root.finished()
     }
 }

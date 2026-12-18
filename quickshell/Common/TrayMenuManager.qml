@@ -26,12 +26,13 @@ Singleton {
         return envHiddenTrayIds.includes(itemId.toLowerCase());
     }
 
-    function filterEnvHidden(items) {
+    function filterHidden(items) {
         if (!items)
             return [];
-        if (!envHiddenTrayIds.length)
+        const hideFcitx = SettingsData.hideFcitx5TrayIcon;
+        if (!envHiddenTrayIds.length && !hideFcitx)
             return items;
-        return items.filter(item => !isEnvHidden(item?.id));
+        return items.filter(item => !isEnvHidden(item?.id) && !(hideFcitx && item?.id === "Fcitx"));
     }
 
     Connections {
@@ -231,7 +232,7 @@ Singleton {
                 if (path)
                     IconIndex.add(index, path, [request.dir], [request.dir]);
             }
-            const found = index.paths[request.name];
+            const found = index.paths.get(request.name);
             const url = found ? Paths.toFileUrl(found) : Paths.themedIconPath(request.name);
             if (url)
                 _iconFallbacks[icon] = url;

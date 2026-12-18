@@ -37,6 +37,8 @@ PanelWindow {
     readonly property real surfaceOriginX: slideFromLeft ? frameInsetEdge : Math.max(0, (modelData?.width ?? width) - width - frameInsetEdge)
     readonly property real surfaceOriginY: frameInsetTop
     property Component content: null
+    property url contentSource
+    property var contentProperties: ({})
     property bool contentRequested: false
     property string title: ""
     property alias container: contentContainer
@@ -64,7 +66,6 @@ PanelWindow {
         if (hoverDismissSuspended)
             return;
         hoverDismissEnabled = false;
-        slideContainer.slideSlowExit = true;
         hide();
     }
 
@@ -186,7 +187,8 @@ PanelWindow {
         left: root.slideFromLeft ? root.frameInsetEdge : 0
         right: root.slideFromLeft ? 0 : root.frameInsetEdge
     }
-    WlrLayershell.keyboardFocus: isVisible && !ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // mango never focuses an on-demand layer when it maps.
+    WlrLayershell.keyboardFocus: !isVisible || ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.None : CompositorService.isMango ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     readonly property real dpr: CompositorService.getScreenScale(root.screen)
     readonly property real alignedWidth: Theme.px(expandable && expandedWidth ? expandedWidthValue : slideoutWidth, dpr)
@@ -215,16 +217,12 @@ PanelWindow {
         id: slideContainer
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.right: root.slideFromLeft ? undefined : parent.right
-        anchors.left: root.slideFromLeft ? parent.left : undefined
         anchors.topMargin: root.alignedEdgeGap
         anchors.bottomMargin: root.alignedEdgeGap
-        anchors.rightMargin: root.alignedEdgeGap
-        anchors.leftMargin: root.alignedEdgeGap
+        x: root.slideFromLeft ? root.alignedEdgeGap : parent.width - width - root.alignedEdgeGap
 
-        property bool slideSlowExit: false
-        readonly property var slideSpringParams: Theme.springPreset("default", slideSlowExit ? Math.round(Theme.expressiveDurations.expressiveDefaultSpatial) : Theme.expressiveDurations.expressiveDefaultSpatial)
-        readonly property var widthSpringParams: Theme.springPreset("default", Theme.popoutAnimationDuration)
+        readonly property var slideSpringParams: Theme.springPreset("defaultSpatial")
+        readonly property var widthSpringParams: Theme.springPreset("defaultSpatial")
 
         SpringMotion {
             id: slideSpring
@@ -242,14 +240,12 @@ PanelWindow {
                     return;
                 if (!root.isVisible)
                     root.mappedVisible = false;
-                slideContainer.slideSlowExit = false;
             }
         }
 
         SpringMotion {
             id: widthSpring
             enabled: root.expandable
-            reducedMotion: Theme.popoutAnimationDuration <= 0
             positionEpsilon: 0.05
             velocityEpsilon: 0.05
             stiffness: slideContainer.widthSpringParams.stiffness
@@ -302,8 +298,7 @@ PanelWindow {
                 id: contentBody
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.right: root.slideFromLeft ? undefined : parent.right
-                anchors.left: root.slideFromLeft ? parent.left : undefined
+                x: root.slideFromLeft ? 0 : parent.width - width
                 width: root.alignedWidth
 
                 Column {
@@ -380,6 +375,10 @@ PanelWindow {
                         anchors.fill: parent
                         active: root.contentRequested
                         sourceComponent: root.content
+                        Component.onCompleted: {
+                            if (root.contentSource.toString() !== "")
+                                setSource(root.contentSource, root.contentProperties);
+                        }
                     }
                 }
             }

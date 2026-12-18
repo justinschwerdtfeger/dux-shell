@@ -1,6 +1,11 @@
 {
   description = "Dux Modular Shell";
 
+  nixConfig = {
+    extra-substituters = [ "https://nix-cache.duxlabs.dev" ];
+    extra-trusted-public-keys = [ "dux-1:lrBykuzHKu9F6WsCbK83C9/uOrfqUY1kflRZtrUcMF0=" ];
+  };
+
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     flake-compat = {
@@ -11,6 +16,10 @@
       url = "github:duxlabs-dev/dux-qml-common";
       flake = false;
     };
+    dux-qt-runtime = {
+      url = "github:duxlabs-dev/dux-qt-runtime";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -18,6 +27,7 @@
       self,
       nixpkgs,
       dank-qml-common,
+      dux-qt-runtime,
       ...
     }:
     let
@@ -51,6 +61,8 @@
           system: fn system nixpkgs.legacyPackages.${system}
         );
 
+      duxQtRuntimeFor = pkgs: (dux-qt-runtime.overlays.default pkgs pkgs).dux-qt-runtime;
+
       mkModuleWithDmsPkgs =
         modulePath:
         args@{ pkgs, ... }:
@@ -70,6 +82,8 @@
 
       qmlPkgs =
         pkgs: with pkgs.kdePackages; [
+          qtdeclarative
+          qtsvg
           kirigami.unwrapped
           sonnet
           qtmultimedia
@@ -101,6 +115,7 @@
         pkgs.lib.makeOverridable (
           {
             extraQtPackages ? [ ],
+            duxQtRuntime ? duxQtRuntimeFor pkgs,
           }:
           (pkgs.buildGoModule.override { go = goForPkgs pkgs; }) (
             let
@@ -111,7 +126,7 @@
               inherit version;
               pname = "dms-shell";
               src = ./core;
-              vendorHash = "sha256-VP9hmrJwlnjISkLGPjn5Qd7DTbnZrv0KqlgclzXE1Bw=";
+              vendorHash = "sha256-WM2wo9z7JiOncoXfR3oixndoRwc1Iu6DrjrIx1iymBY=";
 
               subPackages = [ "cmd/dms" ];
 
@@ -125,6 +140,15 @@
                 installShellFiles
                 makeWrapper
               ];
+
+              tags = [ "withqtruntime" ];
+
+              # embed the runtime library the same way make qtruntime does; buildGoModule copies preBuild
+              # into the vendor derivation, which would make the vendorHash build depend on dux-qt-runtime
+              preConfigure = ''
+                install -Dm644 ${duxQtRuntime}/lib/libdux-qt-runtime.so.0 internal/qtruntimeembed/lib/libdux-qt-runtime.so.0
+                sha256sum internal/qtruntimeembed/lib/libdux-qt-runtime.so.0 | cut -c1-16 > internal/qtruntimeembed/lib/.dankrev
+              '';
 
               postInstall = ''
                 mkdir -p $out/share/quickshell/dms
@@ -195,6 +219,8 @@
 
       buildDmsPkgs = pkgs: {
         dms-shell = mkDmsShell pkgs;
+        dux-qt-runtime = duxQtRuntimeFor pkgs;
+        dux-qt-base = duxQtRuntimeFor pkgs;
       };
     in
     {
@@ -202,7 +228,6 @@
         system: pkgs: {
           dms-shell = mkDmsShell pkgs;
           default = self.packages.${system}.dms-shell;
-          quickshell = builtins.warn "dank-material-shell: the package Quickshell is not included in the DMS flake anymore. We recommend you to use the one from nixos-unstable branch of Nixpkgs or the upstream flake." pkgs.quickshell;
         }
       );
 
@@ -229,6 +254,7 @@
       devShells = forEachSystem (
         system: pkgs:
         let
+          duxQtRuntime = duxQtRuntimeFor pkgs;
           devQmlPkgs = with pkgs;
           [
             quickshell
@@ -269,6 +295,7 @@
 
             QML2_IMPORT_PATH = mkQmlImportPath pkgs devQmlPkgs;
             QT_PLUGIN_PATH = mkQtPluginPath pkgs devQmlPkgs;
+            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ duxQtRuntime ];
           };
         }
       );

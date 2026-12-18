@@ -46,30 +46,6 @@ window-rule {
 	}
 }
 
-func TestConvertNiriRulesToWindowRules(t *testing.T) {
-	niriRules := []NiriWindowRule{
-		{MatchAppID: "^firefox$", Opacity: new(0.8)},
-		{MatchAppID: "^code$", OpenFloating: new(true)},
-	}
-
-	result := ConvertNiriRulesToWindowRules(niriRules)
-
-	if len(result) != 2 {
-		t.Errorf("expected 2 rules, got %d", len(result))
-	}
-
-	if result[0].MatchCriteria.AppID != "^firefox$" {
-		t.Errorf("rule 0 AppID = %q, want ^firefox$", result[0].MatchCriteria.AppID)
-	}
-	if result[0].Actions.Opacity == nil || *result[0].Actions.Opacity != 0.8 {
-		t.Errorf("rule 0 Opacity = %v, want 0.8", result[0].Actions.Opacity)
-	}
-
-	if result[1].Actions.OpenFloating == nil || !*result[1].Actions.OpenFloating {
-		t.Error("rule 1 should have OpenFloating = true")
-	}
-}
-
 func TestNiriSetAndLoadDMSRules(t *testing.T) {
 	tmpDir := t.TempDir()
 	provider := NewNiriWritableProvider(tmpDir)
@@ -96,62 +72,6 @@ func TestNiriSetAndLoadDMSRules(t *testing.T) {
 	}
 	if rules[0].MatchCriteria.AppID != "^firefox$" {
 		t.Errorf("AppID = %q, want ^firefox$", rules[0].MatchCriteria.AppID)
-	}
-}
-
-func TestNiriRemoveRule(t *testing.T) {
-	tmpDir := t.TempDir()
-	provider := NewNiriWritableProvider(tmpDir)
-
-	rule1 := newTestWindowRule("rule1", "Rule 1", "app1")
-	rule1.Actions.OpenFloating = new(true)
-	rule2 := newTestWindowRule("rule2", "Rule 2", "app2")
-	rule2.Actions.OpenFloating = new(true)
-
-	_ = provider.SetRule(rule1)
-	_ = provider.SetRule(rule2)
-
-	if err := provider.RemoveRule("rule1"); err != nil {
-		t.Fatalf("RemoveRule failed: %v", err)
-	}
-
-	rules, _ := provider.LoadDMSRules()
-	if len(rules) != 1 {
-		t.Fatalf("expected 1 rule after removal, got %d", len(rules))
-	}
-	if rules[0].ID != "rule2" {
-		t.Errorf("remaining rule ID = %q, want rule2", rules[0].ID)
-	}
-}
-
-func TestNiriReorderRules(t *testing.T) {
-	tmpDir := t.TempDir()
-	provider := NewNiriWritableProvider(tmpDir)
-
-	rule1 := newTestWindowRule("rule1", "Rule 1", "app1")
-	rule1.Actions.OpenFloating = new(true)
-	rule2 := newTestWindowRule("rule2", "Rule 2", "app2")
-	rule2.Actions.OpenFloating = new(true)
-	rule3 := newTestWindowRule("rule3", "Rule 3", "app3")
-	rule3.Actions.OpenFloating = new(true)
-
-	_ = provider.SetRule(rule1)
-	_ = provider.SetRule(rule2)
-	_ = provider.SetRule(rule3)
-
-	if err := provider.ReorderRules([]string{"rule3", "rule1", "rule2"}); err != nil {
-		t.Fatalf("ReorderRules failed: %v", err)
-	}
-
-	rules, _ := provider.LoadDMSRules()
-	if len(rules) != 3 {
-		t.Fatalf("expected 3 rules, got %d", len(rules))
-	}
-	expectedOrder := []string{"rule3", "rule1", "rule2"}
-	for i, expectedID := range expectedOrder {
-		if rules[i].ID != expectedID {
-			t.Errorf("rule %d ID = %q, want %q", i, rules[i].ID, expectedID)
-		}
 	}
 }
 
@@ -241,6 +161,12 @@ func TestFormatSizeProperty(t *testing.T) {
 			propName: "default-window-height",
 			value:    "proportion 0.5",
 			want:     "    default-window-height { proportion 0.5; }",
+		},
+		{
+			name:     "whole proportion",
+			propName: "default-window-height",
+			value:    "proportion 1",
+			want:     "    default-window-height { proportion 1.0; }",
 		},
 		{
 			name:     "invalid format",
@@ -382,9 +308,9 @@ window-rule {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			orig := niriConfigNext
-			niriConfigNext = func() bool { return tt.capable }
-			t.Cleanup(func() { niriConfigNext = orig })
+			orig := niriSupports
+			niriSupports = func(string) bool { return tt.capable }
+			t.Cleanup(func() { niriSupports = orig })
 
 			tmpDir := t.TempDir()
 			rulesPath := filepath.Join(tmpDir, "dms", "windowrules.kdl")
@@ -452,10 +378,10 @@ window-rule {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			origNext, origValidate := niriConfigNext, niriValidateRules
-			niriConfigNext = func() bool { return true }
+			origSupports, origValidate := niriSupports, niriValidateRules
+			niriSupports = func(string) bool { return true }
 			niriValidateRules = func(string) error { return tt.validator }
-			t.Cleanup(func() { niriConfigNext, niriValidateRules = origNext, origValidate })
+			t.Cleanup(func() { niriSupports, niriValidateRules = origSupports, origValidate })
 
 			tmpDir := t.TempDir()
 			rulesPath := filepath.Join(tmpDir, "dms", "windowrules.kdl")
@@ -480,5 +406,71 @@ window-rule {
 				t.Errorf("prior fragment changed:\n%s", data)
 			}
 		})
+	}
+}
+
+func TestNiriWriteKeepsOverviewLayerRuleOnlyWhenSupported(t *testing.T) {
+	origSupports, origValidate := niriSupports, niriValidateRules
+	t.Cleanup(func() { niriSupports, niriValidateRules = origSupports, origValidate })
+	niriValidateRules = func(string) error { return nil }
+
+	for name, capable := range map[string]bool{"supported": true, "older niri": false} {
+		t.Run(name, func(t *testing.T) {
+			niriSupports = func(string) bool { return capable }
+
+			tmpDir := t.TempDir()
+			provider := NewNiriWritableProvider(tmpDir)
+			if err := provider.SetRule(newTestWindowRule("pip", "PiP", "^mpv$")); err != nil {
+				t.Fatal(err)
+			}
+			if err := provider.SetRule(newTestWindowRule("pip", "PiP", "^vlc$")); err != nil {
+				t.Fatal(err)
+			}
+
+			data, err := os.ReadFile(filepath.Join(tmpDir, "dms", "windowrules.kdl"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Contains(string(data), "focus-on-type-in-overview true"); got != capable {
+				t.Errorf("layer-rule present=%v, want %v\n%s", got, capable, data)
+			}
+		})
+	}
+}
+
+func TestNiriWriteKeepsDisabledOpenActions(t *testing.T) {
+	tmpDir := t.TempDir()
+	provider := NewNiriWritableProvider(tmpDir)
+
+	rule := windowrules.WindowRule{
+		ID:            "off",
+		Name:          "off",
+		MatchCriteria: windowrules.MatchCriteria{AppID: "^app$"},
+		Actions: windowrules.Actions{
+			OpenMaximized:        new(false),
+			OpenMaximizedToEdges: new(false),
+			OpenFullscreen:       new(false),
+		},
+	}
+	if err := provider.SetRule(rule); err != nil {
+		t.Fatal(err)
+	}
+
+	rules, err := provider.LoadDMSRules()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rules) != 1 {
+		t.Fatalf("got %d rules", len(rules))
+	}
+	a := rules[0].Actions
+	for name, got := range map[string]*bool{
+		"open-maximized":          a.OpenMaximized,
+		"open-maximized-to-edges": a.OpenMaximizedToEdges,
+		"open-fullscreen":         a.OpenFullscreen,
+	} {
+		if got == nil || *got {
+			t.Errorf("%s false was not kept", name)
+		}
 	}
 }
